@@ -14,12 +14,6 @@
     "tests/components/ReactQueryAdapter.test.tsx": "tests/components/SolidQueryAdapter.test.tsx"
   },
   "waiting": {
-    "4.7": [
-      "tests/components/ViewsPanel.test.tsx",
-      "e2e/views.spec.ts",
-      "tests/components/HeadlessHistory.test.tsx > ref undo state > canUndo and canRedo report the timeline",
-      "e2e/grid.spec.ts > persists layout across reloads"
-    ],
     "4.8": [
       "tests/components/CellEditing.test.tsx",
       "tests/components/EditUndo.test.tsx",

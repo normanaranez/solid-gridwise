@@ -6,7 +6,7 @@ How to work in this repo. Read it at the start of every session.
 
 `@gridwise/solid`: the SolidJS port of `@gridwise/react`, an AG Grid-style data grid on TanStack Table v9, TanStack Virtual, dnd-kit and Tailwind v4, with full feature parity. A pnpm monorepo, built and run like its siblings.
 
-**State:** Phase 4 (interface) is under way: groups 4.1 (body, header, columns), 4.2 (sort, move, size, pin, rename), 4.3 (filters), 4.4 (selection, copying), 4.5 (toolbar, sidebar, menus) and 4.6 (export) are done, 4.7 (persistence, views) is next. Until a group is done, its props do nothing and its ref members are missing. What is marked † doesn't exist yet.
+**State:** Phase 4 (interface) is under way: groups 4.1 (body, header, columns), 4.2 (sort, move, size, pin, rename), 4.3 (filters), 4.4 (selection, copying), 4.5 (toolbar, sidebar, menus), 4.6 (export) and 4.7 (persistence, views) are done, 4.8 (editing) is next. Until a group is done, its props do nothing and its ref members are missing. What is marked † doesn't exist yet.
 
 | Path | What |
 | --- | --- |
@@ -142,6 +142,7 @@ Dated, one or two lines each. Add one when a test failed for a reason you didn't
 - 2026-12-29: `<Show>`'s accessor throws "stale value" when a cleanup reads it. Something that reads its target while closing, like the cell menu, goes in a `keyed` `<Show>`.
 - 2026-12-29: `<details open={false}>` still renders the attribute as text. Boolean attributes that aren't properties need `|| undefined`.
 - 2026-12-29: Comparing drags with React's docs only works with the grid scrolled into view, and in small steps: one drag to the middle of a sibling hid that ours switched sooner.
+- 2026-12-29: No React test covered that the grid starts on the default view, and the port had missed it. When a group is done, go through React's `useEffect`s in the files it touches, not only the twins.
 - 2026-12-29: Solid runs a parent's `onMount` and effects before its children's; React does the reverse. Anything an app may use in its own `onMount`, such as the ref, must work before the grid has mounted (S8).
 - 2026-12-29: A grid prop written as `columns={[…]}` or `data={load()}` can be a new object on every read. Read each one through a single memo.
 - 2026-12-29: Reordering a `<For>` blurs the focused element, and Chrome fires `blur` on it. The grid restores focus itself (S16); an input that commits on blur must not commit because its row or column moved.

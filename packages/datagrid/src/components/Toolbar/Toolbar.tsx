@@ -4,6 +4,7 @@ import { useGridUi } from '../GridContext';
 import { GlobalSearch } from '../../features/filter/GlobalSearch';
 import { ExportMenu } from '../../features/export/ExportMenu';
 import { Popover } from '../Menu/Popover';
+import { ViewsPanel } from '../Sidebar/ViewsPanel';
 import { IconDownload, IconKeyboard, IconRedo, IconUndo, IconViews } from '../Icons';
 
 const iconBtn =
@@ -38,8 +39,9 @@ export function Toolbar(props: { controls?: ToolbarControls; viewsEnabled: boole
           </Show>
         </button>
         <Popover open={viewsOpen()} anchor={viewsButton} container={ui.portal} onClose={() => setViewsOpen(false)} label={t().views} placement="bottom-end">
-          {/* The list of saved views arrives with its group (4.7). */}
-          <div class="w-80" />
+          <div class="w-80">
+            <ViewsPanel onApplied={() => setViewsOpen(false)} />
+          </div>
         </Popover>
       </Show>
       <Show when={props.controls?.undoRedo}>

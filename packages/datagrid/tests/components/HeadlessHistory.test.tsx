@@ -1,6 +1,6 @@
 import { render } from '@solidjs/testing-library';
 import { describe, expect, test } from 'vitest';
-import { createDataGrid, type DataGridInstance, type GridColumnDef, type GridConfig } from '../../src';
+import { createDataGrid, DataGrid, type DataGridInstance, type DataGridRef, type GridColumnDef, type GridConfig } from '../../src';
 import { act } from '../helpers/hooks';
 
 interface Item {
@@ -66,5 +66,18 @@ describe('headless history', () => {
     expect(grid().configApi.peekUndoSeq).toBeUndefined();
     // @ts-expect-error layout-only undo is gone: use grid.history
     expect(grid().configApi.undo).toBeUndefined();
+  });
+});
+
+describe('ref undo state', () => {
+  test('canUndo and canRedo report the timeline', () => {
+    const ref: { current: DataGridRef<Item> | null } = { current: null };
+    render(() => <DataGrid<Item> ref={(api) => (ref.current = api)} columns={columns} data={data} getRowId={(r) => r.id} height={300} />);
+    expect(ref.current!.canUndo()).toBe(false);
+    act(() => ref.current!.setConfig({ density: 'compact' }));
+    expect(ref.current!.canUndo()).toBe(true);
+    act(() => ref.current!.undo());
+    expect(ref.current!.canUndo()).toBe(false);
+    expect(ref.current!.canRedo()).toBe(true);
   });
 });

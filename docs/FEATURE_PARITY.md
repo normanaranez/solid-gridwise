@@ -291,14 +291,14 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `dir?` | `'ltr' \| 'rtl'` |  | Text direction. `'rtl'` mirrors the layout and the arrow keys. | same | 4.15 | ☐ |
 | `classNames?` | `Partial<Record<ClassNameSlot, string>>` |  | Extra CSS classes for parts of the grid. | same | 4.15 | ☐ |
 | `sidebar?` | `SidebarOptions` |  | Sidebar settings: whether it's available, its side and its tabs. | same | 4.5 | ☑ `components/SidebarTabs` |
-| `initialConfig?` | `Partial<GridConfig>` |  | Starting layout when the grid manages its own config. A config loaded from `storage` replaces it. | same | 4.7 | ☐ |
-| `config?` | `GridConfigInput` |  | Controlled layout. The grid shows this config and reports every change through `onConfigChange`; update it there. | same | 4.7 | ☐ |
-| `onConfigChange?` | `(config: GridConfig, change: ConfigChangeMeta) => void` |  | Called after every layout change (and when a stored config loads), with the new config and what changed. | same | 4.7 | ☐ |
-| `storage?` | `StorageAdapter` |  | Saves the layout and the user's views, and loads them on mount. Use it to keep the layout between visits. | same | 4.7 | ☐ |
-| `storageKey?` | `string` | `'datagrid'` | Prefix of the storage keys (`<key>:config`, `<key>:views`). Give each grid its own. | same | 4.7 | ☐ |
-| `configVersion?` | `number` | `1` | Your app's config version. Raise it when stored configs need `migrate`. | same | 4.7 | ☐ |
-| `migrate?` | `(config: Record<string, unknown>, fromVersion: number) => Partial<GridConfig>` |  | Upgrades a stored config saved under an older `configVersion`. Returns the fields to change. | same | 4.7 | ☐ |
-| `views?` | `GridView[]` |  | Built-in saved views, listed before the user's own. They are read-only. | same | 4.7 | ☐ |
+| `initialConfig?` | `Partial<GridConfig>` |  | Starting layout when the grid manages its own config. A config loaded from `storage` replaces it. | same | 4.7 | ☑ `components/SavedViews` |
+| `config?` | `GridConfigInput` |  | Controlled layout. The grid shows this config and reports every change through `onConfigChange`; update it there. | same | 4.7 | ☑ `components/SavedViews` |
+| `onConfigChange?` | `(config: GridConfig, change: ConfigChangeMeta) => void` |  | Called after every layout change (and when a stored config loads), with the new config and what changed. | same | 4.7 | ☑ `components/SavedViews` |
+| `storage?` | `StorageAdapter` |  | Saves the layout and the user's views, and loads them on mount. Use it to keep the layout between visits. | same | 4.7 | ☑ `components/SavedViews` |
+| `storageKey?` | `string` | `'datagrid'` | Prefix of the storage keys (`<key>:config`, `<key>:views`). Give each grid its own. | same | 4.7 | ☑ `components/SavedViews` |
+| `configVersion?` | `number` | `1` | Your app's config version. Raise it when stored configs need `migrate`. | same | 4.7 | ☑ `components/SavedViews` |
+| `migrate?` | `(config: Record<string, unknown>, fromVersion: number) => Partial<GridConfig>` |  | Upgrades a stored config saved under an older `configVersion`. Returns the fields to change. | same | 4.7 | ☑ `components/SavedViews` |
+| `views?` | `GridView[]` |  | Built-in saved views, listed before the user's own. They are read-only. | same | 4.7 | ☑ `components/SavedViews` |
 | `hotkeys?` | `HotkeysOptions` |  | Keyboard shortcut settings: turn them off, or change or disable single shortcuts. | same | 4.16 | ☑ `components/KeyboardNavigation` |
 | `onRowClick?` | `(row: GridRow<TData>, event: React.MouseEvent<HTMLElement>) => void` |  | Called when a row is clicked. | `(row: GridRow<TData>, event: MouseEvent) => void` | 4.1 | ☑ `components/GridShell` |
 | `onRowDoubleClick?` | `(row: GridRow<TData>, event: React.MouseEvent<HTMLElement>) => void` |  | Called when a row is double-clicked. | `(row: GridRow<TData>, event: MouseEvent) => void` | 4.1 | ☑ `components/GridShell` |
@@ -341,15 +341,15 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `getConfig` | `() => GridConfig` |  | Returns the current layout. | same | 4.7 | ☐ |
-| `setConfig` | `(config: Partial<GridConfig>) => void` |  | Applies the given layout fields; the others stay as they are. Can be undone. | same | 4.7 | ☐ |
-| `resetConfig` | `() => void` |  | Restores the starting layout (`initialConfig` and the column definitions). The sidebar stays open or closed. Can be undone. | same | 4.7 | ☐ |
-| `exportConfig` | `() => string` |  | Returns the current layout as a JSON string, e.g. to download or share. | same | 4.7 | ☐ |
-| `importConfig` | `(json: string) => void` |  | Applies a layout from `exportConfig` JSON. Invalid JSON is ignored. | same | 4.7 | ☐ |
-| `undo` | `() => void` |  | Undoes the latest edit or layout change. | same | 4.7 | ☐ |
-| `redo` | `() => void` |  | Redoes the latest undone step. | same | 4.7 | ☐ |
-| `canUndo` | `() => boolean` |  | Whether `undo` has a step to undo, as of the last render (call it after React has re-rendered). | same | 4.7 | ☐ |
-| `canRedo` | `() => boolean` |  | Whether `redo` has a step to redo, as of the last render. | same | 4.7 | ☐ |
+| `getConfig` | `() => GridConfig` |  | Returns the current layout. | same | 4.7 | ☑ `components/SavedViews` |
+| `setConfig` | `(config: Partial<GridConfig>) => void` |  | Applies the given layout fields; the others stay as they are. Can be undone. | same | 4.7 | ☑ `components/SavedViews` |
+| `resetConfig` | `() => void` |  | Restores the starting layout (`initialConfig` and the column definitions). The sidebar stays open or closed. Can be undone. | same | 4.7 | ☑ `components/SavedViews` |
+| `exportConfig` | `() => string` |  | Returns the current layout as a JSON string, e.g. to download or share. | same | 4.7 | ☑ `components/SavedViews` |
+| `importConfig` | `(json: string) => void` |  | Applies a layout from `exportConfig` JSON. Invalid JSON is ignored. | same | 4.7 | ☑ `components/SavedViews` |
+| `undo` | `() => void` |  | Undoes the latest edit or layout change. | same | 4.7 | ☑ `components/SavedViews` |
+| `redo` | `() => void` |  | Redoes the latest undone step. | same | 4.7 | ☑ `components/SavedViews` |
+| `canUndo` | `() => boolean` |  | Whether `undo` has a step to undo, as of the last render (call it after React has re-rendered). | same | 4.7 | ☑ `components/HeadlessHistory` |
+| `canRedo` | `() => boolean` |  | Whether `redo` has a step to redo, as of the last render. | same | 4.7 | ☑ `components/HeadlessHistory` |
 | `getSelectedRows` | `() => TData[]` |  | Returns the selected rows' data. With server data, only the loaded rows. | same | 4.4 | ☑ `components/RowSelection` |
 | `getSelectionState` | `() => SelectionState` |  | Returns the selection by row id; `mode: 'all'` means every row except `excludedIds`. | same | 4.4 | ☑ `components/RowSelection` |
 | `clearSelection` | `() => void` |  | Deselects every row. | same | 4.4 | ☑ `components/RowSelection` |
@@ -362,7 +362,7 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `openSidebar` | `(tab?: SidebarTab) => void` |  | Opens the sidebar on a panel. Without `tab`, it opens on the last panel shown; a tab the sidebar doesn't show opens the first one. Does nothing when the sidebar is turned off (`sidebar.enabled`). | same | 4.5 | ☑ `components/ExternalControls` |
 | `closeSidebar` | `() => void` |  | Closes the sidebar. | same | 4.5 | ☑ `components/ExternalControls` |
 | `openShortcuts` | `() => void` |  | Opens the keyboard shortcuts dialog. | same | 4.5 | ☑ `components/ExternalControls` |
-| `views` | `ViewsApi` |  | Saved views: the list and the current view (`state`, `activeView`, `modified`) and actions (`apply`, `saveAsNew`, `saveActive`, `rename`, `duplicate`, `remove`, `setDefault`, `clearActive`). Read it again after a change; it reflects the latest render. | same | 4.7 | ☐ |
+| `views` | `ViewsApi` |  | Saved views: the list and the current view (`state`, `activeView`, `modified`) and actions (`apply`, `saveAsNew`, `saveActive`, `rename`, `duplicate`, `remove`, `setDefault`, `clearActive`). Read it again after a change; it reflects the latest render. | same | 4.7 | ☑ `components/ExternalControls` |
 | `setPagination` | `(next: Partial<PaginationState>) => void` |  | Pagination: goes to a page and/or changes the page size. | same | 4.14 | ☐ |
 | `scrollToRow` | `(index: number) => void` |  | Scrolls so the row at this display index is at the top. | same | 4.1 | ☑ `components/GridShell` |
 | `refresh` | `() => void` |  | Server data: reloads the rows from the first page. Does nothing for client data. | same | 4.14 | ☐ |
@@ -1098,25 +1098,25 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | `clearSelection` | Clear selection | 4.4 | ☑ `components/RowSelection` |
 | `columns` | Columns | 4.5 | ☑ `components/MenuTexts` |
 | `filters` | Filters | 4.5 | ☑ `components/MenuTexts` |
-| `views` | Views | 4.7 | ☐ |
+| `views` | Views | 4.7 | ☑ `components/SavedViews` |
 | `searchColumns` | Search columns… | 4.5 | ☑ `components/MenuTexts` |
 | `noFilterableColumns` | No filterable columns | 4.5 | ☑ `components/MenuTexts` |
 | `showColumn` | *function of 1 argument* | 4.5 | ☑ `components/MenuTexts` |
 | `pin` | Pin | 4.5 | ☑ `components/MenuTexts` |
 | `alignment` | Alignment | 4.5 | ☑ `components/MenuTexts` |
-| `viewName` | View name | 4.7 | ☐ |
-| `saveView` | Save | 4.7 | ☐ |
-| `saveAsNewView` | Save as new view | 4.7 | ☐ |
-| `renameView` | Rename | 4.7 | ☐ |
-| `duplicateView` | Duplicate | 4.7 | ☐ |
-| `deleteView` | Delete | 4.7 | ☐ |
-| `setDefaultView` | Set as default | 4.7 | ☐ |
-| `defaultView` | Default | 4.7 | ☐ |
-| `viewModified` | Modified | 4.7 | ☐ |
-| `noView` | No view | 4.7 | ☐ |
+| `viewName` | View name | 4.7 | ☑ `components/SavedViews` |
+| `saveView` | Save | 4.7 | ☑ `components/SavedViews` |
+| `saveAsNewView` | Save as new view | 4.7 | ☑ `components/SavedViews` |
+| `renameView` | Rename | 4.7 | ☑ `components/SavedViews` |
+| `duplicateView` | Duplicate | 4.7 | ☑ `components/SavedViews` |
+| `deleteView` | Delete | 4.7 | ☑ `components/SavedViews` |
+| `setDefaultView` | Set as default | 4.7 | ☑ `components/SavedViews` |
+| `defaultView` | Default | 4.7 | ☑ `components/SavedViews` |
+| `viewModified` | Modified | 4.7 | ☑ `components/SavedViews` |
+| `noView` | No view | 4.7 | ☑ `components/SavedViews` |
 | `builtIn` | Built-in | 4.1 | ☐ |
-| `copySuffix` | copy | 4.7 | ☐ |
-| `newViewName` | My view | 4.7 | ☐ |
+| `copySuffix` | copy | 4.7 | ☑ `components/SavedViews` |
+| `newViewName` | My view | 4.7 | ☑ `components/SavedViews` |
 | `shortcutsTitle` | Keyboard shortcuts | 4.5 | ☑ `components/MenuTexts` |
 | `close` | Close | 4.5 | ☑ `components/MenuTexts` |
 | `shortcutLabels` | *object, 25 entries* | 4.5 | ☑ `components/MenuTexts` |
@@ -1282,8 +1282,8 @@ Registered with `@tanstack/solid-hotkeys` 0.25.3, with the grid's own element as
 | `alignRight` | `Mod+Shift+R` | 4.16 | ☑ `components/KeyboardNavigation` |
 | `cyclePin` | `Mod+Shift+P` | 4.16 | ☑ `components/KeyboardNavigation` |
 | `toggleSidebar` | `Mod+B` | 4.5 | ☑ `components/SidebarTabs` |
-| `undo` | `Mod+Z` | 4.7 | ☐ |
-| `redo` | `Mod+Shift+Z` | 4.7 | ☐ |
+| `undo` | `Mod+Z` | 4.7 | ☑ `components/SavedViews` |
+| `redo` | `Mod+Shift+Z` | 4.7 | ☑ `components/SavedViews` |
 | `export` | `Mod+E` | 4.6 | ☑ `components/ToolbarControls` |
 | `help` | `Shift+/` | 4.16 | ☐ |
 | `toggleExpand` | `Alt+Enter` | 4.9 | ☐ |
@@ -1358,15 +1358,15 @@ What the user sees, and the details that are easy to lose in a port. The tests i
 | **Cell range and clipboard** | Drag, Shift+click, Shift+arrows; copies as TSV: range, else selected rows, else the focused cell; `copyHeaders`; `exportValue` used; dates are local | `DataGrid.tsx` | 4.4 | ☑ `components/RowSelection`, `components/DatesAndSearch`, `e2e/grid` |
 | **Selection summary** | `showSelectionSummary`: average, count, minimum, maximum and sum of more than one selected cell; not a live region | `features/selection/SelectionSummary.tsx` | 4.4 | ☑ `components/SelectionSummary`, `e2e/grid` |
 | **Toolbar** | `showToolbar`, `toolbar` render prop gets the default toolbar, `toolbarControls` (only search by default); a hidden control's shortcut still works; `sidebarToggle` warns once | `components/Toolbar` | 4.5 | ☑ `components/ToolbarControls`, `components/ToolbarSidebarMenus` |
-| **Sidebar** | Button strip, one panel at a time; Columns, Filters and Views; column tree with reorder, visibility, pin; `position`, `tabs`, `defaultTab`; landmark only while open; focus returns to the opener | `components/Sidebar` | 4.5 | ◐ `components/SidebarTabs`, `e2e/column-drag`; the Views panel in 4.7, row groups in 4.9 |
+| **Sidebar** | Button strip, one panel at a time; Columns, Filters and Views; column tree with reorder, visibility, pin; `position`, `tabs`, `defaultTab`; landmark only while open; focus returns to the opener | `components/Sidebar` | 4.5 | ◐ `components/SidebarTabs`, `e2e/column-drag`, `components/ViewsPanel`; row groups in 4.9 |
 | **Header menu** | Sort, pin, align, hide, rename, group, autosize, fit, reset; `getContextMenuItems` with `kind: 'header'`; full keyboard use | `Header/HeaderMenu.tsx`, `components/Menu` | 4.5 | ☑ `components/ToolbarSidebarMenus`, `components/MenuTexts`; grouping items in 4.9, tree items in 4.10 |
 | **Cell menu** | `cellContextMenu`: right-click, ContextMenu key or Shift+F10; copy, copy with headers, filter by value, export; `onCellContextMenu` | `features/menu/CellMenu.tsx` | 4.5 | ☑ `components/CellMenu`, `e2e/cell-menu` |
 | **External controls** | `setSearch`, `openSidebar(tab)`, `closeSidebar`, `openShortcuts` and a live `views` object on the ref; actions take effect at once | `DataGrid.tsx` | 4.5 | ☑ `components/ExternalControls`, `e2e/external-controls` |
 | **Export** | CSV and Excel (writer loaded on demand); scope selected, loaded or all; `fetchAllForExport` with progress and cancel; `exportable`, `exportValue`, `valueFormatter`; header groups; collapsed groups export their leaves; `onExport` | `features/export`, `DataGrid.tsx` | 4.6 | ◐ `components/ExportOptions`; grouped rows in 4.9 |
 | **Export options** | `columns` in your order with hidden ones, `csvDelimiter`, `csvDecimal`, `sheetName`, `exportDefaults`; "selected" after select-all on a server grid fetches every row and skips the ones `isRowSelectable` rejects | `DataGrid.tsx` | 4.6 | ☑ `components/ExportOptions`, `e2e/export-options` |
 | **Persistence** | `storage` sync or async, `storageKey`, `configVersion` with `migrate`, schema upgrades; writes debounced and flushed on unmount; a layout saved by the React grid loads unchanged; no storage on the server | `features/persistence/useGridConfig.ts` | 3 | ☐ |
-| **Views** | Built-in read-only views, save, rename, duplicate, delete in two clicks, default view after loading, "modified" mark | `features/persistence/views.ts`, `Sidebar/ViewsPanel.tsx` | 3, 4.7 | ☐ |
-| **Undo and redo** | One timeline for edits and layout; toolbar, shortcuts and ref; search text coalesces; an edit to a row that is gone is skipped | `features/editing`, `features/persistence` | 3, 4.7 | ☐ |
+| **Views** | Built-in read-only views, save, rename, duplicate, delete in two clicks, default view after loading, "modified" mark | `features/persistence/views.ts`, `Sidebar/ViewsPanel.tsx` | 3, 4.7 | ☑ `components/ViewsPanel`, `components/SavedViews`, `e2e/views` |
+| **Undo and redo** | One timeline for edits and layout; toolbar, shortcuts and ref; search text coalesces; an edit to a row that is gone is skipped | `features/editing`, `features/persistence` | 3, 4.7 | ◐ `components/SavedViews`, `components/HeadlessHistory`; edits in 4.8 |
 | **Editing** | Text, number, select, date, checkbox and custom editors; typing starts an edit; `validate`, `valueParser`; asynchronous save with saving, saved and error states and revert; row mode saves the row at once; an editor removed from the page never commits | `features/editing` | 3, 4.8 | ☐ |
 | **Paste and clear** | Paste TSV at the range or focus, validated value by value; Delete clears; Backspace clears a range; `onCellsEdit` gets one batch | `features/editing/useCellEditing.ts` | 4.8 | ☐ |
 | **Fill handle** | Drag the corner to copy, `Mod+D` fills down, one undo step, `source: 'fill'` | `features/fill` | 4.8 | ☐ |
@@ -1415,12 +1415,12 @@ Same path and same name as React's, so a file can be compared with its twin at a
 | `src/components/Menu/Popover.tsx` | 159 | `src/components/Menu/Popover.tsx` | rewrite as a Solid component | 4.3 | ☑ `components/Filters` |
 | `src/components/Overlay/Overlays.tsx` | 66 | `src/components/Overlay/Overlays.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/GridShell` |
 | `src/components/Overlay/ShortcutsDialog.tsx` | 90 | `src/components/Overlay/ShortcutsDialog.tsx` | rewrite as a Solid component | 4.5 | ☑ `components/ToolbarSidebarMenus` |
-| `src/components/Sidebar/ColumnsSidebar.tsx` | 175 | `src/components/Sidebar/ColumnsSidebar.tsx` | rewrite as a Solid component | 4.5 | ◐ `components/SidebarTabs`; the Views panel in 4.7, row groups in 4.9 |
+| `src/components/Sidebar/ColumnsSidebar.tsx` | 175 | `src/components/Sidebar/ColumnsSidebar.tsx` | rewrite as a Solid component | 4.5 | ◐ `components/SidebarTabs`, `components/ViewsPanel`; row groups in 4.9 |
 | `src/components/Sidebar/FiltersPanel.tsx` | 41 | `src/components/Sidebar/FiltersPanel.tsx` | rewrite as a Solid component | 4.5 | ☑ `components/SidebarTabs` |
 | `src/components/Sidebar/RowGroupsSection.tsx` | 52 | `src/components/Sidebar/RowGroupsSection.tsx` | rewrite as a Solid component | 4.9 | ☐ |
 | `src/components/Sidebar/SidebarTree.tsx` | 167 | `src/components/Sidebar/SidebarTree.tsx` | rewrite as a Solid component | 4.5 | ☑ `components/ToolbarSidebarMenus` |
-| `src/components/Sidebar/ViewsPanel.tsx` | 159 | `src/components/Sidebar/ViewsPanel.tsx` | rewrite as a Solid component | 4.7 | ☐ |
-| `src/components/Toolbar/Toolbar.tsx` | 117 | `src/components/Toolbar/Toolbar.tsx` | rewrite as a Solid component | 4.5 | ◐ `components/ToolbarControls`; the views menu in 4.7 |
+| `src/components/Sidebar/ViewsPanel.tsx` | 159 | `src/components/Sidebar/ViewsPanel.tsx` | rewrite as a Solid component | 4.7 | ☑ `components/ViewsPanel` |
+| `src/components/Toolbar/Toolbar.tsx` | 117 | `src/components/Toolbar/Toolbar.tsx` | rewrite as a Solid component | 4.5 | ☑ `components/ToolbarControls`, `components/SavedViews` |
 | `src/components/layout.ts` | 23 | `src/components/layout.ts` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
 | `src/components/ownElement.ts` | 16 | `src/components/ownElement.ts` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
 | `src/core/columns.ts` | 154 | `src/core/columns.ts` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
@@ -1510,7 +1510,7 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 | `tests/components/FilterConditions.test.tsx` | 22 | 4.3 | ☑ |
 | `tests/components/FilterDraft.test.tsx` | 13 | 4.3 | ☑ |
 | `tests/components/FitColumns.test.tsx` | 7 | 4.2 | ☑ |
-| `tests/components/HeadlessHistory.test.tsx` | 4 | 3 | ◐ the rest in 4.7 |
+| `tests/components/HeadlessHistory.test.tsx` | 4 | 3 | ☑ |
 | `tests/components/InfiniteCursor.test.tsx` | 1 | 4.14 | ☐ |
 | `tests/components/Locales.test.tsx` | 6 | 4.15 | ☐ |
 | `tests/components/MasterDetail.test.tsx` | 28 | 4.11 | ☐ |
@@ -1527,7 +1527,7 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 | `tests/components/SidebarTabs.test.tsx` | 18 | 4.5 | ☑ |
 | `tests/components/ToolbarControls.test.tsx` | 5 | 4.5 | ☑ |
 | `tests/components/TreeData.test.tsx` | 9 | 4.10 | ☐ |
-| `tests/components/ViewsPanel.test.tsx` | 8 | 4.7 | ☐ |
+| `tests/components/ViewsPanel.test.tsx` | 8 | 4.7 | ☑ |
 | `tests/ssr/ssr.test.tsx` | 5 | 3, 4.1 | ☑ |
 | `tests/unit/columns.test.ts` | 21 | 2 | ☑ `check:twins` |
 | `tests/unit/coreTypes.test.ts` | 1 | 2 | ☑ `check:twins` |
@@ -1894,7 +1894,7 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 - ☑ headless filters › a filter set by an action or through the table keeps only its finished conditions
 - ☑ headless history › history undoes and redoes edits and layout changes on one timeline
 - ☑ headless history › configApi no longer exposes its internal timeline
-- ☐ ref undo state › canUndo and canRedo report the timeline
+- ☑ ref undo state › canUndo and canRedo report the timeline
 
 </details>
 
@@ -2198,14 +2198,14 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 
 <details><summary><code>tests/components/ViewsPanel.test.tsx</code> (8)</summary>
 
-- ☐ views panel › a saved view is listed as the current view
-- ☐ views panel › saving with no name uses the default name
-- ☐ views panel › each view has icon actions named after the view
-- ☐ views panel › built-in views can be duplicated and made default but not renamed or deleted
-- ☐ views panel › renaming saves on Enter and Escape cancels
-- ☐ views panel › deleting asks for a second click
-- ☐ views panel › the star marks the default view
-- ☐ views panel › duplicating adds a copy
+- ☑ views panel › a saved view is listed as the current view
+- ☑ views panel › saving with no name uses the default name
+- ☑ views panel › each view has icon actions named after the view
+- ☑ views panel › built-in views can be duplicated and made default but not renamed or deleted
+- ☑ views panel › renaming saves on Enter and Escape cancels
+- ☑ views panel › deleting asks for a second click
+- ☑ views panel › the star marks the default view
+- ☑ views panel › duplicating adds a copy
 
 </details>
 
@@ -2408,7 +2408,7 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 | `e2e/seo.spec.ts` | 6 | 5 | ☐ |
 | `e2e/sidebar-strip.spec.ts` | 3 | 4.5 | ☑ |
 | `e2e/tree.spec.ts` | 3 | 4.10 | ☐ |
-| `e2e/views.spec.ts` | 1 | 4.7 | ☐ |
+| `e2e/views.spec.ts` | 1 | 4.7 | ☑ |
 | `e2e/visual.spec.ts` | 1 | 6 | ☐ |
 
 <details><summary><code>e2e/a11y.spec.ts</code> (2)</summary>
@@ -2547,7 +2547,7 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 - ☑ sums up the selected cells
 - ☑ copies a cell range as TSV
 - ☑ exports CSV with grouped header rows
-- ☐ persists layout across reloads
+- ☑ persists layout across reloads
 - ☐ undo restores the previous layout
 - ☐ RTL puts start-pinned columns on the right
 - ☑ infinite scroll loads more rows
@@ -2673,7 +2673,7 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 
 <details><summary><code>e2e/views.spec.ts</code> (1)</summary>
 
-- ☐ the views panel has no axe violations with views saved, modified and a delete armed (${scheme}) *(×n)*
+- ☑ the views panel has no axe violations with views saved, modified and a delete armed (${scheme}) *(×n)*
 
 </details>
 
