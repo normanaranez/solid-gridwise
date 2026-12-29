@@ -50,6 +50,24 @@ describe('size columns to fit', () => {
     expect(width('name') + width('email') + width('age')).toBe(WIDTH);
   });
 
+  it('meta.fit false, unresizable and built-in columns keep their widths and leave the rest to the others', () => {
+    const ref = renderGrid({
+      selectionMode: 'multiple',
+      checkboxSelection: true,
+      columns: [
+        { accessorKey: 'name', header: 'Name', size: 100, meta: { fit: false } },
+        { accessorKey: 'email', header: 'Email', size: 200 },
+        { accessorKey: 'age', header: 'Age', size: 80, meta: { resizable: false } },
+      ],
+    });
+    const checkbox = width('__select__');
+    act(() => ref.current!.sizeColumnsToFit());
+    expect(width('name')).toBe(100);
+    expect(width('age')).toBe(80);
+    expect(width('__select__')).toBe(checkbox);
+    expect(width('email')).toBe(WIDTH - 100 - 80 - checkbox);
+  });
+
   it('hidden columns take no part', () => {
     const ref = renderGrid({ initialConfig: { columnVisibility: { age: false } } });
     act(() => ref.current!.sizeColumnsToFit());

@@ -177,6 +177,8 @@ React puts an input's old text or checkbox state back when the app doesn't accep
 
 `ControlledInput` writes to a text, number or date box only when the box says something else. A half-typed number or date reads as empty, and writing to it would erase it.
 
+A checkbox gets its mixed mark back after a click too. The browser clears it, and React leaves it cleared: with rows that can't be selected, React's "select all" box looks empty while hundreds of rows are selected. Here it stays mixed, as in Svelte.
+
 <a id="s19"></a>
 ### S19. Cell errors
 

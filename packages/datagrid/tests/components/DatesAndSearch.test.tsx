@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library';
-import { describe, expect, test } from 'vitest';
-import { DataGrid, type DataGridProps, type GridColumnDef } from '../../src';
+import { afterEach, describe, expect, test } from 'vitest';
+import { DataGrid, type DataGridProps, type DataGridRef, type GridColumnDef } from '../../src';
 import { act } from '../helpers/hooks';
 
 interface Item {
@@ -25,9 +25,46 @@ const columns: GridColumnDef<Item>[] = [
 ];
 
 async function renderGrid(props: Partial<DataGridProps<Item>> = {}) {
-  await act(async () => void render(() => <DataGrid<Item> columns={columns} data={data} getRowId={(r) => r.id} height={400} {...props} />));
+  const ref: { current: DataGridRef<Item> | null } = { current: null };
+  await act(async () => void render(() => <DataGrid<Item> ref={(api) => (ref.current = api)} columns={columns} data={data} getRowId={(r) => r.id} height={400} {...props} />));
+  return { ref };
 }
 const names = () => [...document.querySelectorAll('[role="gridcell"][data-col-id="name"]')].map((c) => c.textContent?.trim());
+
+const copyAll = async (ref: { current: { copySelection: () => Promise<string> } | null }) => {
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => undefined } });
+  await act(async () => void fireEvent.click(screen.getByRole('checkbox', { name: 'Select all rows' })));
+  let text = '';
+  await act(async () => void (text = await ref.current!.copySelection()));
+  return text.split('\n').map((l) => l.split('\t'));
+};
+
+const original = process.env.TZ;
+afterEach(() => {
+  if (original === undefined) delete process.env.TZ;
+  else process.env.TZ = original;
+});
+
+describe('copied values', () => {
+  test('a date is the day the grid shows, also east of UTC', async () => {
+    process.env.TZ = 'Asia/Manila';
+    const { ref } = await renderGrid({ selectionMode: 'multiple', data: [{ ...data[0]!, hired: new Date(2026, 2, 15) }] });
+    expect((await copyAll(ref))[0]).toContain('2026-03-15');
+  });
+
+  test('exportValue wins over valueFormatter, as in exports', async () => {
+    const { ref } = await renderGrid({ selectionMode: 'multiple' });
+    expect((await copyAll(ref)).map((r) => r.at(-1))).toEqual(['5 pts', '7 pts']);
+  });
+
+  test("a tree row's name is copied without the indentation of exports", async () => {
+    const { ref } = await renderGrid({
+      selectionMode: 'multiple',
+      treeData: { getParentId: (r) => (r.id === 'b' ? 'a' : null), getLabel: (r) => r.name, defaultExpanded: -1 },
+    });
+    expect((await copyAll(ref)).map((r) => r[0])).toEqual(['José', 'Bob']);
+  });
+});
 
 describe('searches ignore accents', () => {
   test('the quick search', async () => {

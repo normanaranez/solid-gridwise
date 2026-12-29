@@ -274,11 +274,11 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `fitColumns?` | `boolean` |  | Sizes the columns to fill the grid's width: on first render, and again whenever the grid's width changes or a column is shown or hidden. Columns keep their proportions and never pass their `minSize`/`maxSize`; built-in columns, unresizable ones and those with `meta.fit: false` keep their widths. A width the user drags stays until the next fit. Fitting adds no undo steps. | same | 4.2 | ☑ `components/FitColumns` |
 | `defaultColumn?` | `Partial<GridColumnDef<TData>>` |  | Options applied to every column; each column's own definition overrides them. | same | 4.1 | ☑ `components/KeyboardNavigation` |
 | `columnRenaming?` | `boolean` | `false` | Lets users rename columns: **Rename column** in the header menu, or `F2` on a header. The new title is saved with the layout and used in menus, filters and exports; the column's id doesn't change. Lock a column with `meta: { renamable: false }`. | same | 4.2 | ☑ `components/ColumnRename` |
-| `selectionMode?` | `SelectionMode` | `'none'` | Row selection: none, one row, or many rows. | same | 4.4 | ☐ |
-| `checkboxSelection?` | `boolean` |  | Adds a checkbox column for selecting rows. When set to `true`, clicking a row no longer selects it. Left unset, the checkbox column shows when `selectionMode` is `'multiple'` and clicking a row still selects it. | same | 4.4 | ☐ |
-| `isRowSelectable?` | `(row: TData) => boolean` |  | Return `false` for rows the user can't select; their checkbox is disabled. Default: every row. | same | 4.4 | ☐ |
-| `cellSelection?` | `boolean` | `true` | Cell range selection (click and drag, Shift+click, Shift+arrows) and copying it. | same | 4.4 | ☐ |
-| `copyHeaders?` | `boolean` | `false` | Copying cells or rows puts the column headers on the first line. | same | 4.4 | ☐ |
+| `selectionMode?` | `SelectionMode` | `'none'` | Row selection: none, one row, or many rows. | same | 4.4 | ☑ `components/RowSelection` |
+| `checkboxSelection?` | `boolean` |  | Adds a checkbox column for selecting rows. When set to `true`, clicking a row no longer selects it. Left unset, the checkbox column shows when `selectionMode` is `'multiple'` and clicking a row still selects it. | same | 4.4 | ☑ `components/RowSelection` |
+| `isRowSelectable?` | `(row: TData) => boolean` |  | Return `false` for rows the user can't select; their checkbox is disabled. Default: every row. | same | 4.4 | ☑ `components/RowSelection` |
+| `cellSelection?` | `boolean` | `true` | Cell range selection (click and drag, Shift+click, Shift+arrows) and copying it. | same | 4.4 | ☑ `components/RowSelection` |
+| `copyHeaders?` | `boolean` | `false` | Copying cells or rows puts the column headers on the first line. | same | 4.4 | ☑ `components/RowSelection` |
 | `floatingFilters?` | `boolean` | `false` | Shows a row of filters under the column headers. | same | 4.3 | ☑ `components/Filters` |
 | `filterConditions?` | `1 \| 2` | `1` | How many conditions a column's text, number or date filter can hold, joined by "and" or "or". On a server grid, use `2` only when the server handles `join` and `more`; one that ignores them applies the first condition only. | same | 4.3 | ☑ `components/FilterConditions` |
 | `dateFilterPresets?` | `DateFilterPreset[]` | `['today', 'last7Days', 'thisMonth']` | The presets a date filter offers, in this order. On a server grid, offer only the ones the server knows. A filter that already uses another preset still works. | same | 4.3 | ☑ `components/DatePresets` |
@@ -310,7 +310,7 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `onColumnSizingChange?` | `(columnSizing: Record<string, number>) => void` |  | Called (debounced) after columns are resized, with every column's width. | same | 4.2 | ☑ `components/ColumnMoveResize` |
 | `onColumnPinningChange?` | `( columnPinning: { left: string[]; right: string[] }, meta: { columnIds: string[]; side: PinSide \| false }, ) => void` |  | Called after a column is pinned or unpinned, with the whole pinning and what changed. | same | 4.2 | ☑ `components/ColumnMoveResize` |
 | `onColumnVisibilityChange?` | `(visibility: Record<string, boolean>) => void` |  | Called when columns are shown or hidden, with every column's visibility. | same | 4.1 | ☐ |
-| `onSelectionChange?` | `(selection: SelectionState, selectedRows: TData[]) => void` |  | Called when the selection changes, with the selection state and the selected rows. With `mode: 'all'` on the server, `selectedRows` holds only the loaded ones. | same | 4.4 | ☐ |
+| `onSelectionChange?` | `(selection: SelectionState, selectedRows: TData[]) => void` |  | Called when the selection changes, with the selection state and the selected rows. With `mode: 'all'` on the server, `selectedRows` holds only the loaded ones. | same | 4.4 | ☑ `components/RowSelection` |
 | `onScrollEnd?` | `() => void` |  | Called once when the user scrolls to the last row and there are no more pages to load. | same | 4.14 | ☑ `components/GridShell` |
 | `onExport?` | `(options: ExportOptions) => void` |  | Called after an export file is written, with the options used (including the resolved `scope`). | same | 4.6 | ☐ |
 | `onRenderError?` | `(error: unknown, info: { rowId: string; columnId: string }) => void` |  | Called when a custom cell renderer throws. The cell shows an error mark instead; the rest of the grid keeps working. | same | 4.1 | ☑ `components/DataGridBehaviour` |
@@ -331,7 +331,7 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `groupPanelSize?` | `'small' \| 'medium' \| 'large'` | `'small'` | Size of the group panel's chips, text and buttons. | same | 4.9 | ☐ |
 | `groupPanelHeight?` | `number` | `40` | Minimum height of the group panel in pixels. Chips stay vertically centred; the panel grows if they wrap. | same | 4.9 | ☐ |
 | `showFooterTotals?` | `boolean` |  | Shows a footer row with each column's `meta.aggregation` total over the loaded, filtered rows. | same | 4.9 | ☐ |
-| `showSelectionSummary?` | `boolean` |  | Shows the average, count, minimum, maximum and sum of the selected cells below the grid, once more than one is selected. Blank cells and group rows aren't counted; text only adds to the count. Needs `cellSelection`. | same | 4.4 | ☐ |
+| `showSelectionSummary?` | `boolean` |  | Shows the average, count, minimum, maximum and sum of the selected cells below the grid, once more than one is selected. Blank cells and group rows aren't counted; text only adds to the count. Needs `cellSelection`. | same | 4.4 | ☑ `components/SelectionSummary` |
 | `fetchGroups?` | `FetchGroups` |  | Server grouping: loads groups level by level. With `fetchPage`, opened last-level groups load their rows through `fetchPage` with `groupKeys`. Without it, grouping a server grid groups only the loaded rows. | same | 4.9 | ☐ |
 | `groupDefaultExpanded?` | `number` |  | Levels of groups open at first: 0 none (default), n levels, -1 all. On the server, last-level groups never open by themselves. | same | 4.9 | ☐ |
 | `treeData?` | `TreeDataOptions<TData>` |  | Show rows as a tree (like AG Grid's tree data). Give one of `getDataPath`, `getChildren` or `getParentId`. Not combined with `renderDetail` or row grouping. | same | 4.10 | ☐ |
@@ -350,12 +350,12 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `redo` | `() => void` |  | Redoes the latest undone step. | same | 4.7 | ☐ |
 | `canUndo` | `() => boolean` |  | Whether `undo` has a step to undo, as of the last render (call it after React has re-rendered). | same | 4.7 | ☐ |
 | `canRedo` | `() => boolean` |  | Whether `redo` has a step to redo, as of the last render. | same | 4.7 | ☐ |
-| `getSelectedRows` | `() => TData[]` |  | Returns the selected rows' data. With server data, only the loaded rows. | same | 4.4 | ☐ |
-| `getSelectionState` | `() => SelectionState` |  | Returns the selection by row id; `mode: 'all'` means every row except `excludedIds`. | same | 4.4 | ☐ |
-| `clearSelection` | `() => void` |  | Deselects every row. | same | 4.4 | ☐ |
-| `selectAll` | `(options?: { acrossPages?: boolean }) => void` |  | Selects every row. `acrossPages` (server data) selects rows that aren't loaded yet too. | same | 4.4 | ☐ |
+| `getSelectedRows` | `() => TData[]` |  | Returns the selected rows' data. With server data, only the loaded rows. | same | 4.4 | ☑ `components/RowSelection` |
+| `getSelectionState` | `() => SelectionState` |  | Returns the selection by row id; `mode: 'all'` means every row except `excludedIds`. | same | 4.4 | ☑ `components/RowSelection` |
+| `clearSelection` | `() => void` |  | Deselects every row. | same | 4.4 | ☑ `components/RowSelection` |
+| `selectAll` | `(options?: { acrossPages?: boolean }) => void` |  | Selects every row. `acrossPages` (server data) selects rows that aren't loaded yet too. | same | 4.4 | ☑ `components/RowSelection` |
 | `exportData` | `(options: ExportOptions) => Promise<void>` |  | Downloads a CSV or Excel file. Resolves when the file is written. | same | 4.6 | ☐ |
-| `copySelection` | `() => Promise<string>` |  | Copies the selected cell range, or else the selected rows, or else the focused cell, as tab-separated text. Resolves with the copied text (empty when there was nothing to copy). | same | 4.4 | ☐ |
+| `copySelection` | `() => Promise<string>` |  | Copies the selected cell range, or else the selected rows, or else the focused cell, as tab-separated text. Resolves with the copied text (empty when there was nothing to copy). | same | 4.4 | ☑ `components/RowSelection` |
 | `autosizeColumns` | `(columnIds?: string[]) => void` |  | Fits columns to their content. Default: every resizable column. | same | 4.2 | ☑ `components/ColumnMoveResize` |
 | `sizeColumnsToFit` | `() => void` |  | Sizes the visible columns to fill the grid's width, as `fitColumns` does (records an undo step). | same | 4.2 | ☑ `components/FitColumns` |
 | `setSearch` | `(text: string) => void` |  | Searches all columns, like the toolbar's search box (which shows the same text). An empty string clears it. | same | 4.3 | ☑ `components/Filters` |
@@ -1090,12 +1090,12 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | `filterJoined` | *function of 3 arguments* | 4.3 | ☑ `unit/describeFilter` |
 | `apply` | Apply | 4.1 | ☐ |
 | `reset` | Reset | 4.1 | ☐ |
-| `selectRow` | Select row | 4.4 | ☐ |
-| `selectAllRows` | Select all rows | 4.4 | ☐ |
+| `selectRow` | Select row | 4.4 | ☑ `components/RowSelection` |
+| `selectAllRows` | Select all rows | 4.4 | ☑ `components/RowSelection` |
 | `selectAllAcrossPages` | *function of 1 argument* | 4.14 | ☐ |
-| `allRowsSelected` | *function of 1 argument* | 4.4 | ☐ |
-| `rowsSelected` | *function of 1 argument* | 4.4 | ☐ |
-| `clearSelection` | Clear selection | 4.4 | ☐ |
+| `allRowsSelected` | *function of 1 argument* | 4.4 | ☑ `components/RowSelection` |
+| `rowsSelected` | *function of 1 argument* | 4.4 | ☑ `components/RowSelection` |
+| `clearSelection` | Clear selection | 4.4 | ☑ `components/RowSelection` |
 | `columns` | Columns | 4.5 | ☐ |
 | `filters` | Filters | 4.5 | ☐ |
 | `views` | Views | 4.7 | ☐ |
@@ -1115,7 +1115,7 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | `viewModified` | Modified | 4.7 | ☐ |
 | `noView` | No view | 4.7 | ☐ |
 | `builtIn` | Built-in | 4.1 | ☐ |
-| `copySuffix` | copy | 4.4 | ☐ |
+| `copySuffix` | copy | 4.7 | ☐ |
 | `newViewName` | My view | 4.7 | ☐ |
 | `shortcutsTitle` | Keyboard shortcuts | 4.5 | ☐ |
 | `close` | Close | 4.5 | ☐ |
@@ -1144,15 +1144,15 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | `groupPanelPlaceholder` | Drag a column header here to group by it | 4.9 | ☐ |
 | `total` | Total | 4.9 | ☐ |
 | `groupRowCount` | *function of 1 argument* | 4.9 | ☐ |
-| `selectionAverage` | *function of 1 argument* | 4.4 | ☐ |
-| `selectionCount` | *function of 1 argument* | 4.4 | ☐ |
-| `selectionMin` | *function of 1 argument* | 4.4 | ☐ |
-| `selectionMax` | *function of 1 argument* | 4.4 | ☐ |
-| `selectionSum` | *function of 1 argument* | 4.4 | ☐ |
+| `selectionAverage` | *function of 1 argument* | 4.4 | ☑ `components/SelectionSummary` |
+| `selectionCount` | *function of 1 argument* | 4.4 | ☑ `components/SelectionSummary` |
+| `selectionMin` | *function of 1 argument* | 4.4 | ☑ `components/SelectionSummary` |
+| `selectionMax` | *function of 1 argument* | 4.4 | ☑ `components/SelectionSummary` |
+| `selectionSum` | *function of 1 argument* | 4.4 | ☑ `components/SelectionSummary` |
 | `groupBlank` | (Blank) | 4.9 | ☐ |
 | `groupLoadError` | Couldn't load this group. | 4.9 | ☐ |
-| `copy` | Copy | 4.4 | ☐ |
-| `copyWithHeaders` | Copy with headers | 4.4 | ☐ |
+| `copy` | Copy | 4.5 | ☐ |
+| `copyWithHeaders` | Copy with headers | 4.5 | ☐ |
 | `filterByValue` | *function of 1 argument* | 4.5 | ☐ |
 | `pagination` | Pagination | 4.14 | ☐ |
 | `rowsPerPage` | Rows per page | 4.14 | ☐ |
@@ -1271,10 +1271,10 @@ Registered with `@tanstack/solid-hotkeys` 0.25.3, with the grid's own element as
 
 | Action | Default | Phase | Status |
 | --- | --- | --- | --- |
-| `copy` | `Mod+C` | 4.4 | ☐ |
+| `copy` | `Mod+C` | 4.4 | ☑ `components/RowSelection` |
 | `paste` | `Mod+V` | 4.8 | ☐ |
-| `selectAll` | `Mod+A` | 4.4 | ☐ |
-| `toggleRowSelection` | `Space` | 4.4 | ☐ |
+| `selectAll` | `Mod+A` | 4.4 | ☑ `components/RowSelection` |
+| `toggleRowSelection` | `Space` | 4.4 | ☑ `components/KeyboardNavigation` |
 | `focusSearch` | `Mod+F` | 4.5 | ☐ |
 | `openFilter` | `Alt+ArrowDown` | 4.3 | ☑ `components/Filters` |
 | `alignLeft` | `Mod+Shift+L` | 4.16 | ☑ `components/KeyboardNavigation` |
@@ -1354,9 +1354,9 @@ What the user sees, and the details that are easy to lose in a port. The tests i
 | **Filter drafts** | An operator chosen before its value is kept; sidebar sections stay open when their value is emptied | `features/filter`, `Sidebar/FiltersPanel.tsx` | 4.3 | ◐ `components/FilterDraft`; the sidebar in 4.5 |
 | **Two-condition filters** | `filterConditions={2}`: a second condition joined by "and" or "or", stored in `join` and `more`; chips join them the way each language writes it; the popup stays inside the window as it grows | `features/filter/conditions.ts`, `filters/shared.tsx` | 4.3 | ☑ `components/FilterConditions`, `e2e/filter-conditions` |
 | **Date presets** | `dateFilterPresets` picks and orders them; nine exist, three shown by default; a filter using one that isn't offered still works; a typed date replaces a preset | `filters/DateFilter.tsx` | 4.3 | ☑ `components/DatePresets`, `e2e/date-presets` |
-| **Row selection** | None, single, multiple; checkbox column; `isRowSelectable`; Shift ranges; select all across pages with its banner; three-state for trees and groups; `onSelectionChange(state, rows)`; O(1) per row | `features/selection` | 3, 4.4 | ☐ |
-| **Cell range and clipboard** | Drag, Shift+click, Shift+arrows; copies as TSV: range, else selected rows, else the focused cell; `copyHeaders`; `exportValue` used; dates are local | `DataGrid.tsx` | 4.4 | ☐ |
-| **Selection summary** | `showSelectionSummary`: average, count, minimum, maximum and sum of more than one selected cell; not a live region | `features/selection/SelectionSummary.tsx` | 4.4 | ☐ |
+| **Row selection** | None, single, multiple; checkbox column; `isRowSelectable`; Shift ranges; select all across pages with its banner; three-state for trees and groups; `onSelectionChange(state, rows)`; O(1) per row | `features/selection` | 3, 4.4 | ◐ `components/RowSelection`; groups in 4.9, trees in 4.10 |
+| **Cell range and clipboard** | Drag, Shift+click, Shift+arrows; copies as TSV: range, else selected rows, else the focused cell; `copyHeaders`; `exportValue` used; dates are local | `DataGrid.tsx` | 4.4 | ☑ `components/RowSelection`, `components/DatesAndSearch`, `e2e/grid` |
+| **Selection summary** | `showSelectionSummary`: average, count, minimum, maximum and sum of more than one selected cell; not a live region | `features/selection/SelectionSummary.tsx` | 4.4 | ☑ `components/SelectionSummary`, `e2e/grid` |
 | **Toolbar** | `showToolbar`, `toolbar` render prop gets the default toolbar, `toolbarControls` (only search by default); a hidden control's shortcut still works; `sidebarToggle` warns once | `components/Toolbar` | 4.5 | ☐ |
 | **Sidebar** | Button strip, one panel at a time; Columns, Filters and Views; column tree with reorder, visibility, pin; `position`, `tabs`, `defaultTab`; landmark only while open; focus returns to the opener | `components/Sidebar` | 4.5 | ☐ |
 | **Header menu** | Sort, pin, align, hide, rename, group, autosize, fit, reset; `getContextMenuItems` with `kind: 'header'`; full keyboard use | `Header/HeaderMenu.tsx`, `components/Menu` | 4.5 | ☐ |
@@ -1465,8 +1465,8 @@ Same path and same name as React's, so a file can be compared with its twin at a
 | `src/features/rowDrag/DragColumn.tsx` | 56 | `src/features/rowDrag/DragColumn.tsx` | rewrite as a Solid component | 4.12 | ☐ |
 | `src/features/rowDrag/RowDragPreview.tsx` | 31 | `src/features/rowDrag/RowDragPreview.tsx` | rewrite as a Solid component | 4.12 | ☐ |
 | `src/features/rowDrag/useRowDrag.ts` | 313 | `src/features/rowDrag/useRowDrag.ts` | rewrite on signals, same exports and names | 4.12 | ☐ |
-| `src/features/selection/SelectionColumn.tsx` | 100 | `src/features/selection/SelectionColumn.tsx` | rewrite as a Solid component | 4.4 | ☐ |
-| `src/features/selection/SelectionSummary.tsx` | 30 | `src/features/selection/SelectionSummary.tsx` | rewrite as a Solid component | 4.4 | ☐ |
+| `src/features/selection/SelectionColumn.tsx` | 100 | `src/features/selection/SelectionColumn.tsx` | rewrite as a Solid component | 4.4 | ☑ `components/RowSelection` |
+| `src/features/selection/SelectionSummary.tsx` | 30 | `src/features/selection/SelectionSummary.tsx` | rewrite as a Solid component | 4.4 | ☑ `components/SelectionSummary` |
 | `src/features/selection/useRowSelection.ts` | 101 | `src/features/selection/useRowSelection.ts` | rewrite on signals, same exports and names | 3 | ☑ `unit/selection` |
 | `src/features/sort/SortIndicator.tsx` | 15 | `src/features/sort/SortIndicator.tsx` | rewrite as a Solid component | 4.2 | ☑ `components/ColumnMoveResize` |
 | `src/features/tree/treeColumns.tsx` | 132 | `src/features/tree/treeColumns.tsx` | rewrite as a Solid component | 4.10 | ☐ |
@@ -1499,7 +1499,7 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 | `tests/components/DataGrid.test.tsx` | 5 | 4.1 | ☑ |
 | `tests/components/DataGridBehaviour.test.tsx` | 25 | 4.1–4.5 | ◐ the rest with their groups |
 | `tests/components/DatePresets.test.tsx` | 7 | 4.3 | ☑ |
-| `tests/components/DatesAndSearch.test.tsx` | 7 | 4.3 | ◐ five tests wait for 4.4, 4.5 and 4.9 |
+| `tests/components/DatesAndSearch.test.tsx` | 7 | 4.3 | ◐ two tests wait for 4.5 and 4.9 |
 | `tests/components/EditUndo.test.tsx` | 11 | 4.8 | ☐ |
 | `tests/components/EditingCore.test.tsx` | 19 | 4.8 | ☐ |
 | `tests/components/EditingDataModes.test.tsx` | 6 | 4.8 | ☐ |
@@ -1509,7 +1509,7 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 | `tests/components/FillHandle.test.tsx` | 25 | 4.8 | ☐ |
 | `tests/components/FilterConditions.test.tsx` | 22 | 4.3 | ◐ one test waits for 4.5 |
 | `tests/components/FilterDraft.test.tsx` | 13 | 4.3 | ◐ the sidebar tests wait for 4.5 |
-| `tests/components/FitColumns.test.tsx` | 7 | 4.2 | ◐ two tests wait for 4.4 and 4.5 |
+| `tests/components/FitColumns.test.tsx` | 7 | 4.2 | ◐ one test waits for 4.5 |
 | `tests/components/HeadlessHistory.test.tsx` | 4 | 3 | ◐ the rest in 4.7 |
 | `tests/components/InfiniteCursor.test.tsx` | 1 | 4.14 | ☐ |
 | `tests/components/Locales.test.tsx` | 6 | 4.15 | ☐ |
@@ -1522,7 +1522,7 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 | `tests/components/RowDrag.test.tsx` | 25 | 4.12 | ☐ |
 | `tests/components/RowEditing.test.tsx` | 11 | 4.8 | ☐ |
 | `tests/components/RowGrouping.test.tsx` | 26 | 4.9 | ☐ |
-| `tests/components/SelectionSummary.test.tsx` | 9 | 4.4 | ☐ |
+| `tests/components/SelectionSummary.test.tsx` | 9 | 4.4 | ◐ one test waits for 4.14 |
 | `tests/components/ServerGrouping.test.tsx` | 36 | 4.9 | ☐ |
 | `tests/components/SidebarTabs.test.tsx` | 18 | 4.5 | ☐ |
 | `tests/components/ToolbarControls.test.tsx` | 5 | 4.5 | ☐ |
@@ -1694,9 +1694,9 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 
 <details><summary><code>tests/components/DatesAndSearch.test.tsx</code> (7)</summary>
 
-- ☐ copied values › a date is the day the grid shows, also east of UTC
-- ☐ copied values › exportValue wins over valueFormatter, as in exports
-- ☐ copied values › a tree row's name is copied without the indentation of exports
+- ☑ copied values › a date is the day the grid shows, also east of UTC
+- ☑ copied values › exportValue wins over valueFormatter, as in exports
+- ☑ copied values › a tree row's name is copied without the indentation of exports
 - ☐ min and max of dates › group rows show the earliest and latest date, from Dates and ISO strings
 - ☑ searches ignore accents › the quick search
 - ☑ searches ignore accents › a set filter's list
@@ -1881,7 +1881,7 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 
 - ☑ size columns to fit › ref.sizeColumnsToFit() fills the grid width, keeping the columns in proportion
 - ☑ size columns to fit › never passes a column’s maxSize or goes under its minSize
-- ☐ size columns to fit › meta.fit false, unresizable and built-in columns keep their widths and leave the rest to the others
+- ☑ size columns to fit › meta.fit false, unresizable and built-in columns keep their widths and leave the rest to the others
 - ☑ size columns to fit › hidden columns take no part
 - ☑ size columns to fit › fitColumns fits on first render without adding an undo step
 - ☑ size columns to fit › fitColumns fits again when a column is hidden
@@ -2096,15 +2096,15 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 
 <details><summary><code>tests/components/SelectionSummary.test.tsx</code> (9)</summary>
 
-- ☐ selection summary › is off unless showSelectionSummary is set
-- ☐ selection summary › shows once more than one cell is selected, and goes again
-- ☐ selection summary › follows the range; blank cells do not count
-- ☐ selection summary › text alone has only a count
-- ☐ selection summary › counts the right columns beside the checkbox column
+- ☑ selection summary › is off unless showSelectionSummary is set
+- ☑ selection summary › shows once more than one cell is selected, and goes again
+- ☑ selection summary › follows the range; blank cells do not count
+- ☑ selection summary › text alone has only a count
+- ☑ selection summary › counts the right columns beside the checkbox column
 - ☐ selection summary › counts the rows of the current page
-- ☐ selection summary › group rows are not counted on top of their rows
-- ☐ selection summary › new data changes it
-- ☐ selection summary › speaks the grid's language, and is not read out on every change
+- ☑ selection summary › group rows are not counted on top of their rows
+- ☑ selection summary › new data changes it
+- ☑ selection summary › speaks the grid's language, and is not read out on every change
 
 </details>
 
@@ -2441,7 +2441,7 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 <details><summary><code>e2e/column-colors.spec.ts</code> (2)</summary>
 
 - ☑ column colours paint headers and cells, and row hover still shows over them
-- ☐ a selected row is highlighted, and the hover colour differs from it
+- ☑ a selected row is highlighted, and the hover colour differs from it
 
 </details>
 
@@ -2544,8 +2544,8 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 - ☑ resizes a column by dragging its edge
 - ☐ pins a column from the header menu and it stays put on horizontal scroll
 - ☐ global search filters rows
-- ☐ sums up the selected cells
-- ☐ copies a cell range as TSV
+- ☑ sums up the selected cells
+- ☑ copies a cell range as TSV
 - ☐ exports CSV with grouped header rows
 - ☐ persists layout across reloads
 - ☐ undo restores the previous layout

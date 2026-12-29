@@ -14,16 +14,6 @@
     "tests/components/ReactQueryAdapter.test.tsx": "tests/components/SolidQueryAdapter.test.tsx"
   },
   "waiting": {
-    "4.4": [
-      "tests/components/SelectionSummary.test.tsx",
-      "e2e/grid.spec.ts > sums up the selected cells",
-      "e2e/grid.spec.ts > copies a cell range as TSV",
-      "tests/components/FitColumns.test.tsx > size columns to fit > meta.fit false, unresizable and built-in columns keep their widths and leave the rest to the others",
-      "e2e/column-colors.spec.ts > a selected row is highlighted, and the hover colour differs from it",
-      "tests/components/DatesAndSearch.test.tsx > copied values > a date is the day the grid shows, also east of UTC",
-      "tests/components/DatesAndSearch.test.tsx > copied values > exportValue wins over valueFormatter, as in exports",
-      "tests/components/DatesAndSearch.test.tsx > copied values > a tree row's name is copied without the indentation of exports"
-    ],
     "4.5": [
       "tests/components/CellMenu.test.tsx",
       "tests/components/ExternalControls.test.tsx",
@@ -115,7 +105,8 @@
     "4.14": [
       "tests/components/InfiniteCursor.test.tsx",
       "tests/components/Pagination.test.tsx",
-      "e2e/pagination.spec.ts"
+      "e2e/pagination.spec.ts",
+      "tests/components/SelectionSummary.test.tsx > selection summary > counts the rows of the current page"
     ],
     "4.15": [
       "tests/components/Locales.test.tsx",
