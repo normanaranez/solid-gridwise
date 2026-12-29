@@ -3,18 +3,17 @@ import { nav } from '../apps/docs/src/nav';
 import { exampleSection, header, openExample } from './helpers';
 
 // Solid-only: React has no test of its own for these examples.
-for (const section of nav) {
-  test(`every page of “${section.title}” loads without an error`, async ({ page }) => {
+// One test per page, so a slow machine has the whole time limit for each of them.
+for (const { slug } of nav.flatMap((section) => section.pages)) {
+  test(`/${slug} loads without an error`, async ({ page }) => {
     const errors: string[] = [];
-    page.on('pageerror', (e) => errors.push(`${page.url()}: ${e.message}`));
-    page.on('console', (m) => m.type() === 'error' && !m.text().startsWith('Failed to load resource') && errors.push(`${page.url()}: ${m.text()}`));
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => m.type() === 'error' && !m.text().startsWith('Failed to load resource') && errors.push(m.text()));
     await page.route(/api\.(npmjs\.org|github\.com)/, (r) => r.fulfill({ json: {} }));
-    for (const { slug } of section.pages) {
-      await page.goto(`/${slug}`);
-      await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible();
-      await expect(page.getByRole('main').getByLabel('Loading example')).toHaveCount(0);
-      await expect(page.getByRole('main').getByText(/^Unknown (example|type)/)).toHaveCount(0);
-    }
+    await page.goto(`/${slug}`);
+    await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByRole('main').getByLabel('Loading example')).toHaveCount(0);
+    await expect(page.getByRole('main').getByText(/^Unknown (example|type)/)).toHaveCount(0);
     // The error handling page breaks some cells on purpose; the grid contains those.
     expect(errors).toEqual([]);
   });
