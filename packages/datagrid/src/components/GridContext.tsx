@@ -3,6 +3,7 @@ import type { RowData } from '@tanstack/solid-table';
 import type { Virtualizer } from '@tanstack/solid-virtual';
 import type { DataGridInstance } from '../core/useDataGrid';
 import type { FillUi } from '../features/fill/useFillHandle';
+import type { RowDragUi } from '../features/rowDrag/useRowDrag';
 import type { CellMenuTarget } from '../features/menu/CellMenu';
 import type { ClassNameSlot, DataGridProps, ExportOptions } from '../types';
 import type { ColumnLayout } from './layout';
@@ -41,6 +42,8 @@ export interface GridUiContextValue<TData extends RowData = RowData> {
   moveRowEditor: (rowId: string, columnId: string, move: 'next' | 'previous') => void;
   /** The fill handle. */
   fill: FillUi;
+  /** Dragging rows by their grip. */
+  rowDrag: RowDragUi<TData>;
   /** Whether rows or columns are being moved in the page right now: a blur then isn't the user leaving (S16). */
   isMoving: () => boolean;
   /** Sizes columns to their content; every column without ids. */

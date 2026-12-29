@@ -257,9 +257,9 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `pinnedTopRows?` | `TData[]` |  | Rows kept above the scrolling rows. Rendered with the columns' renderers; not sorted, filtered, paged, selected, edited or exported. | same | 4.13 | ☐ |
 | `pinnedBottomRows?` | `TData[]` |  | Rows kept below the scrolling rows (above the footer totals). Same rules as `pinnedTopRows`. | same | 4.13 | ☐ |
 | `cellContextMenu?` | `boolean` |  | Right-clicking a cell (or the ContextMenu key / Shift+F10 on the focused cell) opens the grid's cell menu. Extend it with `getContextMenuItems` (`kind: 'cell'`). Default false: the browser's menu. | same | 4.5 | ☑ `components/CellMenu` |
-| `rowDrag?` | `boolean` | `false` | Adds a grip to each row for dragging it to a new place (pointer, or Space and the arrow keys on the grip). The grid doesn't move the row: it calls `onRowDrop` and you update `data`. Disabled while sorted or grouped. | same | 4.12 | ☐ |
-| `onRowDrop?` | `(event: RowDropEvent<TData>) => void` |  | Called when a dragged row is dropped. Move the row in your data (with tree data, `'inside'` makes it a child). | same | 4.12 | ☐ |
-| `canDropRow?` | `BivariantFn<[event: RowDropEvent<TData>], boolean>` |  | Return `false` to refuse a drop position. A tree row can never be dropped on itself or its descendants. Default: every drop allowed. | same | 4.12 | ☐ |
+| `rowDrag?` | `boolean` | `false` | Adds a grip to each row for dragging it to a new place (pointer, or Space and the arrow keys on the grip). The grid doesn't move the row: it calls `onRowDrop` and you update `data`. Disabled while sorted or grouped. | same | 4.12 | ☑ `components/RowDrag` |
+| `onRowDrop?` | `(event: RowDropEvent<TData>) => void` |  | Called when a dragged row is dropped. Move the row in your data (with tree data, `'inside'` makes it a child). | same | 4.12 | ☑ `components/RowDrag` |
+| `canDropRow?` | `BivariantFn<[event: RowDropEvent<TData>], boolean>` |  | Return `false` to refuse a drop position. A tree row can never be dropped on itself or its descendants. Default: every drop allowed. | same | 4.12 | ☑ `components/RowDrag` |
 | `fillHandle?` | `boolean \| 'series'` | `false` | Shows a fill handle at the corner of the selected cells: drag it to copy their values into neighbouring cells, like a spreadsheet. With `'series'`, two or more numbers or dates with an even step go on instead (`2, 3` gives `4, 5`). `Mod+D` fills down. Needs editable columns. One undo step; `onCellsEdit` gets `source: 'fill'`. | same | 4.8 | ☑ `components/FillHandle`, `e2e/fill-handle` |
 | `loadMoreThreshold?` | `number` | `10` | Infinite loading: how many rows before the end the next page is requested. | same | 4.14 | ☑ `components/ApiRenames` |
 | `getRowId` | `(row: TData, index: number) => string` |  | Returns a stable, unique id for a row. Selection, expansion and edits are kept by this id. | same | 4.1 | ☑ `components/DataGrid` |
@@ -743,11 +743,11 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `row` | `TData` |  | The dragged row's source object. | same | 4.12 | ☐ |
-| `rowId` | `string` |  | The dragged row's id. | same | 4.12 | ☐ |
-| `targetRow` | `TData` |  | The row it was dropped on. | same | 4.12 | ☐ |
-| `targetRowId` | `string` |  | The id of the row it was dropped on. | same | 4.12 | ☐ |
-| `position` | `'before' \| 'after' \| 'inside'` |  | Before or after the target row, or (tree data only) inside it as its last child. | same | 4.12 | ☐ |
+| `row` | `TData` |  | The dragged row's source object. | same | 4.12 | ☑ `components/RowDrag` |
+| `rowId` | `string` |  | The dragged row's id. | same | 4.12 | ☑ `components/RowDrag` |
+| `targetRow` | `TData` |  | The row it was dropped on. | same | 4.12 | ☑ `components/RowDrag` |
+| `targetRowId` | `string` |  | The id of the row it was dropped on. | same | 4.12 | ☑ `components/RowDrag` |
+| `position` | `'before' \| 'after' \| 'inside'` |  | Before or after the target row, or (tree data only) inside it as its last child. | same | 4.12 | ☑ `components/RowDrag` |
 
 **`ContextMenuItem`** (6, `src/types.ts`)
 
@@ -1129,11 +1129,11 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | `pasteSkipped` | *function of 1 argument* | 4.8 | ☑ `components/EditingSolid` |
 | `cellsCleared` | *function of 1 argument* | 4.8 | ☑ `components/EditingSolid` |
 | `cellsFilled` | *function of 1 argument* | 4.8 | ☑ `components/EditingSolid` |
-| `rowDragHandle` | Drag to move row | 4.12 | ☐ |
-| `rowDragStart` | *function of 1 argument* | 4.12 | ☐ |
-| `rowDragOver` | *function of 3 arguments* | 4.12 | ☐ |
-| `rowDrop` | *function of 3 arguments* | 4.12 | ☐ |
-| `rowDragCancel` | *function of 1 argument* | 4.12 | ☐ |
+| `rowDragHandle` | Drag to move row | 4.12 | ☑ `components/RowDrag` |
+| `rowDragStart` | *function of 1 argument* | 4.12 | ☑ `components/RowDrag` |
+| `rowDragOver` | *function of 3 arguments* | 4.12 | ☑ `components/RowDrag` |
+| `rowDrop` | *function of 3 arguments* | 4.12 | ☑ `components/RowDrag` |
+| `rowDragCancel` | *function of 1 argument* | 4.12 | ☑ `components/RowDrag` |
 | `expandRow` | Expand row | 4.1 | ☐ |
 | `detailColumn` | Details | 4.11 | ☑ `components/MasterDetailSolid` |
 | `detailPanel` | *function of 1 argument* | 4.11 | ☑ `components/MasterDetail` |
@@ -1247,7 +1247,7 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | `editor` | 4.8 | ☑ `components/EditingSolid` |
 | `pager` | 4.14 | ☐ |
 | `pinnedRow` | 4.13 | ☐ |
-| `rowDragHandle` | 4.12 | ☐ |
+| `rowDragHandle` | 4.12 | ☑ `components/RowDragSolid` |
 | `fillHandle` | 4.8 | ☑ `components/EditingSolid` |
 
 ### 5.3 Stylesheet, classes and data attributes
@@ -1322,7 +1322,7 @@ Registered with `@tanstack/solid-hotkeys` 0.25.3, with the grid's own element as
 | `Escape` in an editor | cancels | 4.8 | ☑ `components/CellEditing` |
 | `Enter` and `Shift+Enter` on a header | sort; add to a multi-sort. Never lifts the header | 4.2 | ☑ `components/ColumnMoveResize`, `e2e/column-drag` |
 | `F2` on a header with `columnRenaming` | starts renaming; `Enter` saves, `Escape` cancels | 4.2 | ☑ `components/ColumnRename` |
-| `Space`, arrows, `Space` or `Escape` on a header, group chip or row grip | lift, move, drop or cancel | 4.2, 4.9, 4.12 | ◐ `e2e/column-drag`, `e2e/grouping-solid`; row grip in 4.12 |
+| `Space`, arrows, `Space` or `Escape` on a header, group chip or row grip | lift, move, drop or cancel | 4.2, 4.9, 4.12 | ☑ `e2e/column-drag`, `e2e/grouping-solid`, `e2e/row-drag` |
 | `ContextMenu`, `Shift+F10` | open the cell menu | 4.5 | ☑ `components/CellMenu` |
 | Arrows, `Home`, `End`, `Escape` in a menu | move, close | 4.5 | ☑ `components/ToolbarSidebarMenus`, `components/MenuTexts` |
 | `Tab` into a detail panel, `Escape` out of it | moves focus in and back | 4.11 | ☑ `e2e/master-detail` |
@@ -1375,7 +1375,7 @@ What the user sees, and the details that are easy to lose in a port. The tests i
 | **Server grouping** | `fetchGroups` level by level and page by page, loaded when a status row appears; last level through `fetchPage` with `groupKeys`; aggregates from the server; Retry; stuck cursors detected | `features/grouping/useServerGroups.ts`, `GroupStatusRow.tsx` | 3, 4.9 | ☑ `components/ServerGrouping`, `components/GroupingSolid`, `e2e/grouping` |
 | **Tree data** | Three input styles, created parents, `defaultExpanded`, `isOpenByDefault`, `excludeChildrenWhenFiltering`, `selectDescendants`, child count, `renderLabel`, `aria-level` | `features/tree` | 3, 4.10 | ☑ `components/TreeData`, `components/TreeDataSolid`, `e2e/tree` |
 | **Master-detail** | Expand column, `hasDetail`, `detailHeight`, `detailExpandMode`, `setDetailExpanded`; Tab in and Escape out; nested grids keep their own keys; rows that disappear are forgotten | `features/detail` | 4.11 | ☑ `components/MasterDetail`, `components/MasterDetailSolid`, `e2e/master-detail` |
-| **Row drag** | Grip, pointer and keyboard; before, after or inside; `canDropRow`; never into its own children; off while sorted or grouped; preview, auto-scroll, announcements; fast on large grids | `features/rowDrag` | 4.12 | ☐ |
+| **Row drag** | Grip, pointer and keyboard; before, after or inside; `canDropRow`; never into its own children; off while sorted or grouped; preview, auto-scroll, announcements; fast on large grids | `features/rowDrag` | 4.12 | ☑ `components/RowDrag`, `components/RowDragSolid`, `e2e/row-drag` |
 | **Pinned rows** | Sticky top and bottom rows drawn with the columns' renderers; outside sorting, filters, paging, selection, editing and export | `features/pinnedRows` | 4.13 | ☐ |
 | **Theming** | `theme` by name, object or overrides with `base`; `colorMode`; density; `rowHeight`; variables on the root; provider | `theme`, core's `theme` | 4.15 | ☐ |
 | **Languages and RTL** | `locale` merged over English; `de`, `fr`, `es`, `ja`, `ar` ready-made, drag announcements included; `dir="rtl"` mirrors layout, arrows and resizing | `features/i18n`, `DataGrid.tsx` | 4.15 | ☐ |
@@ -1401,7 +1401,7 @@ Same path and same name as React's, so a file can be compared with its twin at a
 | `src/components/Announcer.tsx` | 27 | `src/components/Announcer.tsx` | rewrite as a Solid component | 4.1 | ☐ |
 | `src/components/Body/Cell.tsx` | 173 | `src/components/Body/Cell.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/GridShell`, `components/CellEditing` |
 | `src/components/Body/CellErrorBoundary.tsx` | 37 | `src/components/Body/CellErrorBoundary.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/DataGridBehaviour` |
-| `src/components/Body/Row.tsx` | 146 | `src/components/Body/Row.tsx` | rewrite as a Solid component | 4.1 | ◐ `components/GridShell`; drag in 4.12 |
+| `src/components/Body/Row.tsx` | 146 | `src/components/Body/Row.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/GridShell`, `components/MasterDetail`, `components/RowDrag` |
 | `src/components/Body/VirtualBody.tsx` | 98 | `src/components/Body/VirtualBody.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/GridShell`, `components/MasterDetail` |
 | `src/components/GridContext.tsx` | 67 | `src/components/GridContext.tsx` | rewrite as a Solid component | 4.1 | ◐ `components/GridShell`; members added by later groups |
 | `src/components/Header/FilterRow.tsx` | 107 | `src/components/Header/FilterRow.tsx` | rewrite as a Solid component | 4.3 | ☑ `components/Filters` |
@@ -1462,9 +1462,9 @@ Same path and same name as React's, so a file can be compared with its twin at a
 | `src/features/pinnedRows/PinnedRows.tsx` | 82 | `src/features/pinnedRows/PinnedRows.tsx` | rewrite as a Solid component | 4.13 | ☐ |
 | `src/features/pinnedRows/useStickyStacks.ts` | 37 | `src/features/pinnedRows/useStickyStacks.ts` | rewrite on signals, same exports and names | 4.13 | ☐ |
 | `src/features/resize/ResizeHandle.tsx` | 42 | `src/features/resize/ResizeHandle.tsx` | rewrite as a Solid component | 4.2 | ☑ `components/ColumnMoveResize` |
-| `src/features/rowDrag/DragColumn.tsx` | 56 | `src/features/rowDrag/DragColumn.tsx` | rewrite as a Solid component | 4.12 | ☐ |
-| `src/features/rowDrag/RowDragPreview.tsx` | 31 | `src/features/rowDrag/RowDragPreview.tsx` | rewrite as a Solid component | 4.12 | ☐ |
-| `src/features/rowDrag/useRowDrag.ts` | 313 | `src/features/rowDrag/useRowDrag.ts` | rewrite on signals, same exports and names | 4.12 | ☐ |
+| `src/features/rowDrag/DragColumn.tsx` | 56 | `src/features/rowDrag/DragColumn.tsx` | rewrite as a Solid component | 4.12 | ☑ `components/RowDrag`, `components/RowDragSolid` |
+| `src/features/rowDrag/RowDragPreview.tsx` | 31 | `src/features/rowDrag/RowDragPreview.tsx` | rewrite as a Solid component | 4.12 | ☑ `components/RowDrag`, `components/RowDragSolid` |
+| `src/features/rowDrag/useRowDrag.ts` | 313 | `src/features/rowDrag/useRowDrag.ts` | rewrite on signals, same exports and names | 4.12 | ☑ `components/RowDrag`, `components/RowDragSolid` |
 | `src/features/selection/SelectionColumn.tsx` | 100 | `src/features/selection/SelectionColumn.tsx` | rewrite as a Solid component | 4.4 | ☑ `components/RowSelection` |
 | `src/features/selection/SelectionSummary.tsx` | 30 | `src/features/selection/SelectionSummary.tsx` | rewrite as a Solid component | 4.4 | ☑ `components/SelectionSummary` |
 | `src/features/selection/useRowSelection.ts` | 101 | `src/features/selection/useRowSelection.ts` | rewrite on signals, same exports and names | 3 | ☑ `unit/selection` |
@@ -1519,7 +1519,7 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 | `tests/components/PasteClear.test.tsx` | 8 | 4.8 | ☑ |
 | `tests/components/PinnedRows.test.tsx` | 7 | 4.13 | ☐ |
 | `tests/components/ReactQueryAdapter.test.tsx` | 1 | 3 | ☑ (the twin is `SolidQueryAdapter.test.tsx`; the name is the only change) |
-| `tests/components/RowDrag.test.tsx` | 25 | 4.12 | ☐ |
+| `tests/components/RowDrag.test.tsx` | 25 | 4.12 | ☑ |
 | `tests/components/RowEditing.test.tsx` | 11 | 4.8 | ☑ |
 | `tests/components/RowGrouping.test.tsx` | 26 | 4.9 | ☑ |
 | `tests/components/SelectionSummary.test.tsx` | 9 | 4.4 | ◐ one test waits for 4.14 |
@@ -2019,31 +2019,31 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 
 <details><summary><code>tests/components/RowDrag.test.tsx</code> (25)</summary>
 
-- ☐ row drag › without rowDrag there are no grips
-- ☐ row drag › each row has a grip named for screen readers
-- ☐ row drag › keyboard: pick up, move down, drop
-- ☐ row drag › keyboard: moving up past the first row drops before it
-- ☐ row drag › each step is announced
-- ☐ row drag › the drop position is shown on the target row
-- ☐ row drag › Escape cancels
-- ☐ row drag › dropping without moving changes nothing
-- ☐ row drag › while a row is lifted, Space and the arrows do not select rows or move cell focus
-- ☐ row drag › canDropRow removes positions
-- ☐ row drag › grips are disabled while the grid is sorted
-- ☐ row drag › only the focused row's grip is in the tab order
-- ☐ row drag › pointer: drag a grip over the lower half of a row to drop after it
-- ☐ row drag › pointer: a click on the grip without moving does not drop
-- ☐ row drag: review fixes › Escape cancels a pointer drag even when the mouse moves before release
-- ☐ row drag: review fixes › a click anywhere cancels a keyboard drag
-- ☐ row drag: review fixes › focus leaving the grid cancels a keyboard drag, and keys outside it are left alone
-- ☐ row drag: review fixes › lifting a row in a large grid stays fast
-- ☐ row drag preview › while dragging, a preview follows the pointer and says where the row will land
-- ☐ row drag preview › the preview is hidden from screen readers (announcements cover the keyboard)
-- ☐ row drag with tree data › a row can be dropped inside another
-- ☐ row drag with tree data › a parent is never offered its own children
-- ☐ a nested grid's row with an outer row's id is no drop target
-- ☐ a keyboard drop puts focus on the outer row's grip, not a nested one
-- ☐ turning rowDrag off mid keyboard drag releases the keys
+- ☑ row drag › without rowDrag there are no grips
+- ☑ row drag › each row has a grip named for screen readers
+- ☑ row drag › keyboard: pick up, move down, drop
+- ☑ row drag › keyboard: moving up past the first row drops before it
+- ☑ row drag › each step is announced
+- ☑ row drag › the drop position is shown on the target row
+- ☑ row drag › Escape cancels
+- ☑ row drag › dropping without moving changes nothing
+- ☑ row drag › while a row is lifted, Space and the arrows do not select rows or move cell focus
+- ☑ row drag › canDropRow removes positions
+- ☑ row drag › grips are disabled while the grid is sorted
+- ☑ row drag › only the focused row's grip is in the tab order
+- ☑ row drag › pointer: drag a grip over the lower half of a row to drop after it
+- ☑ row drag › pointer: a click on the grip without moving does not drop
+- ☑ row drag: review fixes › Escape cancels a pointer drag even when the mouse moves before release
+- ☑ row drag: review fixes › a click anywhere cancels a keyboard drag
+- ☑ row drag: review fixes › focus leaving the grid cancels a keyboard drag, and keys outside it are left alone
+- ☑ row drag: review fixes › lifting a row in a large grid stays fast
+- ☑ row drag preview › while dragging, a preview follows the pointer and says where the row will land
+- ☑ row drag preview › the preview is hidden from screen readers (announcements cover the keyboard)
+- ☑ row drag with tree data › a row can be dropped inside another
+- ☑ row drag with tree data › a parent is never offered its own children
+- ☑ a nested grid's row with an outer row's id is no drop target
+- ☑ a keyboard drop puts focus on the outer row's grip, not a nested one
+- ☑ turning rowDrag off mid keyboard drag releases the keys
 
 </details>
 
@@ -2404,7 +2404,7 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 | `e2e/overview.spec.ts` | 5 | 5 | ☐ |
 | `e2e/pagination.spec.ts` | 3 | 4.14 | ☐ |
 | `e2e/pinned-rows.spec.ts` | 3 | 4.13 | ☐ |
-| `e2e/row-drag.spec.ts` | 4 | 4.12 | ☐ |
+| `e2e/row-drag.spec.ts` | 4 | 4.12 | ☑ |
 | `e2e/seo.spec.ts` | 6 | 5 | ☐ |
 | `e2e/sidebar-strip.spec.ts` | 3 | 4.5 | ☑ |
 | `e2e/tree.spec.ts` | 3 | 4.10 | ☑ |
@@ -2637,10 +2637,10 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 
 <details><summary><code>e2e/row-drag.spec.ts</code> (4)</summary>
 
-- ☐ dragging a grip below another row moves the row there
-- ☐ dragging near the bottom edge scrolls, and the row can be dropped far down
-- ☐ keyboard: Shift+Tab to the grip, Space, arrow down, Space
-- ☐ tree data: dropping on the middle of a folder moves the row inside it
+- ☑ dragging a grip below another row moves the row there
+- ☑ dragging near the bottom edge scrolls, and the row can be dropped far down
+- ☑ keyboard: Shift+Tab to the grip, Space, arrow down, Space
+- ☑ tree data: dropping on the middle of a folder moves the row inside it
 
 </details>
 

@@ -1,11 +1,5 @@
 {
   "waiting": {
-    "4.12": [
-      "features/rowDrag/DragColumn.tsx",
-      "features/rowDrag/RowDragPreview.tsx",
-      "features/rowDrag/useRowDrag.ts",
-      "components/Body/Row.tsx"
-    ],
     "4.13": [
       "features/pinnedRows/PinnedRows.tsx",
       "features/pinnedRows/useStickyStacks.ts"

@@ -92,6 +92,8 @@ export function Row<TData extends RowData>(props: RowProps<TData>) {
       aria-busy={(ui.grid.editing as EditingInternal<TData>).isRowSaving(rowId) || undefined}
       data-index={props.index}
       data-row-id={rowId}
+      data-dragging={ui.rowDrag.rowId === rowId || undefined}
+      data-drop={ui.rowDrag.target?.rowId === rowId ? ui.rowDrag.target.position : undefined}
       onClick={onClick}
       onDblClick={(e) => ui.props.onRowDoubleClick?.(props.row, e)}
       class={`dg-row absolute start-0 top-0 flex flex-col ${ui.classNames.row ?? ''}`}

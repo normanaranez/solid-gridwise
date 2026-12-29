@@ -1,0 +1,33 @@
+@@ -1,6 +1,8 @@
+-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
++import { createSignal } from 'solid-js';
++import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library';
+ import { describe, expect, test, vi } from 'vitest';
+ import { DataGrid, type DataGridProps, type GridColumnDef, type RowDropEvent } from '../../src';
++import { act } from '../helpers/hooks';
+ 
+ interface Item {
+   id: string;
+@@ -18,8 +20,9 @@ const columns: GridColumnDef<Item>[] = [{ accessorKey: 'name', header: 'Name' }]
+ 
+ function renderGrid(props: Partial<DataGridProps<Item>> = {}) {
+   const onRowDrop = vi.fn<(e: RowDropEvent<Item>) => void>();
+-  const utils = render(<DataGrid<Item> columns={columns} data={items} getRowId={(r) => r.id} height={400} rowDrag onRowDrop={onRowDrop} {...props} />);
+-  return { onRowDrop, ...utils };
++  const [rowDrag, setRowDrag] = createSignal(true);
++  render(() => <DataGrid<Item> columns={columns} data={items} getRowId={(r) => r.id} height={400} rowDrag={rowDrag()} onRowDrop={onRowDrop} {...props} />);
++  return { onRowDrop, setRowDrag };
+ }
+ 
+ const rowEl = (id: string) => document.querySelector<HTMLElement>(`[data-row-id="${id}"]`)!;
+@@ -334,8 +337,8 @@ test("a keyboard drop puts focus on the outer row's grip, not a nested one", asy
+ });
+ 
+ test('turning rowDrag off mid keyboard drag releases the keys', async () => {
+-  const { rerender } = renderGrid();
++  const { setRowDrag } = renderGrid();
+   lift('a');
+-  rerender(<DataGrid<Item> columns={columns} data={items} getRowId={(r) => r.id} height={400} />);
++  setRowDrag(false);
+   expect(fireEvent.keyDown(document.body, { key: 'ArrowDown' })).toBe(true);
+ });

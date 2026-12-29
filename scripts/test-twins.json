@@ -14,10 +14,6 @@
     "tests/components/ReactQueryAdapter.test.tsx": "tests/components/SolidQueryAdapter.test.tsx"
   },
   "waiting": {
-    "4.12": [
-      "tests/components/RowDrag.test.tsx",
-      "e2e/row-drag.spec.ts"
-    ],
     "4.13": [
       "tests/components/PinnedRows.test.tsx",
       "e2e/pinned-rows.spec.ts"

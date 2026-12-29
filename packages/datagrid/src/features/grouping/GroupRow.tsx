@@ -1,4 +1,4 @@
-import { createMemo, For, Match, Show, Switch } from 'solid-js';
+import { createMemo, Match, Show, Switch } from 'solid-js';
 import type { RowData } from '@tanstack/solid-table';
 import type { GridColumn, GridRow } from '../../types';
 import { toggleGroupRow } from './toggleGroup';
