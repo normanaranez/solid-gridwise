@@ -2,6 +2,8 @@
  * Headless entry: all of the grid's logic with no markup or styles. Render your own UI with `createDataGrid`, and use the
  * filter matchers, selection helpers, TSV/CSV writers, `configsEqual` and storage adapters below.
  */
+export { createDataGrid } from './core/useDataGrid';
+export type { DataGridInstance, GridActions, DataState, UseDataGridOptions } from './core/useDataGrid';
 export type * from './publicTypes';
 
 export { matchFilter, matchText, matchNumber, matchDate, matchSet, matchGlobal, normalizeFilter } from '@gridwise/core';

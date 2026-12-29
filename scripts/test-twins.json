@@ -14,27 +14,16 @@
     "tests/components/ReactQueryAdapter.test.tsx": "tests/components/SolidQueryAdapter.test.tsx"
   },
   "waiting": {
-    "3": [
-      "tests/components/HeadlessHistory.test.tsx",
-      "tests/components/ReactQueryAdapter.test.tsx",
-      "tests/ssr/ssr.test.tsx",
-      "tests/unit/selection.test.ts",
-      "tests/unit/selectionPerf.test.ts",
-      "tests/unit/useGridConfig.test.ts",
-      "tests/unit/useInfiniteRows.test.ts",
-      "tests/unit/views.test.ts",
-      "tests/unit/publicSurface.test.ts > the exported ServerGroupsApi type matches the instance (no internal tree)",
-      "tests/unit/publicTypes.test.ts > fetchPage accepts a function with a typed cursor",
-      "tests/unit/publicTypes.test.ts > filter values are typed, so a bare string is a type error",
-      "tests/unit/publicTypes.test.ts > createDataGrid options leave out props only the styled grid reads"
-    ],
     "4.1": [
       "tests/components/ApiRenames.test.tsx",
       "tests/components/ClassNames.test.tsx",
       "tests/components/DataGrid.test.tsx",
       "tests/components/DataGridBehaviour.test.tsx",
       "e2e/grid.spec.ts",
-      "tests/unit/publicSurface.test.ts > the main entry exports the documented runtime API"
+      "tests/unit/publicSurface.test.ts > the main entry exports the documented runtime API",
+      "tests/ssr/ssr.test.tsx > server rendering > renders grouped columns, selection, theme and RTL",
+      "tests/ssr/ssr.test.tsx > server rendering > renders a server-data grid without fetching",
+      "tests/ssr/ssr.test.tsx > server rendering > does not touch storage while rendering on the server"
     ],
     "4.2": [
       "tests/components/ColumnColors.test.tsx",
@@ -74,7 +63,8 @@
     ],
     "4.7": [
       "tests/components/ViewsPanel.test.tsx",
-      "e2e/views.spec.ts"
+      "e2e/views.spec.ts",
+      "tests/components/HeadlessHistory.test.tsx > ref undo state > canUndo and canRedo report the timeline"
     ],
     "4.8": [
       "tests/components/CellEditing.test.tsx",

@@ -6,7 +6,8 @@
     "noEmit": true,
     "paths": {
       "@gridwise/solid": ["../../packages/datagrid/src/index.ts"],
-      "@gridwise/solid/headless": ["../../packages/datagrid/src/headless.ts"]
+      "@gridwise/solid/headless": ["../../packages/datagrid/src/headless.ts"],
+      "@gridwise/solid/solid-query": ["../../packages/datagrid/src/solidQuery.ts"]
     }
   },
   "include": ["src", "spikes"],

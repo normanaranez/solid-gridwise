@@ -1,0 +1,16 @@
+@@ -1,4 +1,5 @@
+-import { act, renderHook, waitFor } from '@testing-library/react';
++import { mergeProps } from 'solid-js';
++import { act, renderHook, waitFor } from '../helpers/hooks';
+ import { createDefaultConfig, memoryStorageAdapter } from '@gridwise/core';
+ import { useViews } from '../../src/features/persistence/views';
+ import type { GridConfig, GridConfigInput, GridView, ViewsState } from '../../src';
+@@ -20,7 +21,7 @@ describe('useViews', () => {
+     const applyConfig = vi.fn<(c: GridConfigInput) => void>();
+     const hook = renderHook(
+       (props: { config: GridConfig }) =>
+-        useViews({ builtIn: [{ id: 'b', name: 'B', config: compact }], storage, storageKey: 'grid', config: props.config, applyConfig, copySuffix: 'copy' }),
++        useViews(mergeProps({ builtIn: [{ id: 'b', name: 'B', config: compact }], storage, storageKey: 'grid', applyConfig, copySuffix: 'copy' }, props)),
+       { initialProps: { config } },
+     );
+     return { ...hook, storage, applyConfig };

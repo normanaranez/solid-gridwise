@@ -1,0 +1,6 @@
+@@ -1,4 +1,4 @@
+-import { act, renderHook } from '@testing-library/react';
++import { act, renderHook } from '../helpers/hooks';
+ import { emptySelection, selectAllAcrossPages } from '@gridwise/core';
+ import { useRowSelection } from '../../src/features/selection/useRowSelection';
+ import type { SelectionMode, SelectionState } from '../../src';

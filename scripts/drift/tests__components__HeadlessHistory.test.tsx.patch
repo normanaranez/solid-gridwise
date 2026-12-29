@@ -1,0 +1,41 @@
+@@ -1,7 +1,7 @@
+-import { act, render } from '@testing-library/react';
+-import { createRef } from 'react';
++import { render } from '@solidjs/testing-library';
+ import { describe, expect, test } from 'vitest';
+-import { DataGrid, useDataGrid, type DataGridInstance, type DataGridRef, type GridColumnDef, type GridConfig } from '../../src';
++import { createDataGrid, type DataGridInstance, type GridColumnDef, type GridConfig } from '../../src';
++import { act } from '../helpers/hooks';
+ 
+ interface Item {
+   id: string;
+@@ -13,10 +13,10 @@ const columns: GridColumnDef<Item>[] = [{ accessorKey: 'name', header: 'Name', m
+ function renderHeadless(onFilterChange?: (filters: GridConfig['columnFilters']) => void) {
+   const current: { grid: DataGridInstance<Item> | null } = { grid: null };
+   function Probe() {
+-    current.grid = useDataGrid<Item>({ columns, data, getRowId: (r) => r.id, onFilterChange });
++    current.grid = createDataGrid<Item>(() => ({ columns, data, getRowId: (r) => r.id, onFilterChange }));
+     return null;
+   }
+-  render(<Probe />);
++  render(() => <Probe />);
+   return () => current.grid!;
+ }
+ const nameOf = (grid: DataGridInstance<Item>) => grid.rows[0]!.getValue('name');
+@@ -68,16 +68,3 @@ describe('headless history', () => {
+     expect(grid().configApi.undo).toBeUndefined();
+   });
+ });
+-
+-describe('ref undo state', () => {
+-  test('canUndo and canRedo report the timeline', () => {
+-    const ref = createRef<DataGridRef<Item>>();
+-    render(<DataGrid<Item> ref={ref} columns={columns} data={data} getRowId={(r) => r.id} height={300} />);
+-    expect(ref.current!.canUndo()).toBe(false);
+-    act(() => ref.current!.setConfig({ density: 'compact' }));
+-    expect(ref.current!.canUndo()).toBe(true);
+-    act(() => ref.current!.undo());
+-    expect(ref.current!.canUndo()).toBe(false);
+-    expect(ref.current!.canRedo()).toBe(true);
+-  });
+-});

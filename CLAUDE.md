@@ -6,15 +6,15 @@ How to work in this repo. Read it at the start of every session.
 
 `@gridwise/solid`: the SolidJS port of `@gridwise/react`, an AG Grid-style data grid on TanStack Table v9, TanStack Virtual, dnd-kit and Tailwind v4, with full feature parity. A pnpm monorepo, built and run like its siblings.
 
-**State:** Phase 2 done (types, core modules, stylesheet, drift and twin checks); Phase 3 (headless) is next. `DataGrid.tsx` is the small Phase 1 grid until Phase 4. What is marked † doesn't exist yet.
+**State:** Phase 3 done (`createDataGrid` with every data mode, and the Solid Query adapter); Phase 4 (interface) is next. `DataGrid.tsx` is the small Phase 1 grid until Phase 4. What is marked † doesn't exist yet.
 
 | Path | What |
 | --- | --- |
 | `packages/datagrid/` | The published library |
 | `packages/datagrid/src/types.ts` | Public props and types. **Any change here is a public API change** |
-| `packages/datagrid/src/core/useDataGrid.ts` † | All grid logic without markup (`createDataGrid`, also the headless entry) |
+| `packages/datagrid/src/core/useDataGrid.ts` | All grid logic without markup (`createDataGrid`, also the headless entry) |
 | `packages/datagrid/src/DataGrid.tsx` | The styled component: layout, keyboard navigation, export, ref |
-| `packages/datagrid/src/features/<area>/` † | One folder per feature, as in React |
+| `packages/datagrid/src/features/<area>/` | One folder per feature, as in React |
 | `packages/datagrid/tests/{unit,components,contracts,ssr,types,pack}` | Vitest; `contracts/` pins what we rely on in the official Solid libraries |
 | `apps/docs/` | Docs site: Vite, Solid Router, MDX. Not SolidStart |
 | `apps/docs/src/examples/*.tsx` | Live examples, shown on the site as their own source |
@@ -76,7 +76,7 @@ Allowed without asking, once Phase 0 is approved: commit, push, open the PR and 
 | `pnpm --filter @gridwise/solid exec vitest run [file]` | Library tests; name a file while working |
 | `pnpm lint` · `pnpm typecheck` · `pnpm test` · `pnpm build` | Whole repo |
 | `pnpm --filter @gridwise/solid size` | Bundle sizes against the budgets |
-| `pnpm --filter @gridwise/solid bench` † | Headless benchmark |
+| `pnpm --filter @gridwise/solid bench` | Headless benchmark |
 | `pnpm --filter @gridwise/solid test:pack` | Packs the library and installs it in a new Vite app and a new SolidStart app. After `pnpm build` |
 | `pnpm check:drift` | Copied files and class names still match React at the pin; `--write` records patches |
 | `pnpm check:twins [--list]` | Every React test title has its twin. Finished something? Take it off `test-twins.json` and `markup-waiting.json` |
@@ -108,7 +108,8 @@ Allowed without asking, once Phase 0 is approved: commit, push, open the PR and 
 - **Components run once.** Never destructure props. Use `mergeProps` for defaults and `splitProps` to divide.
 - **Derive with `createMemo`.** `createEffect` is for the DOM, timers, storage, network and app callbacks, with `onCleanup`. Before porting a `useEffect`, ask whether it is really derived state or an event handler.
 - **Accessors in, getters out.** Reactive options come in as `() => options`. Returned objects have getters for values and stable methods.
-- **Actions** run in `untrack`, and in `batch` when they write several signals.
+- **Handlers** the grid hands out go through `core/action.ts`: `untrack` plus `batch` (S28).
+- **A memo that builds a new array or object** from the options reads its option through a memo of its own, or any new options object rebuilds it.
 - **Rows** live in signals, never in a store. Per-row work is O(1).
 - **Key by id.** Render rows and cells from id strings, never `<For>` over row, cell or virtual-item objects.
 - **Table options** go through `core/createGridTable.ts`, never `createTable` directly (S5).
@@ -134,7 +135,9 @@ Allowed without asking, once Phase 0 is approved: commit, push, open the PR and 
 
 Dated, one or two lines each. Add one when a test failed for a reason you didn't expect, a tool surprised you, CI broke, or the user corrected you. Merge duplicates and delete what no longer applies. Skim before starting work.
 
-- 2026-12-29: `@tanstack/solid-table` 9.3.8 merges its previous options in twice on every state change. Reading an option that is `undefined` doubles in cost each time: 4 ms after 16 changes, 622 ms after 24. Always use the wrapper (S5).
+- 2026-12-29: `@tanstack/solid-table` 9.3.8 sets its options again on every state change. That wakes every reader of the table, and reading an `undefined` option doubles in cost each time (622 ms after 24 changes). Always use the wrapper (S5).
+- 2026-12-29: On the server `createMemo` runs once, where it is written. A memo can't read a `const` declared below it, and a signal set later doesn't reach it.
+- 2026-12-29: Solid Query suspends when `data` is read too early, wraps results in a store and fetches on the server (S29).
 - 2026-12-29: `@dnd-kit/solid`'s types export `DragDropManager`, its JavaScript doesn't: it compiles and fails at runtime. Import it from `@dnd-kit/dom`.
 - 2026-12-29: A `ref` runs before the element is in the page, when `ownerDocument.defaultView` is null. Give an element to a library in `onMount`; the virtualizer silently ignored scrolling (S15).
 - 2026-12-29: `on(() => props.x, …)` runs on every update that reads `x`, also when it didn't change. Put a memo between them.

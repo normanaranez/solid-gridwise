@@ -1,0 +1,33 @@
+@@ -1,4 +1,5 @@
+-import { act, renderHook } from '@testing-library/react';
++import { mergeProps } from 'solid-js';
++import { act, renderHook } from '../helpers/hooks';
+ import { useInfiniteRows, type DataQuery } from '../../src/features/infinite/useInfiniteRows';
+ import type { FetchPage, FetchPageParams, FetchPageResult } from '../../src';
+ 
+@@ -34,7 +35,7 @@ const query = (globalFilter = ''): DataQuery => ({ sorting: [], columnFilters: [
+ 
+ function setup(fetchPage: FetchPage<Item> | undefined, q: DataQuery = query()) {
+   return renderHook((props: { query: DataQuery; fetchPage: FetchPage<Item> | undefined }) =>
+-    useInfiniteRows<Item>({ fetchPage: props.fetchPage, pageSize: 3, query: props.query, stuckCursorMessage: 'stuck' }),
++    useInfiniteRows<Item>(mergeProps({ pageSize: 3, stuckCursorMessage: 'stuck' }, props)),
+   { initialProps: { query: q, fetchPage } });
+ }
+ 
+@@ -284,7 +285,15 @@ describe('useInfiniteRows: pageIndex', () => {
+     const { fetchPage, last } = controllableFetch();
+     const { result, rerender } = renderHook(
+       (props: { pageIndex: number }) =>
+-        useInfiniteRows<Item>({ fetchPage, pageSize: 3, query: query(), stuckCursorMessage: 'stuck', paged: { pageIndex: props.pageIndex } }),
++        useInfiniteRows<Item>({
++          fetchPage,
++          pageSize: 3,
++          query: query(),
++          stuckCursorMessage: 'stuck',
++          get paged() {
++            return { pageIndex: props.pageIndex };
++          },
++        }),
+       { initialProps: { pageIndex: 0 } },
+     );
+     expect(last().params).toMatchObject({ pageIndex: 0, pageParam: undefined });

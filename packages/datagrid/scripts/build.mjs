@@ -12,7 +12,7 @@ const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url),
 const external = [...Object.keys(pkg.dependencies), ...Object.keys(pkg.peerDependencies)];
 const run = (bin, ...args) => execFileSync('pnpm', ['exec', bin, ...args], { cwd: root, stdio: 'inherit' });
 
-const entry = { index: 'src/index.ts', headless: 'src/headless.ts' };
+const entry = { index: 'src/index.ts', headless: 'src/headless.ts', solidQuery: 'src/solidQuery.ts' };
 
 /** @param {string} dir @param {{ plugins?: import('vite').PluginOption[]; jsx?: 'preserve' }} options */
 const bundle = (dir, { plugins = [], jsx }) =>

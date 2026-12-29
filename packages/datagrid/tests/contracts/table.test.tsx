@@ -1,6 +1,6 @@
 // Spike 1 (DECISIONS S5): solid-table through createGridTable stays correct and flat in cost over many state changes.
-import { createRoot, createSignal } from 'solid-js';
-import type { SortingState } from '@tanstack/solid-table';
+import { createEffect, createRoot, createSignal } from 'solid-js';
+import type { ColumnSizingState, SortingState } from '@tanstack/solid-table';
 import { createGridTable } from '../../src/core/createGridTable';
 import { gridFeatures } from '../../src/core/features';
 
@@ -12,6 +12,7 @@ function setup() {
   return createRoot((dispose) => {
     const [data, setData] = createSignal(make(3));
     const [sorting, setSorting] = createSignal<SortingState>([]);
+    const [sizing, setSizing] = createSignal<ColumnSizingState>({});
     const [columns, setColumns] = createSignal([{ accessorKey: 'n' as const, id: 'n' }]);
     const table = createGridTable<Row>({
       features: gridFeatures,
@@ -31,9 +32,12 @@ function setup() {
         get sorting() {
           return sorting();
         },
+        get columnSizing() {
+          return sizing();
+        },
       },
     });
-    return { table, setData, setSorting, setColumns, lookups: () => reads, dispose };
+    return { table, setData, setSorting, setSizing, setColumns, lookups: () => reads, dispose };
   });
 }
 
@@ -67,6 +71,23 @@ describe('solid-table contract', () => {
     expect(cost()).toBe(first);
     change(2000);
     expect(cost()).toBe(first);
+    dispose();
+  });
+
+  it('a state change wakes only what reads that part of the state', () => {
+    const { table, setSorting, setSizing, dispose } = setup();
+    const runs = { headers: 0, rows: 0, size: 0 };
+    const stop = createRoot((dispose) => {
+      createEffect(() => (table.getHeaderGroups(), runs.headers++));
+      createEffect(() => (table.getRowModel(), runs.rows++));
+      createEffect(() => (table.getColumn('n')!.getSize(), runs.size++));
+      return dispose;
+    });
+    setSizing({ n: 90 });
+    expect(runs).toEqual({ headers: 1, rows: 1, size: 2 });
+    setSorting([{ id: 'n', desc: true }]);
+    expect(runs).toEqual({ headers: 1, rows: 2, size: 2 });
+    stop();
     dispose();
   });
 });
