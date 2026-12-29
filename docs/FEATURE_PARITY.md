@@ -2914,7 +2914,7 @@ Shared: `columns.ts`, `mockApi.ts`, `toolbar.ts` (drift-tracked copies).
 | `.github/assets/tree-light.png` | taken from the Solid docs | 5 | ☑ |
 | `.github/labels.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
 | `.github/workflows/ci.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
-| `.github/workflows/docs.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 5 | ⛔ PR #22 waits for the first npm release |
+| `.github/workflows/docs.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 5 | ☑ published with 0.1.0 (PR #22) |
 | `.github/workflows/labels.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
 | `.github/workflows/needs-repro.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
 | `.github/workflows/release.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
@@ -2937,4 +2937,4 @@ Shared: `columns.ts`, `mockApi.ts`, `toolbar.ts` (drift-tracked copies).
 | Playground with a generator that writes Solid code | 5 | ☑ `e2e/docs-examples` |
 | Benchmark page and `bench/run.ts` budgets | 6 | ☑ `pnpm bench` |
 | Repro template (StackBlitz) | 1, 6 | ◐ built and opened outside the monorepo from the packed file; StackBlitz itself needs the npm release |
-| `docs.yml` deploy | 5 | ⛔ PR #22 waits for the first npm release (owner, 2026-12-30) |
+| `docs.yml` deploy | 5 | ☑ published with 0.1.0 (PR #22) |
