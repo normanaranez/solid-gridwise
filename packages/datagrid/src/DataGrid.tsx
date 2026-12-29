@@ -18,6 +18,7 @@ import {
   getExportValue,
   groupInsertIndex,
   innerWidth,
+  formatValue,
   isServerNode,
   mergeBounds,
   mergeExportOptions,
@@ -55,6 +56,9 @@ import { useGridVirtualizer } from './features/virtual/useGridVirtualizer';
 import { toggleGroupRow } from './features/grouping/toggleGroup';
 import { useGridHotkeys, type GridHotkeyHandlers } from './features/hotkeys/useGridHotkeys';
 import { createExpandColumn, detailModeOf, detailToggleOf, setAllDetails, setDetail } from './features/detail/useMasterDetail';
+import { createDragColumn } from './features/rowDrag/DragColumn';
+import { RowDragPreview } from './features/rowDrag/RowDragPreview';
+import { useRowDrag } from './features/rowDrag/useRowDrag';
 import { createSelectionColumn } from './features/selection/SelectionColumn';
 import { SelectionSummary } from './features/selection/SelectionSummary';
 import { ColumnDndContext } from './features/dnd/HeaderDndContext';
@@ -122,8 +126,9 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
   });
   // Tree data uses row expansion itself, so it takes precedence over master-detail.
   const hasPanels = createMemo(() => !!props.renderDetail && !props.treeData);
-  // Still to come: the row drag column (4.12).
+  const rowDragEnabled = createMemo(() => !!props.rowDrag);
   const systemColumns = createMemo((): GridColumnDef<TData>[] => [
+    ...(rowDragEnabled() ? [createDragColumn<TData>()] : []),
     ...(hasPanels() ? [createExpandColumn<TData>()] : []),
     ...(checkboxSelection() ? [createSelectionColumn<TData>()] : []),
   ]);
@@ -467,6 +472,43 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
     }
   };
   const fill = useFillHandle(editing, () => props.fillHandle, selectBlock);
+  // Sorted or grouped, the screen order isn't the data order: a drop position would mean nothing.
+  const rowDragDisabled = createMemo(() => grid.config.sorting.length > 0 || grid.grouped);
+  const rowDrag = useRowDrag<TData>({
+    get enabled() {
+      return rowDragEnabled();
+    },
+    get disabled() {
+      return rowDragDisabled();
+    },
+    get tree() {
+      return !!grid.tree;
+    },
+    get rows() {
+      return rows();
+    },
+    isDroppable: (row) => !grid.isGroupRow(row) && !isServerNode(row.original) && !grid.tree?.model.fillers.has(row.original),
+    scrollRef,
+    rowVirtualizer,
+    get onRowDrop() {
+      return props.onRowDrop;
+    },
+    get canDropRow() {
+      return props.canDropRow;
+    },
+    announce: editing.announce,
+    labelOf: (row) => {
+      const column = navColumns()[0];
+      return column ? formatValue(row.getValue(column.id), row.original, column.columnDef.meta, grid.locale.code) || row.id : row.id;
+    },
+    get locale() {
+      return grid.locale;
+    },
+    refocus: (rowId) =>
+      requestAnimationFrame(() => {
+        ownElement(scrollElement, `[data-row-id="${CSS.escape(rowId)}"] [data-dg-drag-handle]`)?.focus();
+      }),
+  });
   const fillDown = action(() => {
     const context = editing.getRangeContext();
     const filled = editing.fillDown();
@@ -961,6 +1003,7 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
     focusCell,
     moveRowEditor,
     fill,
+    rowDrag,
     isMoving: () => moving,
     autosize,
     sizeColumnsToFit: () => fitToWidth(true),
@@ -1167,6 +1210,7 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
             <Announcer ref={(handle) => (announcer = handle)} />
           </Show>
           <div ref={portalElement} />
+          <RowDragPreview />
           <ShortcutsDialog open={shortcutsOpen()} onClose={() => setShortcutsOpen(false)} />
           <Show when={cellMenu()} keyed>{(target) => <CellMenu target={target} onClose={() => setCellMenu(null)} />}</Show>
         </div>
