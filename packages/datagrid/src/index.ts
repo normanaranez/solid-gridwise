@@ -9,6 +9,7 @@ export { createDataGrid } from './core/useDataGrid';
 export type { DataGridInstance, GridActions, DataState, UseDataGridOptions } from './core/useDataGrid';
 export type * from './publicTypes';
 
+export { DataGridThemeProvider } from './theme/ThemeProvider';
 export { themes, defaultTheme, materialTheme, antdTheme, bootstrapTheme, chakraTheme, shadcnTheme } from '@gridwise/core';
 export type { ThemeName } from '@gridwise/core';
 export { defaultDensity } from '@gridwise/core';

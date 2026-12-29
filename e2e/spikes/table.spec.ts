@@ -8,10 +8,16 @@ test('renders a window, and scrolling to the end shows the last row', async ({ p
   const rows = page.locator('[data-row-id]');
   expect(await rows.count()).toBeGreaterThan(14);
   expect(await rows.count()).toBeLessThan(40);
-  await page.getByRole('grid').locator('[role=presentation]').evaluate((el) => el.scrollTo(0, el.scrollHeight));
+  await page.getByRole('grid').evaluate((el) => el.scrollTo(0, el.scrollHeight));
   await expect(page.getByText('Row 9999', { exact: true })).toBeVisible();
   await expect(page.getByText('Row 0', { exact: true })).toHaveCount(0);
   expect(problems).toEqual([]);
+});
+
+test('an app can scroll from its own onMount, before the grid has mounted', async ({ page }) => {
+  await page.goto('http://localhost:5198/table.html?row=5000');
+  await expect(page.getByText('Row 5000', { exact: true })).toBeInViewport();
+  await expect(page.getByText('Row 0', { exact: true })).toHaveCount(0);
 });
 
 test('new row objects keep the focused, half-typed input', async ({ page }) => {
@@ -28,7 +34,7 @@ test('new row objects keep the focused, half-typed input', async ({ page }) => {
 
 test('a shorter list after scrolling to the end shows its own rows', async ({ page }) => {
   await openSpike(page, 'table');
-  await page.getByRole('grid').locator('[role=presentation]').evaluate((el) => el.scrollTo(0, el.scrollHeight));
+  await page.getByRole('grid').evaluate((el) => el.scrollTo(0, el.scrollHeight));
   await expect(page.getByText('Row 9999', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Shorten' }).click();
   await expect(page.getByText('New 49', { exact: true })).toBeVisible();

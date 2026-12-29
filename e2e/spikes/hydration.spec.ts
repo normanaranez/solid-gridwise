@@ -13,10 +13,10 @@ test('hydrates without a warning, keeps the elements and the HTML, and stays rea
     serverHtml: window.server.html,
   }));
   expect(same).toBe(true);
-  expect(serverHtml).toContain('Render error');
-  // Solid's markers around dynamic content are comments, which it removes as it hydrates.
+  expect(serverHtml).toContain('aria-label="Error"');
+  // Solid marks dynamic content with comments. It drops some as it hydrates and keeps those that have siblings.
   const withoutMarkers = (markup: string) => markup.replace(/<!--[\s\S]*?-->/g, '');
-  expect(html).toBe(withoutMarkers(serverHtml));
+  expect(withoutMarkers(html)).toBe(withoutMarkers(serverHtml));
   await page.getByRole('button', { name: 'Birthday' }).click();
   await expect(page.getByText('age 21', { exact: true }).first()).toBeVisible();
   expect(problems).toEqual([]);

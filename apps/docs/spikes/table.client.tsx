@@ -1,13 +1,19 @@
 // 10,000 rows in a real browser, where the virtualizer measures and scrolls for real.
-import { createSignal } from 'solid-js';
+import { createSignal, onMount } from 'solid-js';
 import { render } from 'solid-js/web';
-import { DataGrid } from '@gridwise/solid';
+import { DataGrid, type DataGridRef } from '@gridwise/solid';
 import './spikes.css';
 
 const make = (count: number, prefix: string) => Array.from({ length: count }, (_, i) => ({ id: String(i), name: `${prefix} ${i}` }));
 
 function TableSpike() {
   const [data, setData] = createSignal(make(10_000, 'Row'));
+  let grid!: DataGridRef<{ id: string; name: string }>;
+  // `table.html?row=5000` starts there. This runs before the grid's own onMount.
+  onMount(() => {
+    const row = new URLSearchParams(location.search).get('row');
+    if (row) grid.scrollToRow(Number(row));
+  });
   return (
     <>
       <button type="button" onClick={() => setData((d) => make(d.length, 'New'))}>
@@ -17,6 +23,7 @@ function TableSpike() {
         Shorten
       </button>
       <DataGrid
+        ref={grid}
         aria-label="Rows"
         data={data()}
         getRowId={(r) => r.id}

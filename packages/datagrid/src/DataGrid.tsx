@@ -1,122 +1,537 @@
-// The Phase 1 grid: just enough to prove the table, virtualizer, cells, error boundary, server rendering and packaging
-// together. Phase 4 replaces it with React's component and markup.
-import { createMemo, createSignal, For, onMount, Show, type JSX } from 'solid-js';
-import { createVirtualizer } from '@tanstack/solid-virtual';
+import { createEffect, createMemo, createSignal, For, Match, on, onCleanup, onMount, Show, Switch, children, untrack, type JSX, type Ref } from 'solid-js';
+import { isServer } from 'solid-js/web';
 import type { RowData } from '@tanstack/solid-table';
-import { CellContent } from './components/Body/CellContent';
-import { CellErrorBoundary } from './components/Body/CellErrorBoundary';
-import { createGridTable } from './core/createGridTable';
-import { gridFeatures } from './core/features';
-import type { DataGridProps } from './types';
+import type { Align, DataGridProps, DataGridRef, GridColumn, GridLocale } from './types';
+import type { TreeState } from './features/tree/useTreeData';
+import { action } from './core/action';
+import { createDataGrid } from './core/useDataGrid';
+import { isSystemColumn } from './core/columns';
+import { countVisible, defaultTheme, parseConfig, resolveTheme, themeToCssVars, TREE_COLUMN_ID, type NavigationKey } from '@gridwise/core';
+import { ownElement } from './components/ownElement';
+import { GridUiContext, type ElementRef, type GridUiContextValue } from './components/GridContext';
+import type { ColumnLayout } from './components/layout';
+import { px } from './components/px';
+import { Header } from './components/Header/Header';
+import { LOADING_MORE_ROWS, VirtualBody } from './components/Body/VirtualBody';
+import { Empty, ErrorState, Loading } from './components/Overlay/Overlays';
+import { useGridVirtualizer } from './features/virtual/useGridVirtualizer';
+import { toggleGroupRow } from './features/grouping/toggleGroup';
+import { useGridHotkeys } from './features/hotkeys/useGridHotkeys';
+import { useStickyStacks } from './features/pinnedRows/useStickyStacks';
+import { LocaleProvider } from './features/i18n/LocaleProvider';
+import { useThemeContext } from './theme/ThemeProvider';
 
-/** The props the Phase 1 grid already reads. */
-type Props<TData extends RowData> = Pick<DataGridProps<TData>, 'data' | 'columns' | 'getRowId' | 'height' | 'onRenderError' | 'aria-label'>;
+function sumSizes<TData extends RowData>(cols: GridColumn<TData>[]): number {
+  let s = 0;
+  for (const c of cols) s += c.getSize();
+  return s;
+}
 
-const EMPTY: never[] = [];
-const ROW_HEIGHT = 40;
+/**
+ * Footer row count. In tree mode the visible rows (including folder rows and
+ * excluding collapsed ones) don't compare with the data length, so count the
+ * whole filtered tree against the whole tree instead.
+ */
+function footerCount<TData>(tree: TreeState<TData> | null, shown: number, total: number | undefined, locale: GridLocale): string {
+  if (!tree) return locale.rowsCount(shown, total);
+  const all = tree.model.all.length;
+  const kept = countVisible(tree.visible);
+  return kept === all ? locale.rowsCount(all, undefined) : locale.rowsCount(kept, all);
+}
 
-export function DataGrid<TData extends RowData>(props: Props<TData>): JSX.Element {
-  // Handed to the virtualizer on mount, not from the `ref`: a ref runs before the element is in the page, where it has
-  // no window yet, and the virtualizer would never listen to its scrolling (docs/DECISIONS.md S15).
-  let scrollerElement!: HTMLDivElement;
-  const [scroller, setScroller] = createSignal<HTMLDivElement | null>(null);
-  onMount(() => setScroller(scrollerElement));
-  const table = createGridTable<TData>({
-    features: gridFeatures,
-    get data() {
-      return props.data ?? EMPTY;
+/** An element ref whose reads are tracked. */
+function createRef<T extends HTMLElement>(): ElementRef<T> & { set: (el: T | null) => void } {
+  const [element, setElement] = createSignal<T | null>(null);
+  return {
+    get current() {
+      return element();
     },
-    get columns() {
-      return props.columns;
-    },
-    getRowId: (row, index) => props.getRowId(row, index),
+    set: (el) => void setElement(() => el),
+  };
+}
+
+/**
+ * The data grid component.
+ *
+ * @example
+ * <DataGrid columns={columns} data={rows} getRowId={(r) => r.id} />
+ */
+export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { ref?: Ref<DataGridRef<TData>> }): JSX.Element {
+  // Objects written in the app's JSX are new on every read: one memo each.
+  const classNames = createMemo(() => props.classNames ?? {});
+  const isRtl = () => props.dir === 'rtl';
+
+  /* ------------------------------ grid model ----------------------------- */
+
+  const grid = createDataGrid<TData>(() => props);
+  const { table } = grid;
+  const rows = () => grid.rows;
+  const data = () => grid.data;
+
+  /* -------------------------------- theme -------------------------------- */
+
+  const themeCtx = useThemeContext();
+  const theme = createMemo(() => resolveTheme(props.theme ?? themeCtx.theme, defaultTheme));
+  const colorMode = () => props.colorMode ?? themeCtx.colorMode ?? 'light';
+  const density = createMemo(() => grid.config.density ?? themeCtx.density ?? 'standard');
+  const cssVars = createMemo(() => themeToCssVars(theme(), colorMode(), density()));
+  const rowHeight = createMemo(() => props.rowHeight ?? theme().density[density()].rowHeight);
+  const headerHeight = createMemo(() => theme().density[density()].headerHeight);
+
+  /* -------------------------------- layout ------------------------------- */
+
+  let rootElement!: HTMLDivElement;
+  let scrollElement!: HTMLDivElement;
+  const rootRef = createRef<HTMLDivElement>();
+  const scrollRef = createRef<HTMLDivElement>();
+  // Not from the `ref`s: those run before the elements are in the page (docs/DECISIONS.md S15).
+  onMount(() => {
+    rootRef.set(rootElement);
+    scrollRef.set(scrollElement);
   });
-  const rows = createMemo(() => table.getRowModel().rows);
-  const rowById = createMemo(() => new Map(rows().map((row, index) => [row.id, { row, index }])));
-  const virtualizer = createVirtualizer<HTMLDivElement, HTMLDivElement>({
-    get count() {
-      return rows().length;
-    },
-    getScrollElement: scroller,
-    estimateSize: () => ROW_HEIGHT,
-    // Read through `rows()` so a new order changes the keys.
-    get getItemKey() {
-      const list = rows();
-      return (index: number) => list[index]?.id ?? index;
-    },
-    overscan: 5,
-    initialRect: { width: 1024, height: 600 },
-  });
-  // Ids, not row or item objects: <For> compares by reference (docs/DECISIONS.md S6).
-  const visibleIds = createMemo(() => virtualizer.getVirtualItems().flatMap((item) => rows()[item.index]?.id ?? []));
-  const columnIds = createMemo(() => table.getVisibleLeafColumns().map((column) => column.id));
-  const height = () => (typeof props.height === 'number' ? `${props.height}px` : (props.height ?? '600px'));
+  /** The app's `onMount` runs before the grid's: a ref action that scrolls connects the scroller itself (S8). */
+  const connectScroller = () => {
+    if (scrollRef.current || !scrollElement.isConnected) return;
+    scrollRef.set(scrollElement);
+    rowVirtualizer._willUpdate();
+    columnVirtualizer._willUpdate();
+  };
 
-  const GridRow = (rowProps: { id: string }) => {
-    // The row can leave the data just before its element goes: keep the last one until then.
-    const entry = createMemo<{ row: ReturnType<typeof rows>[number]; index: number }>(
-      (previous) => rowById().get(rowProps.id) ?? previous,
-      rowById().get(rowProps.id)!,
-    );
+  const start = createMemo(() => table.getStartVisibleLeafColumns());
+  const center = createMemo(() => table.getCenterVisibleLeafColumns());
+  const end = createMemo(() => table.getEndVisibleLeafColumns());
+  const startWidth = createMemo(() => sumSizes(start()));
+  const centerWidth = createMemo(() => sumSizes(center()));
+  const endWidth = createMemo(() => sumSizes(end()));
+  const centerSizes = createMemo(() => center().map((c) => c.getSize()));
+
+  const headerRowCount = createMemo(() => table.getHeaderGroups().length);
+  const loadingMore = createMemo(() => data().isServer && data().hasNextPage && rows().length > 0 && data().isFetching);
+  const rowCount = createMemo(() => rows().length + (loadingMore() ? LOADING_MORE_ROWS : 0));
+  const pinnedTopCount = createMemo(() => props.pinnedTopRows?.length ?? 0);
+  const pinnedBottomCount = createMemo(() => props.pinnedBottomRows?.length ?? 0);
+  const stacks = useStickyStacks(scrollRef, () => [pinnedTopCount(), pinnedBottomCount(), props.showFooterTotals, headerRowCount()]);
+  const dynamicRowHeight = createMemo(() => !!props.dynamicRowHeight || !!props.renderDetail);
+  const getRowKey = createMemo(() => {
+    const list = rows();
+    return (index: number) => list[index]?.id ?? `__skeleton_${index}`;
+  });
+
+  const { rowVirtualizer, columnVirtualizer } = useGridVirtualizer({
+    scrollRef,
+    get rowCount() {
+      return rowCount();
+    },
+    get rowHeight() {
+      return rowHeight();
+    },
+    get getRowKey() {
+      return getRowKey();
+    },
+    get dynamicRowHeight() {
+      return dynamicRowHeight();
+    },
+    get overscan() {
+      return props.overscan ?? 8;
+    },
+    get centerColumnSizes() {
+      return centerSizes();
+    },
+    get startPinnedWidth() {
+      return startWidth();
+    },
+    get endPinnedWidth() {
+      return endWidth();
+    },
+    get columnOverscan() {
+      return props.columnOverscan ?? 2;
+    },
+    get isRtl() {
+      return isRtl();
+    },
+    get headerHeight() {
+      return headerHeight() * headerRowCount();
+    },
+    // Row offsets start below the top stack, so a row aligned to the bottom must
+    // clear both stacks: the top one pushes it down, the bottom one covers it.
+    get footerHeight() {
+      return stacks.top + stacks.bottom;
+    },
+  });
+
+  // The first and last rendered center column, so scrolling within them doesn't lay the columns out again.
+  const firstColumn = createMemo(() => columnVirtualizer.getVirtualItems()[0]?.index ?? 0);
+  const lastColumn = createMemo(() => {
+    const items = columnVirtualizer.getVirtualItems();
+    return items[items.length - 1]?.index ?? center().length - 1;
+  });
+  const layout = createMemo<ColumnLayout<TData>>(() => {
+    const visibleCenter = center().slice(firstColumn(), lastColumn() + 1);
+    let offset = 0;
+    for (let i = 0; i < firstColumn(); i++) offset += center()[i]?.getSize() ?? 0;
+    const displayColumns = [...start(), ...center(), ...end()];
+    return {
+      start: start(),
+      center: center(),
+      end: end(),
+      startWidth: startWidth(),
+      centerWidth: centerWidth(),
+      endWidth: endWidth(),
+      totalWidth: startWidth() + centerWidth() + endWidth(),
+      visibleCenter,
+      centerOffset: offset,
+      centerRange: [offset, offset + sumSizes(visibleCenter)],
+      displayColumns,
+      ariaColIndex: new Map(displayColumns.map((c, i) => [c.id, i + 1])),
+    };
+  });
+
+  /* --------------------------- keyboard & focus -------------------------- */
+
+  let keyboardNav = false;
+  const focusedKey = createMemo(() => {
+    const focused = table.getFocusedCell();
+    return focused ? `${focused.row.id}::${focused.column.id}` : null;
+  });
+  const navColumns = createMemo(() => layout().displayColumns.filter((c) => !isSystemColumn(c.id)));
+
+  // A cell the keyboard moved to: scroll it into view and put DOM focus on it in the next frame.
+  createEffect(
+    on(focusedKey, () => {
+      const focused = table.getFocusedCell();
+      if (!focused || !keyboardNav) return;
+      keyboardNav = false;
+      const rowIndex = rows().findIndex((r) => r.id === focused.row.id);
+      if (rowIndex >= 0) rowVirtualizer.scrollToIndex(rowIndex, { align: 'auto' });
+      const centerIndex = center().findIndex((c) => c.id === focused.column.id);
+      if (centerIndex >= 0) columnVirtualizer.scrollToIndex(centerIndex, { align: 'auto' });
+      const frame = requestAnimationFrame(() => {
+        // An open editor keeps focus; the cell gets it back when the editor closes.
+        if (grid.editing.active) return;
+        const el = ownElement(
+          scrollElement,
+          `[data-row-id="${CSS.escape(focused.row.id)}"] [data-col-id="${CSS.escape(focused.column.id)}"]`,
+        );
+        el?.focus({ preventScroll: true });
+      });
+      onCleanup(() => cancelAnimationFrame(frame));
+    }),
+  );
+
+  /** Focuses a cell. When its row is gone by then (filtered out by the edit), the row now at `fallbackIndex` gets it. */
+  const focusCell = action((rowId: string, columnId: string, fallbackIndex?: number) => {
+    keyboardNav = true;
+    table.setFocusedCell(rowId, columnId);
+    requestAnimationFrame(() => {
+      // An editor opened since (Tab, double-click): it keeps focus.
+      if (grid.editing.active) return;
+      let id = rowId;
+      const latest = rows();
+      if (fallbackIndex !== undefined && latest.length && !latest.some((r) => r.id === rowId)) {
+        id = (latest[Math.min(fallbackIndex, latest.length - 1)] as (typeof latest)[number]).id;
+        table.setFocusedCell(id, columnId);
+      }
+      const el = ownElement(scrollElement, `[data-row-id="${CSS.escape(id)}"] [role="gridcell"][data-col-id="${CSS.escape(columnId)}"]`);
+      el?.focus({ preventScroll: true });
+    });
+  });
+
+  // Editing keys (Enter, F2, Backspace, Escape on a cell) arrive with editing (4.8).
+  const navigate = action((key: NavigationKey, extend: boolean) => {
+    keyboardNav = true;
+    const cell = table.getFocusedCell();
+    if (key === 'activate' || key === 'edit' || key === 'editEmpty' || key === 'escape') {
+      if (cell && key === 'activate' && grid.isGroupRow(cell.row)) toggleGroupRow(cell.row);
+      return;
+    }
+    // Grouped rows: on a group row (any column) → expands and ← collapses or goes to the parent group;
+    // ← on a data row's first column focuses its group row.
+    if (grid.grouped && !extend && cell && (key === 'left' || key === 'right')) {
+      const { row, column } = cell;
+      const forward = key === 'right';
+      const parent = row.getParentRow();
+      if (grid.isGroupRow(row)) {
+        if (forward !== row.getIsExpanded()) return toggleGroupRow(row, forward);
+        if (!forward && parent) return table.setFocusedCell(parent.id, column.id);
+        if (!forward) return;
+      } else if (!forward && parent && grid.isGroupRow(parent) && column.id === navColumns()[0]?.id) {
+        return table.setFocusedCell(parent.id, column.id);
+      }
+    }
+    const list = rows();
+    const columns = navColumns();
+    if (key === 'up' || key === 'down' || key === 'left' || key === 'right') {
+      if (!cell) {
+        if (list[0] && columns[0]) table.setFocusedCell(list[0].id, columns[0].id);
+        return;
+      }
+      // Tree data: on the tree column, → expands and ← collapses (or goes to the parent).
+      if (!extend && cell.column.id === TREE_COLUMN_ID && (key === 'left' || key === 'right')) {
+        const { row } = cell;
+        const forward = key === 'right';
+        if (row.getCanExpand() && row.getIsExpanded() !== forward) return row.toggleExpanded(forward);
+        const parent = row.getParentRow();
+        if (!forward && parent) return table.setFocusedCell(parent.id, TREE_COLUMN_ID);
+      }
+      const direction = isRtl() && key === 'left' ? 'right' : isRtl() && key === 'right' ? 'left' : key;
+      if (extend) table.extendCellSelection(direction);
+      else table.moveCellSelection(direction);
+      return;
+    }
+    const rowIndex = cell ? list.findIndex((r) => r.id === cell.row.id) : 0;
+    const page = Math.max(1, Math.floor(scrollElement.clientHeight / rowHeight()) - headerRowCount());
+    let r = rowIndex;
+    let c = cell?.column.id ?? columns[0]?.id;
+    if (key === 'home') c = columns[0]?.id;
+    else if (key === 'end') c = columns[columns.length - 1]?.id;
+    else if (key === 'pageUp') r = Math.max(0, rowIndex - page);
+    else if (key === 'pageDown') r = Math.min(list.length - 1, rowIndex + page);
+    else if (key === 'gridStart') {
+      r = 0;
+      c = columns[0]?.id;
+    } else if (key === 'gridEnd') {
+      r = list.length - 1;
+      c = columns[columns.length - 1]?.id;
+    }
+    const row = list[r];
+    if (row && c) table.setFocusedCell(row.id, c);
+  });
+
+  /* -------------------------------- hotkeys ------------------------------ */
+
+  const focusedHeader = () => {
+    const header = document.activeElement?.closest<HTMLElement>('[role="columnheader"][data-col-id]');
+    return header && rootElement.contains(header) ? header : null;
+  };
+  /** Column the keyboard is on: the focused header or the focused cell. */
+  const getFocusedColumnId = (): string | null => focusedHeader()?.dataset.colId ?? table.getFocusedCell()?.column.id ?? null;
+  const alignFocused = (align: Align) =>
+    action(() => {
+      const id = getFocusedColumnId();
+      if (!id) return;
+      const isGroup = (grid.columnIndex.get(id)?.children.length ?? 0) > 0;
+      grid.actions.setAlign(id, focusedHeader() && isGroup ? 'header' : 'cell', align);
+    });
+
+  // Each later group adds its own: copy (4.4), search, filter, sidebar and help (4.3, 4.5), export (4.6), clear and fill
+  // (4.8).
+  useGridHotkeys(rootRef, scrollRef, () => props.hotkeys, {
+    navigate,
+    actions: {
+      selectAll: action(() => table.selectAllCells()),
+      toggleRowSelection: action(() => {
+        const cell = table.getFocusedCell();
+        if (cell) grid.selection.toggle(cell.row.id, rows().findIndex((r) => r.id === cell.row.id));
+      }),
+      alignLeft: alignFocused('left'),
+      alignCenter: alignFocused('center'),
+      alignRight: alignFocused('right'),
+      cyclePin: action(() => {
+        const id = getFocusedColumnId();
+        if (id) grid.actions.cyclePin(id);
+      }),
+      undo: action(() => grid.history.undo()),
+      redo: action(() => grid.history.redo()),
+      toggleExpand: action(() => {
+        const row = table.getFocusedCell()?.row;
+        if (!row) return;
+        if (grid.isGroupRow(row)) toggleGroupRow(row);
+        else if (props.treeData && row.getCanExpand()) row.toggleExpanded();
+      }),
+    },
+  });
+
+  /* ------------------------------ ref API -------------------------------- */
+
+  // Handed over while the grid is created, as Solid does with elements, so it is there in the app's `onMount` and
+  // effects (docs/DECISIONS.md S8). Still to come, each with its group: autosizeColumns and sizeColumnsToFit
+  // (4.2), copySelection (4.4), openSidebar and openShortcuts (4.5), exportData (4.6), and the detail panels'
+  // setDetailExpanded, expandAll and collapseAll (4.11).
+  const handOver = () => {
+    const api: Partial<DataGridRef<TData>> = {
+      getConfig: action(() => grid.config),
+      setConfig: action((c) => grid.configApi.setConfig(c, 'api')),
+      resetConfig: action(() => grid.configApi.reset()),
+      exportConfig: action(() => JSON.stringify(grid.config, null, 2)),
+      importConfig: action((json) => {
+        const parsed = parseConfig(json);
+        if (parsed && typeof parsed === 'object') grid.configApi.setConfig(parsed as Record<string, never>, 'import');
+      }),
+      undo: action(() => grid.history.undo()),
+      redo: action(() => grid.history.redo()),
+      canUndo: action(() => grid.history.canUndo),
+      canRedo: action(() => grid.history.canRedo),
+      getSelectedRows: action(() => grid.selection.selectedRows()),
+      getSelectionState: action(() => grid.selection.state),
+      clearSelection: action(() => grid.selection.clear()),
+      selectAll: action((options) =>
+        options?.acrossPages ? grid.selection.selectAllAcrossPages() : grid.selection.setRows(grid.allRowIds, true),
+      ),
+      setSearch: action((text) => grid.actions.setGlobalFilter(text)),
+      closeSidebar: action(() => grid.actions.toggleSidebar(false)),
+      views: grid.views,
+      setPagination: action((next) => grid.pagination?.setPagination(next)),
+      scrollToRow: action((index) => {
+        connectScroller();
+        rowVirtualizer.scrollToIndex(index, { align: 'start' });
+      }),
+      refresh: action(() => data().refresh()),
+      focus: () => scrollElement.focus(),
+      expandAll: action(() => {
+        if (grid.tree) grid.tree.expandAll();
+        else if (grid.grouped) table.toggleAllRowsExpanded(true);
+      }),
+      collapseAll: action(() => {
+        if (grid.tree) grid.tree.collapseAll();
+        else if (grid.grouped) table.toggleAllRowsExpanded(false);
+      }),
+      startEditing: action((rowId, columnId) => {
+        const row = table.getPrePaginatedRowModel().rowsById[rowId];
+        if (!row || !grid.editing.isEditable(row, columnId)) return;
+        table.setFocusedCell(rowId, columnId);
+        grid.editing.start(rowId, columnId);
+      }),
+      stopEditing: action((options) => grid.editing.stop(options)),
+    };
+    // Solid compiles `ref={variable}` into a function too.
+    (props.ref as ((api: DataGridRef<TData>) => void) | undefined)?.(api as DataGridRef<TData>);
+  };
+  if (!isServer) untrack(handOver);
+
+  /* -------------------------------- render ------------------------------- */
+
+  const ctx: GridUiContextValue<TData> = {
+    grid,
+    props,
+    rootRef,
+    scrollRef,
+    rowVirtualizer,
+    columnVirtualizer,
+    focusCell,
+    get layout() {
+      return layout();
+    },
+    get dynamicRowHeight() {
+      return dynamicRowHeight();
+    },
+    get headerRowCount() {
+      return headerRowCount();
+    },
+    get classNames() {
+      return classNames();
+    },
+    get rowHeight() {
+      return rowHeight();
+    },
+    get headerHeight() {
+      return headerHeight();
+    },
+    get isRtl() {
+      return isRtl();
+    },
+  };
+
+  const isInitialLoading = createMemo(() => data().status === 'loading' && rows().length === 0);
+  const dataRowCount = () =>
+    grid.pagination?.rowCount ?? (grid.tree || grid.serverGroups ? rows().length : (data().totalCount ?? rows().length));
+
+  /** The app's loading state, or skeleton rows. */
+  const InitialLoading = () => {
+    const custom = children(() => props.loadingState);
     return (
-      <div
-        role="row"
-        class="dg-row absolute flex w-full"
-        data-row-id={rowProps.id}
-        aria-rowindex={entry().index + 2}
-        style={{ height: `${ROW_HEIGHT}px`, transform: `translateY(${entry().index * ROW_HEIGHT}px)` }}
+      <Show
+        when={custom()}
+        fallback={
+          <div aria-busy="true" class="relative" style={{ height: px(rowHeight() * 8) }}>
+            <For each={Array.from({ length: 8 }, (_, i) => i)}>
+              {(i) => <SkeletonPlaceholder top={i * rowHeight()} height={rowHeight()} width={layout().totalWidth} columns={layout().displayColumns.slice(0, 12)} />}
+            </For>
+          </div>
+        }
       >
-        <For each={columnIds()}>
-          {(columnId) => {
-            const cell = createMemo(() => entry().row.getAllCells().find((c) => c.column.id === columnId)!);
-            const hasRenderer = () => typeof props.columns.find((c) => c.id === columnId || ('accessorKey' in c && c.accessorKey === columnId))?.cell === 'function';
-            return (
-              <div role="gridcell" class="dg-cell w-40" data-col-id={columnId}>
-                <Show when={hasRenderer()} fallback={String(cell().getValue() ?? '')}>
-                  <CellErrorBoundary
-                    resetKey={cell().getValue()}
-                    onError={(error) => props.onRenderError?.(error, { rowId: rowProps.id, columnId })}
-                    fallback={
-                      <span class="text-dg-danger" role="img" aria-label="Render error" title="Render error">
-                        ⚠ Render error
-                      </span>
-                    }
-                  >
-                    <CellContent cell={cell()} />
-                  </CellErrorBoundary>
-                </Show>
-              </div>
-            );
-          }}
-        </For>
-      </div>
+        <Loading>{custom()}</Loading>
+      </Show>
     );
   };
 
   return (
-    <div
-      role="grid"
-      class="dg-root"
-      aria-label={props['aria-label']}
-      aria-rowcount={rows().length + 1}
-      aria-colcount={columnIds().length}
-    >
-      <div role="row" class="flex" aria-rowindex={1}>
-        <For each={columnIds()}>
-          {(columnId) => (
-            <div role="columnheader" class="dg-cell w-40">
-              <button type="button" onClick={() => table.getColumn(columnId)?.toggleSorting()}>
-                {String(table.getColumn(columnId)?.columnDef.header ?? columnId)}
-              </button>
+    <LocaleProvider locale={props.locale}>
+      <GridUiContext.Provider value={ctx as unknown as GridUiContextValue}>
+        <div
+          ref={rootElement}
+          dir={props.dir}
+          data-dg-mode={colorMode()}
+          data-dg-theme={theme().name}
+          data-dg-density={density()}
+          class={`dg-root relative flex flex-col overflow-hidden border border-dg-border ${classNames().root ?? ''}`}
+          // border-box: the root has a border, and an app without a CSS reset would make '100%' overflow by 2px.
+          style={{ ...(cssVars() as JSX.CSSProperties), height: px(props.height ?? 480), width: px(props.width ?? '100%'), 'box-sizing': 'border-box' }}
+        >
+          <div class="flex min-h-0 flex-1">
+            <div
+              ref={scrollElement}
+              role={grid.tree || grid.grouped ? 'treegrid' : 'grid'}
+              tabIndex={focusedKey() ? -1 : 0}
+              aria-label={props['aria-label'] ?? grid.locale.grid}
+              aria-rowcount={headerRowCount() + pinnedTopCount() + dataRowCount() + pinnedBottomCount()}
+              aria-colcount={layout().displayColumns.length}
+              aria-multiselectable={props.selectionMode === 'multiple' || undefined}
+              aria-busy={data().isFetching || undefined}
+              onFocusIn={(e) => {
+                if (e.target !== e.currentTarget || table.getFocusedCell()) return;
+                const r = rows()[0];
+                const c = navColumns()[0];
+                if (!r || !c) return;
+                keyboardNav = true;
+                table.setFocusedCell(r.id, c.id);
+              }}
+              class="relative min-w-0 flex-1 overflow-auto outline-none"
+              style={{ 'overflow-anchor': 'none' }}
+            >
+              <Header />
+              <Switch fallback={<VirtualBody threshold={props.loadMoreThreshold ?? 10} />}>
+                <Match when={isInitialLoading()}>
+                  <InitialLoading />
+                </Match>
+                <Match when={data().status === 'error' && rows().length === 0}>
+                  <ErrorState error={data().error} retry={() => data().retry()} render={props.errorState} />
+                </Match>
+                <Match when={rows().length === 0}>
+                  <Empty>{props.emptyState}</Empty>
+                </Match>
+              </Switch>
+              <Show when={data().status === 'error' && rows().length > 0}>
+                <ErrorState error={data().error} retry={() => data().retry()} render={props.errorState} />
+              </Show>
             </div>
-          )}
-        </For>
-      </div>
-      <div ref={scrollerElement} role="presentation" style={{ height: height(), overflow: 'auto' }}>
-        <div role="rowgroup" class="relative" style={{ height: `${virtualizer.getTotalSize()}px` }}>
-          <For each={visibleIds()}>{(id) => <GridRow id={id} />}</For>
+          </div>
+          <div class="flex items-center justify-between border-t border-dg-border px-2 py-1 text-xs text-dg-muted" aria-live="polite">
+            <span>
+              {grid.pagination
+                ? grid.locale.rowsCount(grid.pagination.rowCount ?? rows().length, undefined)
+                : footerCount(grid.tree, rows().length, data().totalCount, grid.locale)}
+            </span>
+            <span>
+              {data().status === 'loadingMore' ? grid.locale.loadingMore : null}
+              {grid.selection.count ? ` ${grid.locale.rowsSelected(grid.selection.count)}` : null}
+            </span>
+          </div>
         </div>
-      </div>
+      </GridUiContext.Provider>
+    </LocaleProvider>
+  );
+}
+
+function SkeletonPlaceholder<TData extends RowData>(props: { top: number; height: number; width: number; columns: GridColumn<TData>[] }) {
+  return (
+    <div class="absolute start-0 flex items-center border-b border-dg-border" style={{ top: px(props.top), height: px(props.height), width: px(props.width) }}>
+      <For each={props.columns}>
+        {(c) => (
+          <div class="dg-cell shrink-0" style={{ width: px(c.getSize()) }}>
+            <div class="dg-skeleton h-3 w-3/4 rounded" />
+          </div>
+        )}
+      </For>
     </div>
   );
 }
