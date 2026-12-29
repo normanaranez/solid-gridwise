@@ -190,3 +190,32 @@ describe('callbacks and names', () => {
     expect(() => render(() => <>{String(useGridUi())}</>)).toThrow('must be rendered inside <DataGrid>');
   });
 });
+
+describe('no rows', () => {
+  it('says whether there are none, or none that match', async () => {
+    const [data, setData] = createSignal<Person[]>([]);
+    renderGrid({
+      get data() {
+        return data();
+      },
+    });
+    expect(grid().parentElement).toHaveTextContent('No rows to show');
+    setData(makePeople(3));
+    fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'zzz' } });
+    await waitFor(() => expect(grid().parentElement).toHaveTextContent('No rows match the current filters'));
+  });
+});
+
+describe('the toolbar and sidebar', () => {
+  it('classNames.toolbar and classNames.sidebar style them', () => {
+    renderGrid({ classNames: { toolbar: 'my-toolbar', sidebar: 'my-sidebar' } });
+    expect(screen.getByRole('searchbox').closest('.my-toolbar')).not.toBeNull();
+    expect(screen.getByRole('tablist').closest('.my-sidebar')).not.toBeNull();
+  });
+
+  it('search: undefined hides the search box, as in React', () => {
+    renderGrid({ toolbarControls: { search: undefined, density: true } });
+    expect(screen.getByRole('combobox', { name: 'Density' })).toBeInTheDocument();
+    expect(screen.queryByRole('searchbox')).toBeNull();
+  });
+});

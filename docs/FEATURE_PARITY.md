@@ -393,7 +393,7 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `exportable?` | `boolean` | `true` | Set to `false` to leave the column out of CSV/Excel exports and copied rows. | same | 4.6 | ☑ `components/ExportOptions` |
 | `valueFormatter?` | `BivariantFn<[value: unknown, row: unknown], string>` |  | Formats the value for display, copy and export. | same | 4.1 | ☑ `components/KeyboardNavigation` |
 | `exportValue?` | `BivariantFn<[value: unknown, row: unknown], ExportCellValue>` |  | Overrides the value written to CSV/Excel and copied. | same | 4.6 | ☑ `components/DatesAndSearch` |
-| `dataType?` | `'text' \| 'number' \| 'date' \| 'boolean'` |  | Marks the value as numeric for default alignment, filters and Excel output. | same | 4.1 | ☑ `components/DataGridBehaviour` |
+| `dataType?` | `'text' \| 'number' \| 'date' \| 'boolean'` |  | Marks the value as numeric for default alignment, filters and Excel output. | same | 4.1 | ☑ `components/EditingSolid`, `components/NumberDateFilters` |
 | `editable?` | `boolean \| BivariantFn<[row: unknown], boolean>` |  | Lets users edit this column's cells. A function decides per row (it gets the app's source row). Group rows, auto-created tree parents and server group rows are never editable. | same | 4.8 | ☑ `components/CellEditing` |
 | `editor?` | `'text' \| 'number' \| 'select' \| 'date' \| 'checkbox' \| ComponentType<CellEditorProps>` |  | Built-in editor, or your own component. Default: from `dataType` (number → 'number', date → 'date', boolean → 'checkbox', otherwise 'text'). | `'text' \| 'number' \| 'select' \| 'date' \| 'checkbox' \| Component<CellEditorProps>` | 4.8 | ☑ `components/CellEditing` |
 | `editorOptions?` | `ReadonlyArray<{ label: string; value: unknown }>` |  | Choices for the 'select' editor (also passed to custom editors as `options`). | same | 4.8 | ☑ `components/CellEditing` |
@@ -402,7 +402,7 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `aggregation?` | `AggregationKind \| BivariantFn<[values: unknown[]], unknown>` |  | How the column is summarized in group rows, tree parents and footer totals (`showFooterTotals`): a built-in kind, or a function that gets the values and returns the summary. | same | 4.9 | ☑ `components/RowGrouping`, `components/ServerGrouping`, `components/DatesAndSearch`, `components/TreeData` |
 | `headerBgColor?` | `string` |  | Background of the column's header cell: any CSS colour, such as `'#eef2ff'`, `'var(--brand-50)'` or `light-dark(…)`. | same | 4.2 | ☑ `components/ColumnColors` |
 | `cellBgColor?` | `string \| BivariantFn<[value: unknown, row: unknown], string \| null \| undefined>` |  | Background of the column's cells: one CSS colour, or a function that gets the value and the app's source row and returns a colour (null or undefined for none). Applies to data rows, not group rows or footer totals. Row hover, selected rows and selected ranges still show over it. | same | 4.2 | ☑ `components/ColumnColors` |
-| `fit?` | `boolean` | `true` | Set to `false` to keep the column at its own width when columns are sized to fit the grid (`fitColumns`). | same | 4.2 | ☑ `e2e/fit-columns` |
+| `fit?` | `boolean` | `true` | Set to `false` to keep the column at its own width when columns are sized to fit the grid (`fitColumns`). | same | 4.2 | ☑ `components/FitColumns` |
 
 ### 2.4 Column renderers (TanStack column definition)
 
@@ -522,7 +522,7 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `getDraft` | `(rowId: string, columnId: string) => unknown` |  | The draft value of a cell being edited. | same | 3 | ☑ `unit/headlessApi` |
 | `setDraft` | `(rowId: string, columnId: string, value: unknown) => void` |  | Updates the draft value of a cell being edited. | same | 3 | ☑ `unit/headlessApi` |
 | `getError` | `(rowId: string, columnId: string) => string \| undefined` |  | Validation or save error for a cell, if any. | same | 3 | ☑ `unit/headlessApi` |
-| `getStatus` | `(rowId: string, columnId: string) => 'saving' \| 'saved' \| undefined` |  | Save state of a cell while `onCellEdit` runs (`'saving'`) and just after it succeeds (`'saved'`). | same | 3 | ☑ `unit/headlessApi` |
+| `getStatus` | `(rowId: string, columnId: string) => 'saving' \| 'saved' \| undefined` |  | Save state of a cell while `onCellEdit` runs (`'saving'`) and just after it succeeds (`'saved'`). | same | 3 | ☑ `unit/createDataGrid`, `components/EditingReviewFixes` |
 | `paste` | `(text: string) => void` |  | Pastes TSV text at the range or focused cell, as the paste event does. | same | 3 | ☑ `unit/createDataGrid` |
 | `clear` | `() => void` |  | Clears the range or focused cell, as Delete does. | same | 3 | ☑ `unit/headlessApi` |
 
@@ -998,7 +998,7 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | `loading` | Loading… | 4.1 | ☑ `components/GridStatesSolid` |
 | `loadingMore` | Loading more rows… | 4.1 | ☑ `components/GridStatesSolid` |
 | `noRows` | No rows to show | 4.1 | ☑ `components/KeyboardNavigation` |
-| `noRowsFiltered` | No rows match the current filters | 4.3 | ☑ `components/GridShell` |
+| `noRowsFiltered` | No rows match the current filters | 4.3 | ☑ `components/GridStatesSolid` |
 | `error` | Could not load data | 4.1 | ☑ `components/GridStatesSolid` |
 | `retry` | Retry | 4.1 | ☑ `components/GridShell` |
 | `endOfData` | End of data | 4.1 | ☑ `components/GridShell` |
@@ -2914,7 +2914,7 @@ Shared: `columns.ts`, `mockApi.ts`, `toolbar.ts` (drift-tracked copies).
 | `.github/assets/tree-light.png` | taken from the Solid docs | 5 | ☑ |
 | `.github/labels.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
 | `.github/workflows/ci.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
-| `.github/workflows/docs.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 5 | ☐ |
+| `.github/workflows/docs.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 5 | ⛔ PR #22 waits for the first npm release |
 | `.github/workflows/labels.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
 | `.github/workflows/needs-repro.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
 | `.github/workflows/release.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
@@ -2936,5 +2936,5 @@ Shared: `columns.ts`, `mockApi.ts`, `toolbar.ts` (drift-tracked copies).
 | Search, table of contents, copy buttons, light and dark | 5 | ☑ `e2e/docs-shell`, `e2e/brand`, `e2e/install` |
 | Playground with a generator that writes Solid code | 5 | ☑ `e2e/docs-examples` |
 | Benchmark page and `bench/run.ts` budgets | 6 | ☑ `pnpm bench` |
-| Repro template (StackBlitz) | 1, 6 | ☐ |
-| `docs.yml` deploy (needs the owner's yes) | 5 | ☐ |
+| Repro template (StackBlitz) | 1, 6 | ◐ built and opened outside the monorepo from the packed file; StackBlitz itself needs the npm release |
+| `docs.yml` deploy | 5 | ⛔ PR #22 waits for the first npm release (owner, 2026-12-30) |

@@ -15,6 +15,8 @@ export function Toolbar(props: { controls?: ToolbarControls; viewsEnabled: boole
   const ui = useGridUi();
   const { grid } = ui;
   const t = () => grid.locale;
+  // As in React, `search: undefined` hides the box; only leaving the key out keeps the default.
+  const search = () => (props.controls && 'search' in props.controls ? props.controls.search : true);
   let toolbar!: HTMLDivElement;
   let exportButton: HTMLButtonElement | undefined;
   let viewsButton!: HTMLButtonElement;
@@ -26,7 +28,7 @@ export function Toolbar(props: { controls?: ToolbarControls; viewsEnabled: boole
 
   return (
     <div ref={toolbar} role="toolbar" aria-label={t().grid} class={`flex flex-wrap items-center gap-1 border-b border-dg-border p-2 ${ui.classNames.toolbar ?? ''}`}>
-      <Show when={props.controls?.search ?? true}>
+      <Show when={search()}>
         <GlobalSearch />
       </Show>
       <div class="flex-1" />

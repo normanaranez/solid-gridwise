@@ -99,7 +99,7 @@ let grid!: DataGridRef<Person>;
 const picked = grid.getSelectedRows(); // Person[]`;
 
 const SIZES = [
-  { label: 'Every feature', kb: 155.9 },
+  { label: 'Every feature', kb: 156.0 },
   { label: 'Headless core', kb: 47.5 },
   { label: 'Stylesheet', kb: 4.0 },
 ];
