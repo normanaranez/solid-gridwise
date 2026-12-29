@@ -28,7 +28,7 @@ An AG Grid-style data grid for SolidJS, built on [TanStack Table](https://tansta
 [Theming](https://normanaranez.github.io/solid-gridwise/theming) ·
 [Playground](https://normanaranez.github.io/solid-gridwise/playground)
 
-> **Status:** the first release is being prepared; the package is not on npm yet. The features, props and saved layouts match [`@gridwise/react`](https://github.com/normanaranez/react-gridwise). See [Versioning & Upgrading](https://normanaranez.github.io/solid-gridwise/versioning).
+> **Status:** early release. Until 1.0.0, a minor release may change the API. The features, props and saved layouts match [`@gridwise/react`](https://github.com/normanaranez/react-gridwise). See [Versioning & Upgrading](https://normanaranez.github.io/solid-gridwise/versioning).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/normanaranez/solid-gridwise/master/.github/assets/live-dark.gif">

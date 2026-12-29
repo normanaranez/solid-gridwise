@@ -6,7 +6,7 @@ How to work in this repo. Read it at the start of every session.
 
 `@gridwise/solid`: the SolidJS port of `@gridwise/react`, an AG Grid-style data grid on TanStack Table v9, TanStack Virtual, dnd-kit and Tailwind v4, with full feature parity. A pnpm monorepo, built and run like its siblings.
 
-**State:** the grid is complete (Phases 1–4): every prop, ref member and shortcut works as in React 4.15. The docs site and the README are done (Phase 5). Phase 6, release readiness, is under way. `docs.yml` (PR #22) and GitHub Pages wait for the first npm release. What is marked † doesn't exist yet.
+**State:** the grid is complete (Phases 1–4): every prop, ref member and shortcut works as in React 4.15. The docs site and the README are done (Phase 5). Phase 6 is done, and 0.1.0 is the first npm release. Phase 7, adding Solid to the sibling repos, comes next. What is marked † doesn't exist yet.
 
 | Path | What |
 | --- | --- |
@@ -54,7 +54,7 @@ The product is **GridWise**, the package `@gridwise/solid`, the component `<Data
 ## What needs the user's yes
 
 - Merging the Phase 0 PR.
-- Any npm publish, which includes merging a Version Packages PR. `"private": true` stays until the first release is approved.
+- Any npm publish, which includes merging a Version Packages PR.
 - Merging the PR that adds `docs.yml`: it makes the docs site public.
 - Merging the Phase 7 PRs in the sibling repos.
 - Any public API that differs from React's beyond the brief.
