@@ -27,32 +27,40 @@
  
  const exportData = async (options: ExportOptions) => {
    await act(async () => ref.current!.exportData(options));
-@@ -198,28 +199,6 @@ describe('exporting the selected rows after selecting all across pages', () => {
+@@ -198,7 +199,18 @@ describe('exporting the selected rows after selecting all across pages', () => {
      expect(await csv()).toEqual(['Name,Net', 'Bob,7']);
    });
  
 -  // The selection can't say "this group is unticked" for rows that aren't loaded, so fetching would write them.
--  it('writes the loaded rows of a grouped server grid', async () => {
++  it('writes the loaded rows of a tree, children included', async () => {
++    const child = item('1a', 'Amy', 5);
++    const fetchAllForExport = vi.fn(async () => everything);
++    renderGrid(server({ fetchAllForExport, treeData: { getLabel: (r) => r.name, getChildren: (r) => (r.id === '1' ? [child] : undefined), defaultExpanded: -1 } }));
++    await screen.findAllByText('Amy');
++    await act(async () => ref.current!.selectAll({ acrossPages: true }));
++    await exportData({ format: 'csv', scope: 'selected' });
++    expect(fetchAllForExport).not.toHaveBeenCalled();
++    const text = (await csv()).join();
++    for (const name of ['Ada', 'Amy', 'Bob']) expect(text).toContain(name);
++  });
++
+   it('writes the loaded rows of a grouped server grid', async () => {
+     const fetchAllForExport = vi.fn(async () => everything);
+     renderGrid(
+@@ -219,16 +231,4 @@ describe('exporting the selected rows after selecting all across pages', () => {
+     expect(fetchAllForExport).not.toHaveBeenCalled();
+     expect((await csv()).slice(1).map((l) => l.split(',').includes('Ada'))).toEqual([true]);
+   });
+-
+-  it('writes the loaded rows of a tree, children included', async () => {
+-    const child = item('1a', 'Amy', 5);
 -    const fetchAllForExport = vi.fn(async () => everything);
--    renderGrid(
--      server({
--        fetchAllForExport,
--        initialConfig: { ...initialConfig, grouping: ['note'] },
--        fetchGroups: async () => ({ groups: [{ key: 'n1', count: 3 }, { key: 'n2', count: 1 }] }),
--        fetchPage: async ({ pageParam, groupKeys }) =>
--          pageParam ? new Promise(() => undefined) : { rows: data.filter((r) => r.note === groupKeys?.[0]), nextCursor: 'p2' },
--      }),
--    );
--    for (const name of ['Ada', 'Bob']) {
--      fireEvent.click((await screen.findAllByRole('button', { name: 'Expand row' }))[0]!);
--      await screen.findByText(name);
--    }
--    await selectAllButBob();
+-    renderGrid(server({ fetchAllForExport, treeData: { getLabel: (r) => r.name, getChildren: (r) => (r.id === '1' ? [child] : undefined), defaultExpanded: -1 } }));
+-    await screen.findAllByText('Amy');
+-    await act(async () => ref.current!.selectAll({ acrossPages: true }));
 -    await exportData({ format: 'csv', scope: 'selected' });
 -    expect(fetchAllForExport).not.toHaveBeenCalled();
--    expect((await csv()).slice(1).map((l) => l.split(',').includes('Ada'))).toEqual([true]);
+-    const text = (await csv()).join();
+-    for (const name of ['Ada', 'Amy', 'Bob']) expect(text).toContain(name);
 -  });
--
-   it('writes the loaded rows of a tree, children included', async () => {
-     const child = item('1a', 'Amy', 5);
-     const fetchAllForExport = vi.fn(async () => everything);
+ });

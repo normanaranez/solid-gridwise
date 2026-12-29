@@ -210,4 +210,25 @@ describe('exporting the selected rows after selecting all across pages', () => {
     const text = (await csv()).join();
     for (const name of ['Ada', 'Amy', 'Bob']) expect(text).toContain(name);
   });
+
+  it('writes the loaded rows of a grouped server grid', async () => {
+    const fetchAllForExport = vi.fn(async () => everything);
+    renderGrid(
+      server({
+        fetchAllForExport,
+        initialConfig: { ...initialConfig, grouping: ['note'] },
+        fetchGroups: async () => ({ groups: [{ key: 'n1', count: 3 }, { key: 'n2', count: 1 }] }),
+        fetchPage: async ({ pageParam, groupKeys }) =>
+          pageParam ? new Promise(() => undefined) : { rows: data.filter((r) => r.note === groupKeys?.[0]), nextCursor: 'p2' },
+      }),
+    );
+    for (const name of ['Ada', 'Bob']) {
+      fireEvent.click((await screen.findAllByRole('button', { name: 'Expand row' }))[0]!);
+      await screen.findByText(name);
+    }
+    await selectAllButBob();
+    await exportData({ format: 'csv', scope: 'selected' });
+    expect(fetchAllForExport).not.toHaveBeenCalled();
+    expect((await csv()).slice(1).map((l) => l.split(',').includes('Ada'))).toEqual([true]);
+  });
 });

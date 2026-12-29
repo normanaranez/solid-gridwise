@@ -66,6 +66,15 @@ describe('copied values', () => {
   });
 });
 
+describe('min and max of dates', () => {
+  test('group rows show the earliest and latest date, from Dates and ISO strings', async () => {
+    await renderGrid({ initialConfig: { grouping: ['team'] } });
+    const text = document.querySelector('[role="grid"], [role="treegrid"]')!.textContent;
+    expect(text).toContain('Jul 1, 2025');
+    expect(text).toContain('May 2, 2026');
+  });
+});
+
 describe('searches ignore accents', () => {
   test('the quick search', async () => {
     await renderGrid({ initialConfig: { globalFilter: 'jose' } });

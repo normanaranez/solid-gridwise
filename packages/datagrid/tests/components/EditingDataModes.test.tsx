@@ -95,6 +95,24 @@ describe('editing across data modes', () => {
     await waitFor(() => expect(document.querySelector('[role="row"][aria-level="1"] [data-col-id="size"]')).toHaveTextContent('50'));
   });
 
+  test('editing the grouped-by column moves the row to its new group and focus follows it', async () => {
+    const { ref } = renderGrid({ data: items, showGroupPanel: true, initialConfig: { grouping: ['dept'] } });
+    for (const group of ['dept:Sales', 'dept:Tech']) {
+      focusCell(document.querySelector<HTMLElement>(`[data-row-id="${group}"] [role="gridcell"]`)!);
+      fireEvent.keyDown(gridEl(), { key: 'Enter' });
+    }
+    await waitFor(() => expect(cellEl('a', 'dept')).toBeTruthy());
+    await waitFor(() => expect(cellEl('d', 'dept')).toBeTruthy());
+    await edit(ref, 'a', 'dept', 'Tech');
+    // Tech group now holds Ada and Di.
+    await waitFor(() => {
+      const ids = rowIds();
+      const tech = ids.findIndex((id) => id?.includes('Tech'));
+      expect(ids.indexOf('a')).toBeGreaterThan(tech);
+    });
+    await waitFor(() => expect(cellEl('a', 'dept')).toHaveFocus());
+  });
+
   test('a row filtered out after a commit moves focus to the nearest row', async () => {
     const { ref } = renderGrid({ data: items, initialConfig: { columnFilters: [{ id: 'dept', value: { kind: 'text', op: 'equals', value: 'Sales' } }] } });
     await waitFor(() => expect(rowIds()).toEqual(['a', 'b', 'c']));

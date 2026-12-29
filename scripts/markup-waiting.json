@@ -1,12 +1,5 @@
 {
   "waiting": {
-    "4.9": [
-      "components/Sidebar/RowGroupsSection.tsx",
-      "features/grouping/FooterTotals.tsx",
-      "features/grouping/GroupPanel.tsx",
-      "features/grouping/GroupRow.tsx",
-      "features/grouping/GroupStatusRow.tsx"
-    ],
     "4.10": [
       "features/tree/treeColumns.tsx"
     ],
@@ -31,5 +24,14 @@
       "DataGrid.tsx"
     ]
   },
-  "words": {}
+  "words": {},
+  "added": {
+    "features/grouping/GroupPanel.tsx": {
+      "classes": [
+        "ring-2",
+        "ring-dg-accent"
+      ],
+      "why": "The chip under a dragged one is marked instead of sliding aside (docs/DECISIONS.md S12)."
+    }
+  }
 }

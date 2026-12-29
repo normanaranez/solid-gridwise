@@ -218,7 +218,7 @@ export function useServerGroups<TData>(options: {
     return built;
   });
 
-  // Opened groups load when their placeholder row renders (GroupStatusRow), so only what is on screen is fetched.
+  // Opened groups load when their placeholder row renders (VirtualBody), so only what is on screen is fetched.
 
   // groupDefaultExpanded: open groups above that depth once per id; never a last-level group.
   const seen = new Set<string>();

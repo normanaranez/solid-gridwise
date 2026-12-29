@@ -23,23 +23,7 @@
  const copyAll = async (ref: { current: { copySelection: () => Promise<string> } | null }) => {
    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => undefined } });
    await act(async () => void fireEvent.click(screen.getByRole('checkbox', { name: 'Select all rows' })));
-@@ -65,15 +66,6 @@ describe('copied values', () => {
-   });
- });
- 
--describe('min and max of dates', () => {
--  test('group rows show the earliest and latest date, from Dates and ISO strings', async () => {
--    await renderGrid({ initialConfig: { grouping: ['team'] } });
--    const text = document.querySelector('[role="grid"], [role="treegrid"]')!.textContent;
--    expect(text).toContain('Jul 1, 2025');
--    expect(text).toContain('May 2, 2026');
--  });
--});
--
- describe('searches ignore accents', () => {
-   test('the quick search', async () => {
-     await renderGrid({ initialConfig: { globalFilter: 'jose' } });
-@@ -84,7 +76,7 @@ describe('searches ignore accents', () => {
+@@ -84,7 +85,7 @@ describe('searches ignore accents', () => {
      await renderGrid();
      await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Filter Població' })));
      const box = await screen.findByRole('textbox', { name: /^Població / });
@@ -48,7 +32,7 @@
      expect(screen.getByRole('checkbox', { name: /Málaga/ })).toBeInTheDocument();
      expect(screen.queryByRole('checkbox', { name: /Oslo/ })).toBeNull();
    });
-@@ -92,7 +84,7 @@ describe('searches ignore accents', () => {
+@@ -92,7 +93,7 @@ describe('searches ignore accents', () => {
    test('the column list in the sidebar', async () => {
      await renderGrid({ initialConfig: { sidebarOpen: true } });
      const box = await screen.findByRole('searchbox', { name: 'Search columns…' });

@@ -114,26 +114,7 @@
      fireEvent.keyDown(input, { key: 'Enter' });
      expect(await screen.findByRole('img', { name: 'Nope' })).toBeInTheDocument();
      focus('a', 'name');
-@@ -271,18 +271,6 @@ describe('cell editing', () => {
-     expect(screen.queryByRole('img', { name: 'Nope' })).not.toBeInTheDocument();
-   });
- 
--  test('Enter on a group row still toggles the group', async () => {
--    renderGrid({ showGroupPanel: true, initialConfig: { grouping: ['status'] } });
--    const groupCell = screen.getAllByRole('gridcell').find((c) => c.textContent?.includes('open'))!;
--    fireEvent.mouseDown(groupCell);
--    fireEvent.mouseUp(groupCell);
--    const row = groupCell.closest('[role="row"]')!;
--    const before = row.getAttribute('aria-expanded');
--    fireEvent.keyDown(screen.getByRole('treegrid'), { key: 'Enter' });
--    expect(row.getAttribute('aria-expanded')).not.toBe(before);
--    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
--  });
--
-   test('a grid without editable columns renders no editor, announcer or edit attributes', () => {
-     const plain = columns.map((c) => ({ ...c, meta: { ...c.meta, editable: false } })) as GridColumnDef<Item>[];
-     renderGrid({ columns: plain });
-@@ -301,12 +289,12 @@ describe('cell editing', () => {
+@@ -301,12 +301,12 @@ describe('cell editing', () => {
      act(() => ref.current?.startEditing('b', 'name'));
      const input = await screen.findByRole('textbox', { name: 'Edit Name' });
      expect(input).toHaveValue('Bob');
@@ -148,7 +129,7 @@
      act(() => ref.current?.stopEditing());
      expect(onCellEdit).toHaveBeenCalledWith(expect.objectContaining({ newValue: 'Kept' }));
    });
-@@ -346,7 +334,7 @@ describe('checkbox columns with a custom cell (0.6)', () => {
+@@ -346,7 +346,7 @@ describe('checkbox columns with a custom cell (0.6)', () => {
  
    test('double-click toggles the value instead of opening an editor you cannot see', async () => {
      const onCellEdit = vi.fn();
@@ -157,7 +138,7 @@
      const cell = document.querySelector<HTMLElement>('[data-row-id="x"] [role="gridcell"][data-col-id="on"]')!;
      fireEvent.doubleClick(cell);
      await waitFor(() => expect(onCellEdit).toHaveBeenCalledWith(expect.objectContaining({ rowId: 'x', oldValue: false, newValue: true })));
-@@ -357,10 +345,10 @@ describe('checkbox columns with a custom cell (0.6)', () => {
+@@ -357,10 +357,10 @@ describe('checkbox columns with a custom cell (0.6)', () => {
    test('starting an edit on a checkbox column opens nothing in cell mode', () => {
      const current: { grid: DataGridInstance<Flag> | null } = { grid: null };
      function Probe() {
@@ -170,7 +151,7 @@
      act(() => current.grid!.editing.start('x', 'on'));
      expect(current.grid!.editing.active).toBeNull();
    });
-@@ -374,7 +362,7 @@ describe('starting an edit from code while another editor has focus (0.6)', () =
+@@ -374,7 +374,7 @@ describe('starting an edit from code while another editor has focus (0.6)', () =
      key('Enter');
      const first = await screen.findByRole('textbox', { name: 'Edit Name' });
      await waitFor(() => expect(first).toHaveFocus());
@@ -179,7 +160,7 @@
      act(() => ref.current?.startEditing('b', 'name'));
      await waitFor(() => expect(onCellEdit).toHaveBeenCalledWith(expect.objectContaining({ rowId: 'a', newValue: 'Ada L.' })));
      const second = document.querySelector<HTMLElement>('[data-row-id="b"] [role="gridcell"][data-col-id="name"] input')!;
-@@ -399,7 +387,7 @@ describe('row model rebuilds (0.6)', () => {
+@@ -399,7 +399,7 @@ describe('row model rebuilds (0.6)', () => {
      focus('a', 'name');
      key('Enter');
      const input = await screen.findByRole('textbox', { name: 'Edit Name' });

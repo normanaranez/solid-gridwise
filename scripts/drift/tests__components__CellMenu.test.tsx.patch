@@ -16,20 +16,16 @@
  const cell = (rowId: string, colId: string) =>
    document.querySelector<HTMLElement>(`[data-row-id="${rowId}"] [role="gridcell"][data-col-id="${colId}"]`)!;
  const menu = () => screen.getByRole('menu');
-@@ -133,22 +133,12 @@ describe('cell context menu', () => {
-     await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
-     await waitFor(() => expect(document.activeElement).toBe(cell('b', 'name')));
-   });
--
--  it('a group row menu has no Filter by value', async () => {
--    renderGrid({ initialConfig: { grouping: ['dept'] }, showGroupPanel: true });
--    const group = await waitFor(() => screen.getAllByRole('row').find((r) => r.textContent?.includes('Sales') && r.hasAttribute('data-row-id'))!);
--    const groupCell = group.querySelector<HTMLElement>('[role="gridcell"]:not([data-col-id^="__"])')!;
+@@ -138,7 +138,7 @@ describe('cell context menu', () => {
+     renderGrid({ initialConfig: { grouping: ['dept'] }, showGroupPanel: true });
+     const group = await waitFor(() => screen.getAllByRole('row').find((r) => r.textContent?.includes('Sales') && r.hasAttribute('data-row-id'))!);
+     const groupCell = group.querySelector<HTMLElement>('[role="gridcell"]:not([data-col-id^="__"])')!;
 -    act(() => void fireEvent.contextMenu(groupCell));
--    expect(within(menu()).queryByRole('menuitem', { name: /Filter by/ })).toBeNull();
--    expect(item('Copy')).toBeInTheDocument();
--  });
- });
++    fireEvent.contextMenu(groupCell);
+     expect(within(menu()).queryByRole('menuitem', { name: /Filter by/ })).toBeNull();
+     expect(item('Copy')).toBeInTheDocument();
+   });
+@@ -146,9 +146,8 @@ describe('cell context menu', () => {
  
  describe('ref.copySelection', () => {
    it('used directly as a click handler, it copies without headers', async () => {

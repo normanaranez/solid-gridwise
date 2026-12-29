@@ -327,13 +327,13 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `detailHeight?` | `'auto' \| number` | `'auto'` | Detail panel height: `'auto'` fits the content; a number fixes the height and the panel scrolls. | same | 4.11 | ☐ |
 | `detailExpandMode?` | `'single' \| 'multiple'` | `'multiple'` | `'single'` keeps at most one detail panel open. | same | 4.11 | ☐ |
 | `onDetailExpandedChange?` | `BivariantFn<[row: TData, expanded: boolean], void>` |  | Called when a detail panel opens or closes, by the user or from code. | same | 4.11 | ☐ |
-| `showGroupPanel?` | `boolean` |  | Shows the group panel above the headers, where users drop columns to group rows by them. | same | 4.9 | ☐ |
-| `groupPanelSize?` | `'small' \| 'medium' \| 'large'` | `'small'` | Size of the group panel's chips, text and buttons. | same | 4.9 | ☐ |
-| `groupPanelHeight?` | `number` | `40` | Minimum height of the group panel in pixels. Chips stay vertically centred; the panel grows if they wrap. | same | 4.9 | ☐ |
-| `showFooterTotals?` | `boolean` |  | Shows a footer row with each column's `meta.aggregation` total over the loaded, filtered rows. | same | 4.9 | ☐ |
+| `showGroupPanel?` | `boolean` |  | Shows the group panel above the headers, where users drop columns to group rows by them. | same | 4.9 | ☑ `components/RowGrouping` |
+| `groupPanelSize?` | `'small' \| 'medium' \| 'large'` | `'small'` | Size of the group panel's chips, text and buttons. | same | 4.9 | ☑ `components/RowGrouping` |
+| `groupPanelHeight?` | `number` | `40` | Minimum height of the group panel in pixels. Chips stay vertically centred; the panel grows if they wrap. | same | 4.9 | ☑ `components/RowGrouping` |
+| `showFooterTotals?` | `boolean` |  | Shows a footer row with each column's `meta.aggregation` total over the loaded, filtered rows. | same | 4.9 | ☑ `components/ServerGrouping`, `components/GroupingSolid` |
 | `showSelectionSummary?` | `boolean` |  | Shows the average, count, minimum, maximum and sum of the selected cells below the grid, once more than one is selected. Blank cells and group rows aren't counted; text only adds to the count. Needs `cellSelection`. | same | 4.4 | ☑ `components/SelectionSummary` |
-| `fetchGroups?` | `FetchGroups` |  | Server grouping: loads groups level by level. With `fetchPage`, opened last-level groups load their rows through `fetchPage` with `groupKeys`. Without it, grouping a server grid groups only the loaded rows. | same | 4.9 | ☐ |
-| `groupDefaultExpanded?` | `number` |  | Levels of groups open at first: 0 none (default), n levels, -1 all. On the server, last-level groups never open by themselves. | same | 4.9 | ☐ |
+| `fetchGroups?` | `FetchGroups` |  | Server grouping: loads groups level by level. With `fetchPage`, opened last-level groups load their rows through `fetchPage` with `groupKeys`. Without it, grouping a server grid groups only the loaded rows. | same | 4.9 | ☑ `components/ServerGrouping` |
+| `groupDefaultExpanded?` | `number` |  | Levels of groups open at first: 0 none (default), n levels, -1 all. On the server, last-level groups never open by themselves. | same | 4.9 | ☑ `components/RowGrouping`, `components/ServerGrouping` |
 | `treeData?` | `TreeDataOptions<TData>` |  | Show rows as a tree (like AG Grid's tree data). Give one of `getDataPath`, `getChildren` or `getParentId`. Not combined with `renderDetail` or row grouping. | same | 4.10 | ☐ |
 | `aria-label?` | `string` |  | Accessible name of the grid. Default: the locale's `grid` text. | same | 4.1 | ☑ `components/KeyboardNavigation` |
 
@@ -399,7 +399,7 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `editorOptions?` | `ReadonlyArray<{ label: string; value: unknown }>` |  | Choices for the 'select' editor (also passed to custom editors as `options`). | same | 4.8 | ☑ `components/CellEditing` |
 | `validate?` | `BivariantFn<[value: unknown, row: unknown], string \| null \| undefined>` |  | Returns an error message to block an edit, or null/undefined to accept it. Runs on commit and for each pasted value. | same | 4.8 | ☑ `components/CellEditing` |
 | `valueParser?` | `BivariantFn<[text: string, row: unknown], unknown>` |  | Turns pasted or typed text into the column's value. Default: by editor type (numbers accept `1234.5` and the locale's format). | same | 4.8 | ☑ `components/EditingSolid` |
-| `aggregation?` | `AggregationKind \| BivariantFn<[values: unknown[]], unknown>` |  | How the column is summarized in group rows, tree parents and footer totals (`showFooterTotals`): a built-in kind, or a function that gets the values and returns the summary. | same | 4.9 | ☐ |
+| `aggregation?` | `AggregationKind \| BivariantFn<[values: unknown[]], unknown>` |  | How the column is summarized in group rows, tree parents and footer totals (`showFooterTotals`): a built-in kind, or a function that gets the values and returns the summary. | same | 4.9 | ◐ `components/RowGrouping`, `components/ServerGrouping`, `components/DatesAndSearch`; trees in 4.10 |
 | `headerBgColor?` | `string` |  | Background of the column's header cell: any CSS colour, such as `'#eef2ff'`, `'var(--brand-50)'` or `light-dark(…)`. | same | 4.2 | ☑ `components/ColumnColors` |
 | `cellBgColor?` | `string \| BivariantFn<[value: unknown, row: unknown], string \| null \| undefined>` |  | Background of the column's cells: one CSS colour, or a function that gets the value and the app's source row and returns a colour (null or undefined for none). Applies to data rows, not group rows or footer totals. Row hover, selected rows and selected ranges still show over it. | same | 4.2 | ☑ `components/ColumnColors` |
 | `fit?` | `boolean` | `true` | Set to `false` to keep the column at its own width when columns are sized to fit the grid (`fitColumns`). | same | 4.2 | ☑ `e2e/fit-columns` |
@@ -685,16 +685,16 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | `groups` | `GroupResult[]` |  | The groups on this page. | same | 3 | ☑ `unit/createDataGrid` |
-| `nextCursor?` | `TCursor \| null` |  | More groups at this level. `null` or `undefined` means there are no more. | same | 3 | ☐ |
+| `nextCursor?` | `TCursor \| null` |  | More groups at this level. `null` or `undefined` means there are no more. | same | 3 | ☑ `components/ServerGrouping` |
 
 **`GroupResult`** (4, `src/types.ts`)
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | `key` | `string` |  | Stable and unique among its siblings; sent back in `groupKeys` when the group is opened. | same | 3 | ☑ `unit/createDataGrid` |
-| `value?` | `unknown` |  | Shown in the group row, formatted by the grouped column. Defaults to `key`. | same | 3 | ☐ |
+| `value?` | `unknown` |  | Shown in the group row, formatted by the grouped column. Defaults to `key`. | same | 3 | ☑ `components/ServerGrouping` |
 | `count` | `number` |  | Rows in the group, shown as "(n)". | same | 3 | ☑ `unit/createDataGrid` |
-| `aggregates?` | `Record<string, unknown>` |  | Column id → aggregated value, shown in that column of the group row. | same | 3 | ☐ |
+| `aggregates?` | `Record<string, unknown>` |  | Column id → aggregated value, shown in that column of the group row. | same | 3 | ☑ `components/ServerGrouping` |
 
 **`FetchAllParams`** (5, `src/types.ts`)
 
@@ -1050,8 +1050,8 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | `columnMenu` | *function of 1 argument* | 4.5 | ☑ `components/MenuTexts` |
 | `resizeColumn` | *function of 1 argument* | 4.5 | ☑ `components/ColumnMoveResize` |
 | `dragColumn` | *function of 1 argument* | 4.5 | ☑ `components/MenuTexts` |
-| `groupBy` | Group by this column | 4.9 | ☐ |
-| `ungroup` | Ungroup | 4.9 | ☐ |
+| `groupBy` | Group by this column | 4.9 | ☑ `components/RowGrouping` |
+| `ungroup` | Ungroup | 4.9 | ☑ `components/RowGrouping` |
 | `filterContains` | Contains | 4.3 | ☑ `components/FilterDraft` |
 | `filterNotContains` | Does not contain | 4.3 | ☑ `components/Filters` |
 | `filterEquals` | Equals | 4.3 | ☑ `components/NumberDateFilters` |
@@ -1141,16 +1141,16 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | `treeColumn` | Group | 4.10 | ☐ |
 | `expandAll` | Expand all | 4.10 | ☐ |
 | `collapseAll` | Collapse all | 4.10 | ☐ |
-| `groupPanelPlaceholder` | Drag a column header here to group by it | 4.9 | ☐ |
-| `total` | Total | 4.9 | ☐ |
-| `groupRowCount` | *function of 1 argument* | 4.9 | ☐ |
+| `groupPanelPlaceholder` | Drag a column header here to group by it | 4.9 | ☑ `components/RowGrouping` |
+| `total` | Total | 4.9 | ☑ `components/GroupingSolid`, `e2e/grouping` |
+| `groupRowCount` | *function of 1 argument* | 4.9 | ☑ `components/ServerGrouping` |
 | `selectionAverage` | *function of 1 argument* | 4.4 | ☑ `components/SelectionSummary` |
 | `selectionCount` | *function of 1 argument* | 4.4 | ☑ `components/SelectionSummary` |
 | `selectionMin` | *function of 1 argument* | 4.4 | ☑ `components/SelectionSummary` |
 | `selectionMax` | *function of 1 argument* | 4.4 | ☑ `components/SelectionSummary` |
 | `selectionSum` | *function of 1 argument* | 4.4 | ☑ `components/SelectionSummary` |
-| `groupBlank` | (Blank) | 4.9 | ☐ |
-| `groupLoadError` | Couldn't load this group. | 4.9 | ☐ |
+| `groupBlank` | (Blank) | 4.9 | ☑ `components/RowGrouping`, `components/ServerGrouping` |
+| `groupLoadError` | Couldn't load this group. | 4.9 | ☑ `components/ServerGrouping` |
 | `copy` | Copy | 4.5 | ☑ `components/MenuTexts` |
 | `copyWithHeaders` | Copy with headers | 4.5 | ☑ `components/MenuTexts` |
 | `filterByValue` | *function of 1 argument* | 4.5 | ☑ `components/MenuTexts` |
@@ -1163,30 +1163,30 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | `pageStatus` | *function of 2 arguments* | 4.14 | ☐ |
 | `pageRange` | *function of 3 arguments* | 4.14 | ☐ |
 | `serverCursorStuck` | The server returned the same page again. | 4.1 | ☐ |
-| `rowGroups` | Row groups | 4.9 | ☐ |
-| `rowGroupsEmpty` | Use a column's menu to group by it | 4.9 | ☐ |
-| `moveGroupUp` | Move group up | 4.9 | ☐ |
-| `moveGroupDown` | Move group down | 4.9 | ☐ |
-| `groupByColumn` | *function of 1 argument* | 4.9 | ☐ |
-| `groupChipRoleDescription` | row group | 4.9 | ☐ |
-| `groupChipInstructions` | To move a row group, press Space. Use the arrow keys to move it, then press Space or Enter to drop it, or Escape to cancel. | 4.9 | ☐ |
-| `groupChipPickedUp` | *function of 1 argument* | 4.9 | ☐ |
-| `groupChipMoved` | *function of 3 arguments* | 4.9 | ☐ |
-| `groupChipOutside` | *function of 1 argument* | 4.9 | ☐ |
-| `groupChipDropped` | *function of 3 arguments* | 4.9 | ☐ |
-| `groupChipRemoved` | *function of 1 argument* | 4.9 | ☐ |
-| `groupChipCancelled` | *function of 1 argument* | 4.9 | ☐ |
+| `rowGroups` | Row groups | 4.9 | ☑ `components/RowGrouping` |
+| `rowGroupsEmpty` | Use a column's menu to group by it | 4.9 | ☑ `components/RowGrouping` |
+| `moveGroupUp` | Move group up | 4.9 | ☑ `e2e/grouping-solid` |
+| `moveGroupDown` | Move group down | 4.9 | ☑ `components/RowGrouping` |
+| `groupByColumn` | *function of 1 argument* | 4.9 | ☑ `components/RowGrouping` |
+| `groupChipRoleDescription` | row group | 4.9 | ☑ `components/RowGrouping` |
+| `groupChipInstructions` | To move a row group, press Space. Use the arrow keys to move it, then press Space or Enter to drop it, or Escape to cancel. | 4.9 | ☑ `components/GroupingSolid` |
+| `groupChipPickedUp` | *function of 1 argument* | 4.9 | ☑ `e2e/grouping-solid` |
+| `groupChipMoved` | *function of 3 arguments* | 4.9 | ☑ `e2e/grouping-solid` |
+| `groupChipOutside` | *function of 1 argument* | 4.9 | ☑ `e2e/grouping-solid` |
+| `groupChipDropped` | *function of 3 arguments* | 4.9 | ☑ `e2e/grouping-solid` |
+| `groupChipRemoved` | *function of 1 argument* | 4.9 | ☑ `e2e/grouping-solid` |
+| `groupChipCancelled` | *function of 1 argument* | 4.9 | ☑ `e2e/grouping-solid` |
 | `columnHeaderRoleDescription` | sortable column header | 4.5 | ☑ `e2e/column-drag` |
 | `columnItemRoleDescription` | sortable | 4.5 | ☑ `components/MenuTexts` |
 | `columnDragInstructions` | To pick up a column, press Space. Use the arrow keys to move it within its group, then press Space or Enter to drop it, or Escape to cancel. | 4.5 | ☑ `components/ColumnMoveResize` |
 | `columnDragPickedUp` | *function of 1 argument* | 4.5 | ☑ `e2e/column-drag` |
 | `columnDragOver` | *function of 2 arguments* | 4.5 | ☑ `e2e/column-drag` |
-| `columnDragOverGroupPanel` | *function of 1 argument* | 4.9 | ☐ |
-| `columnDragOutsideGroup` | *function of 1 argument* | 4.9 | ☐ |
-| `columnDragNoTarget` | *function of 1 argument* | 4.9 | ☐ |
+| `columnDragOverGroupPanel` | *function of 1 argument* | 4.9 | ☑ `e2e/grouping-solid` |
+| `columnDragOutsideGroup` | *function of 1 argument* | 4.9 | ◐ text in place; no drag reaches it, here or in React: only siblings and the panel are drop targets |
+| `columnDragNoTarget` | *function of 1 argument* | 4.9 | ◐ text in place; no drag reaches it, here or in React: only siblings and the panel are drop targets |
 | `columnDropped` | *function of 2 arguments* | 4.5 | ☑ `e2e/column-drag` |
-| `columnDroppedOnGroupPanel` | *function of 1 argument* | 4.9 | ☐ |
-| `columnDropCancelled` | Drop cancelled. | 4.9 | ☐ |
+| `columnDroppedOnGroupPanel` | *function of 1 argument* | 4.9 | ☑ `e2e/grouping` |
+| `columnDropCancelled` | Drop cancelled. | 4.9 | ◐ text in place; no drag reaches it, here or in React: only siblings and the panel are drop targets |
 | `columnDragCancelled` | *function of 1 argument* | 4.5 | ☑ `e2e/column-drag` |
 
 ---
@@ -1286,7 +1286,7 @@ Registered with `@tanstack/solid-hotkeys` 0.25.3, with the grid's own element as
 | `redo` | `Mod+Shift+Z` | 4.7 | ☑ `components/SavedViews` |
 | `export` | `Mod+E` | 4.6 | ☑ `components/ToolbarControls` |
 | `help` | `Shift+/` | 4.16 | ☐ |
-| `toggleExpand` | `Alt+Enter` | 4.9 | ☐ |
+| `toggleExpand` | `Alt+Enter` | 4.9 | ☑ `components/GroupingSolid` |
 | `clearCells` | `Delete` | 4.8 | ☑ `components/PasteClear` |
 | `fillDown` | `Mod+D` | 4.8 | ☑ `components/FillHandle` |
 
@@ -1322,11 +1322,11 @@ Registered with `@tanstack/solid-hotkeys` 0.25.3, with the grid's own element as
 | `Escape` in an editor | cancels | 4.8 | ☑ `components/CellEditing` |
 | `Enter` and `Shift+Enter` on a header | sort; add to a multi-sort. Never lifts the header | 4.2 | ☑ `components/ColumnMoveResize`, `e2e/column-drag` |
 | `F2` on a header with `columnRenaming` | starts renaming; `Enter` saves, `Escape` cancels | 4.2 | ☑ `components/ColumnRename` |
-| `Space`, arrows, `Space` or `Escape` on a header, group chip or row grip | lift, move, drop or cancel | 4.2, 4.9, 4.12 | ☐ |
+| `Space`, arrows, `Space` or `Escape` on a header, group chip or row grip | lift, move, drop or cancel | 4.2, 4.9, 4.12 | ◐ `e2e/column-drag`, `e2e/grouping-solid`; row grip in 4.12 |
 | `ContextMenu`, `Shift+F10` | open the cell menu | 4.5 | ☑ `components/CellMenu` |
 | Arrows, `Home`, `End`, `Escape` in a menu | move, close | 4.5 | ☑ `components/ToolbarSidebarMenus`, `components/MenuTexts` |
 | `Tab` into a detail panel, `Escape` out of it | moves focus in and back | 4.11 | ☐ |
-| Left and right arrows on group and tree rows | collapse and expand; swapped in RTL | 4.9, 4.10 | ☐ |
+| Left and right arrows on group and tree rows | collapse and expand; not swapped in RTL | 4.9, 4.10 | ◐ `components/RowGrouping`; trees in 4.10 |
 
 ---
 
@@ -1348,21 +1348,21 @@ What the user sees, and the details that are easy to lose in a port. The tests i
 | **Pinning** | Pin, unpin and cycle; a group pins whole; `pinnable: false`; shadows at the edges | `core/useDataGrid.ts`, `components/layout.ts` | 4.2 | ◐ `components/ColumnMoveResize`; edge shadows with the visual suite (6) |
 | **Fit columns** | `fitColumns` on first render and when the width or the visible columns change, within min and max; `meta.fit: false`; no undo steps; `sizeColumnsToFit` records one; stable scrollbar gutter; correct on high-DPI screens | `DataGrid.tsx` | 4.2 | ☑ `components/FitColumns`, `e2e/fit-scrollbars` |
 | **Grid size** | `height` 480 and `width` `'100%'`; numbers are pixels; works in a flex row | `DataGrid.tsx` | 4.2 | ☑ `components/ColumnMoveResize`, `e2e/grid-size` |
-| **Column colours** | `headerBgColor`, `cellBgColor` (colour or function); not on group rows or totals; hover, selection and range paint over it | `Body/Cell.tsx`, `Header/HeaderCell.tsx` | 4.2 | ◐ `components/ColumnColors`; group rows and totals in 4.9 |
+| **Column colours** | `headerBgColor`, `cellBgColor` (colour or function); not on group rows or totals; hover, selection and range paint over it | `Body/Cell.tsx`, `Header/HeaderCell.tsx` | 4.2 | ☑ `components/ColumnColors` |
 | **Column renaming** | `columnRenaming`: from the header menu or `F2`; saved in `config.columnLabels`; used by menus, filters, exports; an empty name restores the original; `meta.renamable` | `Header/RenameInput.tsx`, `HeaderCell.tsx` | 4.2 | ◐ `components/ColumnRename`; the menu in 4.5, export in 4.6 |
 | **Filters** | Text, number, date and set editors; floating row (debounced); chips; quick search (debounced); `getFilterOptions` with abort; set options derived on the client; searches ignore accents, column text filters don't | `features/filter` | 4.3 | ◐ `components/Filters`, `components/ApiRenames`; the search box in 4.5 |
 | **Filter drafts** | An operator chosen before its value is kept; sidebar sections stay open when their value is emptied | `features/filter`, `Sidebar/FiltersPanel.tsx` | 4.3 | ◐ `components/FilterDraft`; the sidebar in 4.5 |
 | **Two-condition filters** | `filterConditions={2}`: a second condition joined by "and" or "or", stored in `join` and `more`; chips join them the way each language writes it; the popup stays inside the window as it grows | `features/filter/conditions.ts`, `filters/shared.tsx` | 4.3 | ☑ `components/FilterConditions`, `e2e/filter-conditions` |
 | **Date presets** | `dateFilterPresets` picks and orders them; nine exist, three shown by default; a filter using one that isn't offered still works; a typed date replaces a preset | `filters/DateFilter.tsx` | 4.3 | ☑ `components/DatePresets`, `e2e/date-presets` |
-| **Row selection** | None, single, multiple; checkbox column; `isRowSelectable`; Shift ranges; select all across pages with its banner; three-state for trees and groups; `onSelectionChange(state, rows)`; O(1) per row | `features/selection` | 3, 4.4 | ◐ `components/RowSelection`; groups in 4.9, trees in 4.10 |
+| **Row selection** | None, single, multiple; checkbox column; `isRowSelectable`; Shift ranges; select all across pages with its banner; three-state for trees and groups; `onSelectionChange(state, rows)`; O(1) per row | `features/selection` | 3, 4.4 | ◐ `components/RowSelection`, `components/RowGrouping`; trees in 4.10 |
 | **Cell range and clipboard** | Drag, Shift+click, Shift+arrows; copies as TSV: range, else selected rows, else the focused cell; `copyHeaders`; `exportValue` used; dates are local | `DataGrid.tsx` | 4.4 | ☑ `components/RowSelection`, `components/DatesAndSearch`, `e2e/grid` |
 | **Selection summary** | `showSelectionSummary`: average, count, minimum, maximum and sum of more than one selected cell; not a live region | `features/selection/SelectionSummary.tsx` | 4.4 | ☑ `components/SelectionSummary`, `e2e/grid` |
 | **Toolbar** | `showToolbar`, `toolbar` render prop gets the default toolbar, `toolbarControls` (only search by default); a hidden control's shortcut still works; `sidebarToggle` warns once | `components/Toolbar` | 4.5 | ☑ `components/ToolbarControls`, `components/ToolbarSidebarMenus` |
-| **Sidebar** | Button strip, one panel at a time; Columns, Filters and Views; column tree with reorder, visibility, pin; `position`, `tabs`, `defaultTab`; landmark only while open; focus returns to the opener | `components/Sidebar` | 4.5 | ◐ `components/SidebarTabs`, `e2e/column-drag`, `components/ViewsPanel`; row groups in 4.9 |
+| **Sidebar** | Button strip, one panel at a time; Columns, Filters and Views; column tree with reorder, visibility, pin; `position`, `tabs`, `defaultTab`; landmark only while open; focus returns to the opener | `components/Sidebar` | 4.5 | ☑ `components/SidebarTabs`, `e2e/column-drag`, `components/ViewsPanel`, `components/RowGrouping` |
 | **Header menu** | Sort, pin, align, hide, rename, group, autosize, fit, reset; `getContextMenuItems` with `kind: 'header'`; full keyboard use | `Header/HeaderMenu.tsx`, `components/Menu` | 4.5 | ☑ `components/ToolbarSidebarMenus`, `components/MenuTexts`; grouping items in 4.9, tree items in 4.10 |
 | **Cell menu** | `cellContextMenu`: right-click, ContextMenu key or Shift+F10; copy, copy with headers, filter by value, export; `onCellContextMenu` | `features/menu/CellMenu.tsx` | 4.5 | ☑ `components/CellMenu`, `e2e/cell-menu` |
 | **External controls** | `setSearch`, `openSidebar(tab)`, `closeSidebar`, `openShortcuts` and a live `views` object on the ref; actions take effect at once | `DataGrid.tsx` | 4.5 | ☑ `components/ExternalControls`, `e2e/external-controls` |
-| **Export** | CSV and Excel (writer loaded on demand); scope selected, loaded or all; `fetchAllForExport` with progress and cancel; `exportable`, `exportValue`, `valueFormatter`; header groups; collapsed groups export their leaves; `onExport` | `features/export`, `DataGrid.tsx` | 4.6 | ◐ `components/ExportOptions`; grouped rows in 4.9 |
+| **Export** | CSV and Excel (writer loaded on demand); scope selected, loaded or all; `fetchAllForExport` with progress and cancel; `exportable`, `exportValue`, `valueFormatter`; header groups; collapsed groups export their leaves; `onExport` | `features/export`, `DataGrid.tsx` | 4.6 | ☑ `components/ExportOptions`, `components/RowGrouping` |
 | **Export options** | `columns` in your order with hidden ones, `csvDelimiter`, `csvDecimal`, `sheetName`, `exportDefaults`; "selected" after select-all on a server grid fetches every row and skips the ones `isRowSelectable` rejects | `DataGrid.tsx` | 4.6 | ☑ `components/ExportOptions`, `e2e/export-options` |
 | **Persistence** | `storage` sync or async, `storageKey`, `configVersion` with `migrate`, schema upgrades; writes debounced and flushed on unmount; a layout saved by the React grid loads unchanged; no storage on the server | `features/persistence/useGridConfig.ts` | 3 | ☐ |
 | **Views** | Built-in read-only views, save, rename, duplicate, delete in two clicks, default view after loading, "modified" mark | `features/persistence/views.ts`, `Sidebar/ViewsPanel.tsx` | 3, 4.7 | ☑ `components/ViewsPanel`, `components/SavedViews`, `e2e/views` |
@@ -1371,8 +1371,8 @@ What the user sees, and the details that are easy to lose in a port. The tests i
 | **Paste and clear** | Paste TSV at the range or focus, validated value by value; Delete clears; Backspace clears a range; `onCellsEdit` gets one batch | `features/editing/useCellEditing.ts` | 4.8 | ☑ `components/PasteClear`, `e2e/editing` |
 | **Fill handle** | Drag the corner to copy, `Mod+D` fills down, one undo step, `source: 'fill'` | `features/fill` | 4.8 | ☑ `components/FillHandle`, `e2e/fill-handle` |
 | **Series fill** | `fillHandle="series"` continues evenly spaced numbers and dates: `2, 3` gives `4, 5` | `features/fill`, core's `fill` | 4.8 | ☑ `components/FillHandle`, `e2e/fill-handle` |
-| **Row grouping** | Group panel; a header lands where it is dropped among the chips; chips move by pointer or keyboard and leave by dragging out; header menu and sidebar too; "(Blank)" group; `groupDefaultExpanded`; aggregates and footer totals (dates in `min` and `max`); off with tree data or details | `features/grouping` | 3, 4.9 | ☐ |
-| **Server grouping** | `fetchGroups` level by level and page by page, loaded when a status row appears; last level through `fetchPage` with `groupKeys`; aggregates from the server; Retry; stuck cursors detected | `features/grouping/useServerGroups.ts`, `GroupStatusRow.tsx` | 3, 4.9 | ☐ |
+| **Row grouping** | Group panel; a header lands where it is dropped among the chips; chips move by pointer or keyboard and leave by dragging out; header menu and sidebar too; "(Blank)" group; `groupDefaultExpanded`; aggregates and footer totals (dates in `min` and `max`); off with tree data or details | `features/grouping` | 3, 4.9 | ☑ `components/RowGrouping`, `e2e/grouping`, `e2e/grouping-solid` |
+| **Server grouping** | `fetchGroups` level by level and page by page, loaded when a status row appears; last level through `fetchPage` with `groupKeys`; aggregates from the server; Retry; stuck cursors detected | `features/grouping/useServerGroups.ts`, `GroupStatusRow.tsx` | 3, 4.9 | ☑ `components/ServerGrouping`, `components/GroupingSolid`, `e2e/grouping` |
 | **Tree data** | Three input styles, created parents, `defaultExpanded`, `isOpenByDefault`, `excludeChildrenWhenFiltering`, `selectDescendants`, child count, `renderLabel`, `aria-level` | `features/tree` | 3, 4.10 | ☐ |
 | **Master-detail** | Expand column, `hasDetail`, `detailHeight`, `detailExpandMode`, `setDetailExpanded`; Tab in and Escape out; nested grids keep their own keys; rows that disappear are forgotten | `features/detail` | 4.11 | ☐ |
 | **Row drag** | Grip, pointer and keyboard; before, after or inside; `canDropRow`; never into its own children; off while sorted or grouped; preview, auto-scroll, announcements; fast on large grids | `features/rowDrag` | 4.12 | ☐ |
@@ -1402,7 +1402,7 @@ Same path and same name as React's, so a file can be compared with its twin at a
 | `src/components/Body/Cell.tsx` | 173 | `src/components/Body/Cell.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/GridShell`, `components/CellEditing` |
 | `src/components/Body/CellErrorBoundary.tsx` | 37 | `src/components/Body/CellErrorBoundary.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/DataGridBehaviour` |
 | `src/components/Body/Row.tsx` | 146 | `src/components/Body/Row.tsx` | rewrite as a Solid component | 4.1 | ◐ `components/GridShell`; detail and drag in 4.11 and 4.12 |
-| `src/components/Body/VirtualBody.tsx` | 98 | `src/components/Body/VirtualBody.tsx` | rewrite as a Solid component | 4.1 | ◐ `components/GridShell`; group and detail rows in 4.9 and 4.11 |
+| `src/components/Body/VirtualBody.tsx` | 98 | `src/components/Body/VirtualBody.tsx` | rewrite as a Solid component | 4.1 | ◐ `components/GridShell`; detail rows in 4.11 |
 | `src/components/GridContext.tsx` | 67 | `src/components/GridContext.tsx` | rewrite as a Solid component | 4.1 | ◐ `components/GridShell`; members added by later groups |
 | `src/components/Header/FilterRow.tsx` | 107 | `src/components/Header/FilterRow.tsx` | rewrite as a Solid component | 4.3 | ☑ `components/Filters` |
 | `src/components/Header/Header.tsx` | 38 | `src/components/Header/Header.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/DataGrid`, `components/Filters` |
@@ -1415,9 +1415,9 @@ Same path and same name as React's, so a file can be compared with its twin at a
 | `src/components/Menu/Popover.tsx` | 159 | `src/components/Menu/Popover.tsx` | rewrite as a Solid component | 4.3 | ☑ `components/Filters` |
 | `src/components/Overlay/Overlays.tsx` | 66 | `src/components/Overlay/Overlays.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/GridShell` |
 | `src/components/Overlay/ShortcutsDialog.tsx` | 90 | `src/components/Overlay/ShortcutsDialog.tsx` | rewrite as a Solid component | 4.5 | ☑ `components/ToolbarSidebarMenus` |
-| `src/components/Sidebar/ColumnsSidebar.tsx` | 175 | `src/components/Sidebar/ColumnsSidebar.tsx` | rewrite as a Solid component | 4.5 | ◐ `components/SidebarTabs`, `components/ViewsPanel`; row groups in 4.9 |
+| `src/components/Sidebar/ColumnsSidebar.tsx` | 175 | `src/components/Sidebar/ColumnsSidebar.tsx` | rewrite as a Solid component | 4.5 | ☑ `components/SidebarTabs`, `components/ViewsPanel`, `components/RowGrouping` |
 | `src/components/Sidebar/FiltersPanel.tsx` | 41 | `src/components/Sidebar/FiltersPanel.tsx` | rewrite as a Solid component | 4.5 | ☑ `components/SidebarTabs` |
-| `src/components/Sidebar/RowGroupsSection.tsx` | 52 | `src/components/Sidebar/RowGroupsSection.tsx` | rewrite as a Solid component | 4.9 | ☐ |
+| `src/components/Sidebar/RowGroupsSection.tsx` | 52 | `src/components/Sidebar/RowGroupsSection.tsx` | rewrite as a Solid component | 4.9 | ☑ `components/RowGrouping` |
 | `src/components/Sidebar/SidebarTree.tsx` | 167 | `src/components/Sidebar/SidebarTree.tsx` | rewrite as a Solid component | 4.5 | ☑ `components/ToolbarSidebarMenus` |
 | `src/components/Sidebar/ViewsPanel.tsx` | 159 | `src/components/Sidebar/ViewsPanel.tsx` | rewrite as a Solid component | 4.7 | ☑ `components/ViewsPanel` |
 | `src/components/Toolbar/Toolbar.tsx` | 117 | `src/components/Toolbar/Toolbar.tsx` | rewrite as a Solid component | 4.5 | ☑ `components/ToolbarControls`, `components/SavedViews` |
@@ -1444,14 +1444,14 @@ Same path and same name as React's, so a file can be compared with its twin at a
 | `src/features/filter/filters/SetFilter.tsx` | 102 | `src/features/filter/filters/SetFilter.tsx` | rewrite as a Solid component | 4.3 | ☑ `components/Filters` |
 | `src/features/filter/filters/TextFilter.tsx` | 47 | `src/features/filter/filters/TextFilter.tsx` | rewrite as a Solid component | 4.3 | ☑ `components/FilterDraft` |
 | `src/features/filter/filters/shared.tsx` | 19 | `src/features/filter/filters/shared.tsx` | rewrite as a Solid component | 4.3 | ☑ `components/FilterDraft` |
-| `src/features/grouping/FooterTotals.tsx` | 59 | `src/features/grouping/FooterTotals.tsx` | rewrite as a Solid component | 4.9 | ☐ |
-| `src/features/grouping/GroupPanel.tsx` | 181 | `src/features/grouping/GroupPanel.tsx` | rewrite as a Solid component | 4.9 | ☐ |
-| `src/features/grouping/GroupRow.tsx` | 123 | `src/features/grouping/GroupRow.tsx` | rewrite as a Solid component | 4.9 | ☐ |
-| `src/features/grouping/GroupStatusRow.tsx` | 56 | `src/features/grouping/GroupStatusRow.tsx` | rewrite as a Solid component | 4.9 | ☐ |
+| `src/features/grouping/FooterTotals.tsx` | 59 | `src/features/grouping/FooterTotals.tsx` | rewrite as a Solid component | 4.9 | ☑ `components/ServerGrouping`, `components/GroupingSolid` |
+| `src/features/grouping/GroupPanel.tsx` | 181 | `src/features/grouping/GroupPanel.tsx` | rewrite as a Solid component | 4.9 | ☑ `components/RowGrouping`, `e2e/grouping`, `e2e/grouping-solid` |
+| `src/features/grouping/GroupRow.tsx` | 123 | `src/features/grouping/GroupRow.tsx` | rewrite as a Solid component | 4.9 | ☑ `components/RowGrouping`, `components/ServerGrouping` |
+| `src/features/grouping/GroupStatusRow.tsx` | 56 | `src/features/grouping/GroupStatusRow.tsx` | rewrite as a Solid component | 4.9 | ☑ `components/ServerGrouping` |
 | `src/features/grouping/groupSelection.ts` | 18 | `src/features/grouping/groupSelection.ts` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
 | `src/features/grouping/toggleGroup.ts` | 49 | `src/features/grouping/toggleGroup.ts` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
 | `src/features/grouping/useRowGrouping.ts` | 19 | `src/features/grouping/useRowGrouping.ts` | rewrite on signals, same exports and names | 3 | ☑ `check:drift` |
-| `src/features/grouping/useServerGroups.ts` | 309 | `src/features/grouping/useServerGroups.ts` | rewrite on signals, same exports and names | 3 | ◐ `unit/createDataGrid`; React's tests in 4.9 |
+| `src/features/grouping/useServerGroups.ts` | 309 | `src/features/grouping/useServerGroups.ts` | rewrite on signals, same exports and names | 3 | ☑ `unit/createDataGrid`, `components/ServerGrouping` |
 | `src/features/hotkeys/useGridHotkeys.ts` | 68 | `src/features/hotkeys/useGridHotkeys.ts` | rewrite on signals, same exports and names | 4.16 | ◐ `components/KeyboardNavigation`; detail panels in 4.11 |
 | `src/features/i18n/LocaleProvider.tsx` | 14 | `src/features/i18n/LocaleProvider.tsx` | rewrite as a Solid component | 4.15 | ☐ |
 | `src/features/infinite/useInfiniteRows.ts` | 181 | `src/features/infinite/useInfiniteRows.ts` | rewrite on signals, same exports and names | 3 | ☑ `unit/useInfiniteRows` |
@@ -1491,20 +1491,20 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 | File | Tests | Phase | Status |
 | --- | --- | --- | --- |
 | `tests/components/ApiRenames.test.tsx` | 11 | 4.1 | ◐ the rest with their groups |
-| `tests/components/CellEditing.test.tsx` | 25 | 4.8 | ◐ one test waits for 4.9 |
-| `tests/components/CellMenu.test.tsx` | 11 | 4.5 | ◐ one test waits for 4.9 |
+| `tests/components/CellEditing.test.tsx` | 25 | 4.8 | ☑ |
+| `tests/components/CellMenu.test.tsx` | 11 | 4.5 | ☑ |
 | `tests/components/ClassNames.test.tsx` | 2 | 4.3, 4.5 | ☑ |
-| `tests/components/ColumnColors.test.tsx` | 5 | 4.2 | ◐ one test waits for 4.9 |
+| `tests/components/ColumnColors.test.tsx` | 5 | 4.2 | ☑ |
 | `tests/components/ColumnRename.test.tsx` | 16 | 4.2 | ☑ |
 | `tests/components/DataGrid.test.tsx` | 5 | 4.1 | ☑ |
 | `tests/components/DataGridBehaviour.test.tsx` | 25 | 4.1–4.5 | ☑ |
 | `tests/components/DatePresets.test.tsx` | 7 | 4.3 | ☑ |
-| `tests/components/DatesAndSearch.test.tsx` | 7 | 4.3 | ◐ two tests wait for 4.5 and 4.9 |
+| `tests/components/DatesAndSearch.test.tsx` | 7 | 4.3 | ☑ |
 | `tests/components/EditUndo.test.tsx` | 11 | 4.8 | ☑ |
 | `tests/components/EditingCore.test.tsx` | 19 | 4.8 | ☑ |
-| `tests/components/EditingDataModes.test.tsx` | 6 | 4.8 | ◐ one test waits for 4.9 |
+| `tests/components/EditingDataModes.test.tsx` | 6 | 4.8 | ☑ |
 | `tests/components/EditingReviewFixes.test.tsx` | 9 | 4.8 | ☑ |
-| `tests/components/ExportOptions.test.tsx` | 15 | 4.6 | ◐ one test waits for 4.9 |
+| `tests/components/ExportOptions.test.tsx` | 15 | 4.6 | ☑ |
 | `tests/components/ExternalControls.test.tsx` | 8 | 4.5 | ☑ |
 | `tests/components/FillHandle.test.tsx` | 25 | 4.8 | ◐ one test waits for 4.14 |
 | `tests/components/FilterConditions.test.tsx` | 22 | 4.3 | ☑ |
@@ -1516,14 +1516,14 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 | `tests/components/MasterDetail.test.tsx` | 28 | 4.11 | ☐ |
 | `tests/components/NumberDateFilters.test.tsx` | 3 | 4.3 | ☑ |
 | `tests/components/Pagination.test.tsx` | 25 | 4.14 | ☐ |
-| `tests/components/PasteClear.test.tsx` | 8 | 4.8 | ◐ one test waits for 4.9 |
+| `tests/components/PasteClear.test.tsx` | 8 | 4.8 | ☑ |
 | `tests/components/PinnedRows.test.tsx` | 7 | 4.13 | ☐ |
 | `tests/components/ReactQueryAdapter.test.tsx` | 1 | 3 | ☑ (the twin is `SolidQueryAdapter.test.tsx`; the name is the only change) |
 | `tests/components/RowDrag.test.tsx` | 25 | 4.12 | ☐ |
 | `tests/components/RowEditing.test.tsx` | 11 | 4.8 | ☑ |
-| `tests/components/RowGrouping.test.tsx` | 26 | 4.9 | ☐ |
+| `tests/components/RowGrouping.test.tsx` | 26 | 4.9 | ☑ |
 | `tests/components/SelectionSummary.test.tsx` | 9 | 4.4 | ◐ one test waits for 4.14 |
-| `tests/components/ServerGrouping.test.tsx` | 36 | 4.9 | ☐ |
+| `tests/components/ServerGrouping.test.tsx` | 36 | 4.9 | ☑ |
 | `tests/components/SidebarTabs.test.tsx` | 18 | 4.5 | ☑ |
 | `tests/components/ToolbarControls.test.tsx` | 5 | 4.5 | ☑ |
 | `tests/components/TreeData.test.tsx` | 9 | 4.10 | ☐ |
@@ -1558,31 +1558,31 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 
 <details><summary><code>tests/components/CellEditing.test.tsx</code> (25)</summary>
 
-- ☐ cell editing › Enter opens a text editor named "Edit Name" with the current value
-- ☐ cell editing › F2 and double-click open the editor; non-editable cells ignore them
-- ☐ cell editing › typing a character opens the editor with that character
-- ☐ cell editing › Backspace opens the editor empty
-- ☐ cell editing › Enter commits and moves down; Shift+Enter moves up
-- ☐ cell editing › Tab commits and opens the next editable cell, wrapping to the next row
-- ☐ cell editing › Escape cancels and keeps the old value
-- ☐ cell editing › blur commits
-- ☐ cell editing › the number editor shows the locale decimal and rejects text with an invalid value error
-- ☐ cell editing › the date editor keeps Date values as Date
-- ☐ cell editing › the select editor commits the chosen option value
-- ☐ cell editing › Space and click toggle a checkbox cell; Space elsewhere still toggles row selection
-- ☐ cell editing › a custom editor gets CellEditorProps and can commit with a move
-- ☐ cell editing › a validation error shows under the editor, is linked by aria-describedby and announced
-- ☐ cell editing › a saving cell is aria-busy and a failed save shows the error icon and announces it
-- ☐ cell editing › Escape on a cell with a save error clears the error
-- ☐ cell editing › Enter on a group row still toggles the group
-- ☐ cell editing › a grid without editable columns renders no editor, announcer or edit attributes
-- ☐ cell editing › ref.startEditing and ref.stopEditing({ cancel: true }) open and discard an editor
-- ☐ shortcuts dialog › lists the editing keys when a column is editable
-- ☐ shortcuts dialog › leaves editing keys out when nothing is editable
-- ☐ checkbox columns with a custom cell (0.6) › double-click toggles the value instead of opening an editor you cannot see
-- ☐ checkbox columns with a custom cell (0.6) › starting an edit on a checkbox column opens nothing in cell mode
-- ☐ starting an edit from code while another editor has focus (0.6) › ref.startEditing saves the open editor and focus lands in the new one
-- ☐ row model rebuilds (0.6) › a save going from "saving" to "saved" does not rebuild the rows again
+- ☑ cell editing › Enter opens a text editor named "Edit Name" with the current value
+- ☑ cell editing › F2 and double-click open the editor; non-editable cells ignore them
+- ☑ cell editing › typing a character opens the editor with that character
+- ☑ cell editing › Backspace opens the editor empty
+- ☑ cell editing › Enter commits and moves down; Shift+Enter moves up
+- ☑ cell editing › Tab commits and opens the next editable cell, wrapping to the next row
+- ☑ cell editing › Escape cancels and keeps the old value
+- ☑ cell editing › blur commits
+- ☑ cell editing › the number editor shows the locale decimal and rejects text with an invalid value error
+- ☑ cell editing › the date editor keeps Date values as Date
+- ☑ cell editing › the select editor commits the chosen option value
+- ☑ cell editing › Space and click toggle a checkbox cell; Space elsewhere still toggles row selection
+- ☑ cell editing › a custom editor gets CellEditorProps and can commit with a move
+- ☑ cell editing › a validation error shows under the editor, is linked by aria-describedby and announced
+- ☑ cell editing › a saving cell is aria-busy and a failed save shows the error icon and announces it
+- ☑ cell editing › Escape on a cell with a save error clears the error
+- ☑ cell editing › Enter on a group row still toggles the group
+- ☑ cell editing › a grid without editable columns renders no editor, announcer or edit attributes
+- ☑ cell editing › ref.startEditing and ref.stopEditing({ cancel: true }) open and discard an editor
+- ☑ shortcuts dialog › lists the editing keys when a column is editable
+- ☑ shortcuts dialog › leaves editing keys out when nothing is editable
+- ☑ checkbox columns with a custom cell (0.6) › double-click toggles the value instead of opening an editor you cannot see
+- ☑ checkbox columns with a custom cell (0.6) › starting an edit on a checkbox column opens nothing in cell mode
+- ☑ starting an edit from code while another editor has focus (0.6) › ref.startEditing saves the open editor and focus lands in the new one
+- ☑ row model rebuilds (0.6) › a save going from "saving" to "saved" does not rebuild the rows again
 
 </details>
 
@@ -1597,7 +1597,7 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 - ☑ cell context menu › getContextMenuItems receives kind cell with row and value and can add items
 - ☑ cell context menu › onCellContextMenu still fires
 - ☑ cell context menu › Shift+F10 on the focused cell opens the menu and Escape returns focus to the cell
-- ☐ cell context menu › a group row menu has no Filter by value
+- ☑ cell context menu › a group row menu has no Filter by value
 - ☑ ref.copySelection › used directly as a click handler, it copies without headers
 
 </details>
@@ -1614,7 +1614,7 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 - ☑ column colours › a static cellBgColor colours every cell of the column and no other
 - ☑ column colours › a cellBgColor function gets the value and source row, and null leaves the cell uncoloured
 - ☑ column colours › cell colours follow new data
-- ☐ column colours › group rows and footer totals are not coloured
+- ☑ column colours › group rows and footer totals are not coloured
 - ☑ column colours › headerBgColor colours the header cell
 
 </details>
@@ -1624,7 +1624,7 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 - ☑ renaming a column › is off by default: no menu item, and F2 does nothing
 - ☑ renaming a column › from the header menu: the title becomes a focused text box, and Enter saves it
 - ☑ renaming a column › F2 on a header opens it, and Escape keeps the old title
-- ☐ renaming a column › F2 on a header does not open the editor of the cell focused before
+- ☑ renaming a column › F2 on a header does not open the editor of the cell focused before
 - ☑ renaming a column › leaving the text box saves
 - ☑ renaming a column › Enter that confirms an IME composition does not save
 - ☑ renaming a column › an empty name restores the original
@@ -1697,7 +1697,7 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 - ☑ copied values › a date is the day the grid shows, also east of UTC
 - ☑ copied values › exportValue wins over valueFormatter, as in exports
 - ☑ copied values › a tree row's name is copied without the indentation of exports
-- ☐ min and max of dates › group rows show the earliest and latest date, from Dates and ISO strings
+- ☑ min and max of dates › group rows show the earliest and latest date, from Dates and ISO strings
 - ☑ searches ignore accents › the quick search
 - ☑ searches ignore accents › a set filter's list
 - ☑ searches ignore accents › the column list in the sidebar
@@ -1706,66 +1706,66 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 
 <details><summary><code>tests/components/EditUndo.test.tsx</code> (11)</summary>
 
-- ☐ undo and redo of edits › Mod+Z undoes an edit through onCellEdit with source "undo"
-- ☐ undo and redo of edits › redo re-applies it with source "redo"
-- ☐ undo and redo of edits › undo alternates correctly between an edit and a column resize
-- ☐ undo and redo of edits › a failed save leaves no undo step
-- ☐ undo and redo of edits › a batch with one failed cell undoes only the cells that saved
-- ☐ undo and redo of edits › a failed undo save puts the step back
-- ☐ undo and redo of edits › a new edit clears redo
-- ☐ undo and redo: gone rows and partial failures (0.6) › undo skips a step whose rows are gone and undoes the one before, in one press
-- ☐ undo and redo: gone rows and partial failures (0.6) › a partly failed undo puts back only the cells that failed
-- ☐ ref.canUndo (0.6) › is current right after undo and redo, before the grid re-renders
-- ☐ a failed redo after a newer edit (1.0) › does not come back: the newer edit cleared redo
+- ☑ undo and redo of edits › Mod+Z undoes an edit through onCellEdit with source "undo"
+- ☑ undo and redo of edits › redo re-applies it with source "redo"
+- ☑ undo and redo of edits › undo alternates correctly between an edit and a column resize
+- ☑ undo and redo of edits › a failed save leaves no undo step
+- ☑ undo and redo of edits › a batch with one failed cell undoes only the cells that saved
+- ☑ undo and redo of edits › a failed undo save puts the step back
+- ☑ undo and redo of edits › a new edit clears redo
+- ☑ undo and redo: gone rows and partial failures (0.6) › undo skips a step whose rows are gone and undoes the one before, in one press
+- ☑ undo and redo: gone rows and partial failures (0.6) › a partly failed undo puts back only the cells that failed
+- ☑ ref.canUndo (0.6) › is current right after undo and redo, before the grid re-renders
+- ☑ a failed redo after a newer edit (1.0) › does not come back: the newer edit cleared redo
 
 </details>
 
 <details><summary><code>tests/components/EditingCore.test.tsx</code> (19)</summary>
 
-- ☐ edit overlay › a committed value shows in the row model, sorting and export values
-- ☐ edit overlay › when data catches up the overlay entry is dropped and the source value shows
-- ☐ edit overlay › an unrelated update to the row keeps the edited value
-- ☐ edit overlay › columns without editable are not wrapped
-- ☐ edit overlay › a row that no longer exists loses its overlay entry
-- ☐ editing state and saving › commit calls onCellEdit with source "editor" and old and new values
-- ☐ editing state and saving › committing an unchanged value calls nothing
-- ☐ editing state and saving › the draft of a text-like editor starts as the value written as text
-- ☐ editing state and saving › validate blocks the commit and keeps the draft and error
-- ☐ editing state and saving › text that does not parse is an invalid value
-- ☐ editing state and saving › a pending save is "saving", then "saved" when it resolves
-- ☐ editing state and saving › a rejected save reverts and stores the Error message as the cell error
-- ☐ editing state and saving › a rejection without a message uses editSaveFailed
-- ☐ editing state and saving › a synchronous throw counts as a failed save
-- ☐ editing state and saving › a late rejection of a superseded save does not revert the newer value
-- ☐ editing state and saving › onCellsEdit receives batches; without it each cell settles on its own
-- ☐ editing state and saving › group rows, auto tree parents and system columns are never editable
-- ☐ editing state and saving › editable(row) receives the source row
-- ☐ editing state and saving › start ignores cells that are not editable
+- ☑ edit overlay › a committed value shows in the row model, sorting and export values
+- ☑ edit overlay › when data catches up the overlay entry is dropped and the source value shows
+- ☑ edit overlay › an unrelated update to the row keeps the edited value
+- ☑ edit overlay › columns without editable are not wrapped
+- ☑ edit overlay › a row that no longer exists loses its overlay entry
+- ☑ editing state and saving › commit calls onCellEdit with source "editor" and old and new values
+- ☑ editing state and saving › committing an unchanged value calls nothing
+- ☑ editing state and saving › the draft of a text-like editor starts as the value written as text
+- ☑ editing state and saving › validate blocks the commit and keeps the draft and error
+- ☑ editing state and saving › text that does not parse is an invalid value
+- ☑ editing state and saving › a pending save is "saving", then "saved" when it resolves
+- ☑ editing state and saving › a rejected save reverts and stores the Error message as the cell error
+- ☑ editing state and saving › a rejection without a message uses editSaveFailed
+- ☑ editing state and saving › a synchronous throw counts as a failed save
+- ☑ editing state and saving › a late rejection of a superseded save does not revert the newer value
+- ☑ editing state and saving › onCellsEdit receives batches; without it each cell settles on its own
+- ☑ editing state and saving › group rows, auto tree parents and system columns are never editable
+- ☑ editing state and saving › editable(row) receives the source row
+- ☑ editing state and saving › start ignores cells that are not editable
 
 </details>
 
 <details><summary><code>tests/components/EditingDataModes.test.tsx</code> (6)</summary>
 
-- ☐ editing across data modes › fetchPage rows edit in place and keep their position until refresh
-- ☐ editing across data modes › refresh drops entries whose source changed
-- ☐ editing across data modes › tree data rows are editable and auto-created parents are not; parent aggregates update
-- ☐ editing across data modes › editing the grouped-by column moves the row to its new group and focus follows it
-- ☐ editing across data modes › a row filtered out after a commit moves focus to the nearest row
-- ☐ editing across data modes › a row that disappears while editing cancels the edit
+- ☑ editing across data modes › fetchPage rows edit in place and keep their position until refresh
+- ☑ editing across data modes › refresh drops entries whose source changed
+- ☑ editing across data modes › tree data rows are editable and auto-created parents are not; parent aggregates update
+- ☑ editing across data modes › editing the grouped-by column moves the row to its new group and focus follows it
+- ☑ editing across data modes › a row filtered out after a commit moves focus to the nearest row
+- ☑ editing across data modes › a row that disappears while editing cancels the edit
 
 </details>
 
 <details><summary><code>tests/components/EditingReviewFixes.test.tsx</code> (9)</summary>
 
-- ☐ save ordering (review C1, I1) › when both saves fail, the cell goes back to the source value and stops saving
-- ☐ save ordering (review C1, I1) › when the older save succeeds and the newer fails, the older value shows as saved
-- ☐ save ordering (review C1, I1) › the app writing an older saved value keeps a newer pending edit on screen
-- ☐ grid behaviour (review I2–I6) › a grid with no editable column leaves Escape, F2, Backspace and Delete alone
-- ☐ grid behaviour (review I2–I6) › typing into a focusable custom editor reaches it, not the grid
-- ☐ grid behaviour (review I2–I6) › cancelling an invalid edit leaves no error on the cell
-- ☐ grid behaviour (review I2–I6) › the toolbar Undo button undoes an edit
-- ☐ grid behaviour (review I2–I6) › a row that disappears while editing ends the edit for good
-- ☐ edit history (review I7) › a failed undo goes back in timeline order, behind newer edits
+- ☑ save ordering (review C1, I1) › when both saves fail, the cell goes back to the source value and stops saving
+- ☑ save ordering (review C1, I1) › when the older save succeeds and the newer fails, the older value shows as saved
+- ☑ save ordering (review C1, I1) › the app writing an older saved value keeps a newer pending edit on screen
+- ☑ grid behaviour (review I2–I6) › a grid with no editable column leaves Escape, F2, Backspace and Delete alone
+- ☑ grid behaviour (review I2–I6) › typing into a focusable custom editor reaches it, not the grid
+- ☑ grid behaviour (review I2–I6) › cancelling an invalid edit leaves no error on the cell
+- ☑ grid behaviour (review I2–I6) › the toolbar Undo button undoes an edit
+- ☑ grid behaviour (review I2–I6) › a row that disappears while editing ends the edit for good
+- ☑ edit history (review I7) › a failed undo goes back in timeline order, behind newer edits
 
 </details>
 
@@ -1784,7 +1784,7 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 - ☑ exporting the selected rows after selecting all across pages › does not fetch when only some rows are selected
 - ☑ exporting the selected rows after selecting all across pages › leaves out rows that cannot be selected, fetched or loaded
 - ☑ exporting the selected rows after selecting all across pages › leaves out loaded rows that cannot be selected without fetchAllForExport too
-- ☐ exporting the selected rows after selecting all across pages › writes the loaded rows of a grouped server grid
+- ☑ exporting the selected rows after selecting all across pages › writes the loaded rows of a grouped server grid
 - ☑ exporting the selected rows after selecting all across pages › writes the loaded rows of a tree, children included
 
 </details>
@@ -1804,31 +1804,31 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 
 <details><summary><code>tests/components/FillHandle.test.tsx</code> (25)</summary>
 
-- ☐ fill handle › without fillHandle there is no handle
-- ☐ fill handle › the handle sits in the corner cell of the selection
-- ☐ fill handle › dragging the handle down copies the value as one "fill" batch
-- ☐ fill handle › a two-row block repeats its pattern
-- ☐ fill handle › while dragging, the cells to fill are outlined
-- ☐ fill handle › Escape during the drag fills nothing
-- ☐ fill handle › values another column cannot take, and read-only cells, are skipped and announced
-- ☐ fill handle › a number copied into a text column goes through as text
-- ☐ fill handle › the filled area becomes the selection
-- ☐ fill handle › one undo reverts the whole fill
-- ☐ fill handle › Mod+D fills the selection down from its first row
-- ☐ fill handle › Mod+D on one cell copies the cell above
-- ☐ fill handle › Mod+D does nothing without fillHandle
-- ☐ fill handle › rows hidden by a filter are not filled
-- ☐ fill handle › group rows are skipped
+- ☑ fill handle › without fillHandle there is no handle
+- ☑ fill handle › the handle sits in the corner cell of the selection
+- ☑ fill handle › dragging the handle down copies the value as one "fill" batch
+- ☑ fill handle › a two-row block repeats its pattern
+- ☑ fill handle › while dragging, the cells to fill are outlined
+- ☑ fill handle › Escape during the drag fills nothing
+- ☑ fill handle › values another column cannot take, and read-only cells, are skipped and announced
+- ☑ fill handle › a number copied into a text column goes through as text
+- ☑ fill handle › the filled area becomes the selection
+- ☑ fill handle › one undo reverts the whole fill
+- ☑ fill handle › Mod+D fills the selection down from its first row
+- ☑ fill handle › Mod+D on one cell copies the cell above
+- ☑ fill handle › Mod+D does nothing without fillHandle
+- ☑ fill handle › rows hidden by a filter are not filled
+- ☑ fill handle › group rows are skipped
 - ☐ fill handle › Mod+D on the first row of a page does not copy from the page before
-- ☐ fill handle › no handle while a cell is being edited
-- ☐ fill handle with tree data › an auto-created parent or an aggregated parent is not a fill source
-- ☐ fillHandle 'series' › numbers go on with their step
-- ☐ fillHandle 'series' › dates go on too, by month ends here
-- ☐ fillHandle 'series' › one cell, and text, are copied
-- ☐ fillHandle 'series' › sideways, a row goes on into the next column
-- ☐ fillHandle 'series' › a value the column refuses is skipped, and the series goes on after it
-- ☐ fillHandle 'series' › group rows in between are not counted
-- ☐ fillHandle 'series' › Mod+D still copies
+- ☑ fill handle › no handle while a cell is being edited
+- ☑ fill handle with tree data › an auto-created parent or an aggregated parent is not a fill source
+- ☑ fillHandle 'series' › numbers go on with their step
+- ☑ fillHandle 'series' › dates go on too, by month ends here
+- ☑ fillHandle 'series' › one cell, and text, are copied
+- ☑ fillHandle 'series' › sideways, a row goes on into the next column
+- ☑ fillHandle 'series' › a value the column refuses is skipped, and the series goes on after it
+- ☑ fillHandle 'series' › group rows in between are not counted
+- ☑ fillHandle 'series' › Mod+D still copies
 
 </details>
 
@@ -1988,14 +1988,14 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 
 <details><summary><code>tests/components/PasteClear.test.tsx</code> (8)</summary>
 
-- ☐ paste › paste writes parsed values as one batch with source "paste"
-- ☐ paste › invalid and non-editable targets are skipped and the count is announced
-- ☐ paste › paste skips group rows and never writes into collapsed groups
-- ☐ paste › pasting into an open editor uses the input, not the grid
-- ☐ paste › hotkeys.bindings.paste = null turns paste off
-- ☐ clear › Delete clears the range as one batch and announces it
-- ☐ clear › Backspace clears a multi-cell range but opens the editor on a single cell
-- ☐ clear › paste and clear are one undo step each
+- ☑ paste › paste writes parsed values as one batch with source "paste"
+- ☑ paste › invalid and non-editable targets are skipped and the count is announced
+- ☑ paste › paste skips group rows and never writes into collapsed groups
+- ☑ paste › pasting into an open editor uses the input, not the grid
+- ☑ paste › hotkeys.bindings.paste = null turns paste off
+- ☑ clear › Delete clears the range as one batch and announces it
+- ☑ clear › Backspace clears a multi-cell range but opens the editor on a single cell
+- ☑ clear › paste and clear are one undo step each
 
 </details>
 
@@ -2049,48 +2049,48 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 
 <details><summary><code>tests/components/RowEditing.test.tsx</code> (11)</summary>
 
-- ☐ row editing › starting an edit opens editors on every editable cell of the row
-- ☐ row editing › Tab moves between the row's editors without saving and stops at the ends
-- ☐ row editing › Enter saves changed cells as one batch with source "row" and moves down
-- ☐ row editing › Escape discards every draft in the row
-- ☐ row editing › an invalid cell keeps the row open and focuses the first invalid editor
-- ☐ row editing › moving focus to another row saves the row
-- ☐ row editing › a checkbox toggles inside the draft and saves with the row
-- ☐ row editing › a saved row is one undo step
-- ☐ row editing: validation (0.6) › every invalid cell is marked, and the first one gets focus
-- ☐ row editing: validation (0.6) › a cell the user did not change is not validated, so old data cannot block the save
-- ☐ row editing: saving state (0.6) › the row is aria-busy while its edits save
+- ☑ row editing › starting an edit opens editors on every editable cell of the row
+- ☑ row editing › Tab moves between the row's editors without saving and stops at the ends
+- ☑ row editing › Enter saves changed cells as one batch with source "row" and moves down
+- ☑ row editing › Escape discards every draft in the row
+- ☑ row editing › an invalid cell keeps the row open and focuses the first invalid editor
+- ☑ row editing › moving focus to another row saves the row
+- ☑ row editing › a checkbox toggles inside the draft and saves with the row
+- ☑ row editing › a saved row is one undo step
+- ☑ row editing: validation (0.6) › every invalid cell is marked, and the first one gets focus
+- ☑ row editing: validation (0.6) › a cell the user did not change is not validated, so old data cannot block the save
+- ☑ row editing: saving state (0.6) › the row is aria-busy while its edits save
 
 </details>
 
 <details><summary><code>tests/components/RowGrouping.test.tsx</code> (26)</summary>
 
-- ☐ row grouping: selection › group checkbox selects every row in the group, even collapsed
-- ☐ row grouping: selection › group checkbox is mixed when some rows are selected
-- ☐ row grouping: selection › select all selects data rows only
-- ☐ row grouping: selection › shift-click across a collapsed group selects its rows
-- ☐ row grouping: selection › selection survives a grouping change
-- ☐ row grouping: expansion, keyboard and ARIA › groupDefaultExpanded={1} opens the first level only
-- ☐ row grouping: expansion, keyboard and ARIA › groupDefaultExpanded={-1} opens every level
-- ☐ row grouping: expansion, keyboard and ARIA › a group the user collapses stays collapsed when data changes
-- ☐ row grouping: expansion, keyboard and ARIA › the grid is a treegrid with aria-level while grouped
-- ☐ row grouping: expansion, keyboard and ARIA › arrow keys expand and collapse a group, and ← on a row focuses its group
-- ☐ row grouping: expansion, keyboard and ARIA › blank values form one "(Blank)" group
-- ☐ row grouping: expansion, keyboard and ARIA › grouping by a hidden column still groups and uses its valueFormatter
-- ☐ row grouping: expansion, keyboard and ARIA › grouping UI is hidden with treeData, and rows are not grouped
-- ☐ row grouping: expansion, keyboard and ARIA › undo restores the previous grouping
-- ☐ row grouping: columns sidebar › with no grouping, the sidebar says how to group (it is not a drop zone)
-- ☐ row grouping: columns sidebar › sidebar "Group by" adds a grouping
-- ☐ row grouping: columns sidebar › remove chip ungroups
-- ☐ row grouping: columns sidebar › move down swaps the order
-- ☐ row grouping: export › exports every row of collapsed groups, without group rows
-- ☐ row grouping: export › export "selected" and copy include selected rows inside collapsed groups
-- ☐ row grouping: Enter key › Enter reaches a cell's own key handler when the grid is not grouped
-- ☐ group panel size and height › the group panel is small by default, at least 40px tall, and starts with a group icon
-- ☐ group panel size and height › groupPanelSize sets the size of the chips and their buttons
-- ☐ group panel size and height › groupPanelHeight sets the minimum height
-- ☐ group panel chips › each chip label is a draggable button named after its column
-- ☐ group panel chips › the remove button sits beside the drag handle, not inside it, and still ungroups
+- ☑ row grouping: selection › group checkbox selects every row in the group, even collapsed
+- ☑ row grouping: selection › group checkbox is mixed when some rows are selected
+- ☑ row grouping: selection › select all selects data rows only
+- ☑ row grouping: selection › shift-click across a collapsed group selects its rows
+- ☑ row grouping: selection › selection survives a grouping change
+- ☑ row grouping: expansion, keyboard and ARIA › groupDefaultExpanded={1} opens the first level only
+- ☑ row grouping: expansion, keyboard and ARIA › groupDefaultExpanded={-1} opens every level
+- ☑ row grouping: expansion, keyboard and ARIA › a group the user collapses stays collapsed when data changes
+- ☑ row grouping: expansion, keyboard and ARIA › the grid is a treegrid with aria-level while grouped
+- ☑ row grouping: expansion, keyboard and ARIA › arrow keys expand and collapse a group, and ← on a row focuses its group
+- ☑ row grouping: expansion, keyboard and ARIA › blank values form one "(Blank)" group
+- ☑ row grouping: expansion, keyboard and ARIA › grouping by a hidden column still groups and uses its valueFormatter
+- ☑ row grouping: expansion, keyboard and ARIA › grouping UI is hidden with treeData, and rows are not grouped
+- ☑ row grouping: expansion, keyboard and ARIA › undo restores the previous grouping
+- ☑ row grouping: columns sidebar › with no grouping, the sidebar says how to group (it is not a drop zone)
+- ☑ row grouping: columns sidebar › sidebar "Group by" adds a grouping
+- ☑ row grouping: columns sidebar › remove chip ungroups
+- ☑ row grouping: columns sidebar › move down swaps the order
+- ☑ row grouping: export › exports every row of collapsed groups, without group rows
+- ☑ row grouping: export › export "selected" and copy include selected rows inside collapsed groups
+- ☑ row grouping: Enter key › Enter reaches a cell's own key handler when the grid is not grouped
+- ☑ group panel size and height › the group panel is small by default, at least 40px tall, and starts with a group icon
+- ☑ group panel size and height › groupPanelSize sets the size of the chips and their buttons
+- ☑ group panel size and height › groupPanelHeight sets the minimum height
+- ☑ group panel chips › each chip label is a draggable button named after its column
+- ☑ group panel chips › the remove button sits beside the drag handle, not inside it, and still ungroups
 
 </details>
 
@@ -2110,42 +2110,42 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 
 <details><summary><code>tests/components/ServerGrouping.test.tsx</code> (36)</summary>
 
-- ☐ server grouping: loading › fetchGroups receives pageIndex 0 for a first page, then 1
-- ☐ server grouping: loading › loads the top level with fetchGroups({ groupKeys: [] })
-- ☐ server grouping: loading › opening a last-level group calls fetchPage with groupKeys [Sales]
-- ☐ server grouping: loading › opening an upper-level group calls fetchGroups with its path
-- ☐ server grouping: loading › groupDefaultExpanded={-1} never calls fetchPage
-- ☐ server grouping: loading › a filter change refetches and keeps open groups open
-- ☐ server grouping: loading › only the latest response lands after rapid filter changes
-- ☐ server grouping: loading › never more than 6 requests in flight
-- ☐ server grouping: loading › server data without fetchGroups groups the loaded rows and warns once
-- ☐ server grouping: rows, states and totals › group rows show server aggregates
-- ☐ server grouping: rows, states and totals › footer combines top-level aggregates (sum and weighted avg)
-- ☐ server grouping: rows, states and totals › a failed group shows Retry, which refetches
-- ☐ server grouping: rows, states and totals › an empty top level shows the empty state
-- ☐ server grouping: rows, states and totals › a failing top level shows the error state with Retry
-- ☐ server grouping: rows, states and totals › a group list with nextCursor loads the next page when its "more" row renders
-- ☐ server grouping: rows, states and totals › group checkbox selects that group's loaded rows
-- ☐ server grouping: keyboard › → on a focused server group row opens it and loads its rows
-- ☐ server grouping: blank groups › a group whose value is null shows "(Blank)"
-- ☐ server grouping: loads only what is on screen › "Expand all" loads subgroups only for groups that render
-- ☐ server grouping: 0.6 fixes › aria-rowcount counts the rows on screen, not the leaf rows inside the groups
-- ☐ server grouping: 0.6 fixes › turning server grouping off aborts its requests and runs none of the queued ones
-- ☐ server grouping: 0.6 fixes › a fetchGroups result without `groups` shows the error state instead of crashing
-- ☐ server grouping: 0.6 fixes › an empty first top-level page with a nextCursor loads the next page
-- ☐ server grouping: 0.6 fixes › a group list loads its next page once its "more" row is within loadMoreThreshold rows, before it renders
-- ☐ server grouping: 0.6 fixes › export lists loaded rows in group order, not the order they loaded in
-- ☐ server grouping: 0.6 fixes › selecting a collapsed server group skips its loaded rows that are not selectable
-- ☐ server grouping: 0.6 fixes › after "Expand all", a last-level group reports itself closed, because its rows stay unloaded
-- ☐ server grouping: 0.6 fixes › after "Expand all", one click opens a last-level group and loads its rows; the others stay open
-- ☐ server grouping: 0.6 fixes › undo of an edit inside a group that has since been collapsed undoes that edit, not an older one
-- ☐ server grouping: 0.6 fixes › an empty page whose nextCursor does not move shows the error state instead of asking forever
-- ☐ server grouping: 0.6 fixes › a stuck cursor that is an object rebuilt on every response is caught too
-- ☐ server grouping: 0.6 fixes › the stuck-cursor message comes from the locale
-- ☐ server grouping: 0.6 fixes › under "Expand all", opening a last-level group keeps later-loading groups opening by themselves
-- ☐ server grouping: 0.6 fixes › a nested level whose empty first page has a stuck cursor pages once, then shows the group error
-- ☐ server grouping: headless › after "Expand all", row.toggleExpanded() opens a last-level group and closes an open one
-- ☐ server grouping: headless › row.toggleExpanded() on a "load more" placeholder row leaves the expanded state alone
+- ☑ server grouping: loading › fetchGroups receives pageIndex 0 for a first page, then 1
+- ☑ server grouping: loading › loads the top level with fetchGroups({ groupKeys: [] })
+- ☑ server grouping: loading › opening a last-level group calls fetchPage with groupKeys [Sales]
+- ☑ server grouping: loading › opening an upper-level group calls fetchGroups with its path
+- ☑ server grouping: loading › groupDefaultExpanded={-1} never calls fetchPage
+- ☑ server grouping: loading › a filter change refetches and keeps open groups open
+- ☑ server grouping: loading › only the latest response lands after rapid filter changes
+- ☑ server grouping: loading › never more than 6 requests in flight
+- ☑ server grouping: loading › server data without fetchGroups groups the loaded rows and warns once
+- ☑ server grouping: rows, states and totals › group rows show server aggregates
+- ☑ server grouping: rows, states and totals › footer combines top-level aggregates (sum and weighted avg)
+- ☑ server grouping: rows, states and totals › a failed group shows Retry, which refetches
+- ☑ server grouping: rows, states and totals › an empty top level shows the empty state
+- ☑ server grouping: rows, states and totals › a failing top level shows the error state with Retry
+- ☑ server grouping: rows, states and totals › a group list with nextCursor loads the next page when its "more" row renders
+- ☑ server grouping: rows, states and totals › group checkbox selects that group's loaded rows
+- ☑ server grouping: keyboard › → on a focused server group row opens it and loads its rows
+- ☑ server grouping: blank groups › a group whose value is null shows "(Blank)"
+- ☑ server grouping: loads only what is on screen › "Expand all" loads subgroups only for groups that render
+- ☑ server grouping: 0.6 fixes › aria-rowcount counts the rows on screen, not the leaf rows inside the groups
+- ☑ server grouping: 0.6 fixes › turning server grouping off aborts its requests and runs none of the queued ones
+- ☑ server grouping: 0.6 fixes › a fetchGroups result without `groups` shows the error state instead of crashing
+- ☑ server grouping: 0.6 fixes › an empty first top-level page with a nextCursor loads the next page
+- ☑ server grouping: 0.6 fixes › a group list loads its next page once its "more" row is within loadMoreThreshold rows, before it renders
+- ☑ server grouping: 0.6 fixes › export lists loaded rows in group order, not the order they loaded in
+- ☑ server grouping: 0.6 fixes › selecting a collapsed server group skips its loaded rows that are not selectable
+- ☑ server grouping: 0.6 fixes › after "Expand all", a last-level group reports itself closed, because its rows stay unloaded
+- ☑ server grouping: 0.6 fixes › after "Expand all", one click opens a last-level group and loads its rows; the others stay open
+- ☑ server grouping: 0.6 fixes › undo of an edit inside a group that has since been collapsed undoes that edit, not an older one
+- ☑ server grouping: 0.6 fixes › an empty page whose nextCursor does not move shows the error state instead of asking forever
+- ☑ server grouping: 0.6 fixes › a stuck cursor that is an object rebuilt on every response is caught too
+- ☑ server grouping: 0.6 fixes › the stuck-cursor message comes from the locale
+- ☑ server grouping: 0.6 fixes › under "Expand all", opening a last-level group keeps later-loading groups opening by themselves
+- ☑ server grouping: 0.6 fixes › a nested level whose empty first page has a stuck cursor pages once, then shows the group error
+- ☑ server grouping: headless › after "Expand all", row.toggleExpanded() opens a last-level group and closes an open one
+- ☑ server grouping: headless › row.toggleExpanded() on a "load more" placeholder row leaves the expanded state alone
 
 </details>
 
@@ -2396,7 +2396,7 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 | `e2e/getting-started.spec.ts` | 1 | 5 | ☐ |
 | `e2e/grid-size.spec.ts` | 1 | 4.2 | ☑ |
 | `e2e/grid.spec.ts` | 19 | 4.1–4.15 | ◐ the rest with their groups |
-| `e2e/grouping.spec.ts` | 8 | 4.9 | ☐ |
+| `e2e/grouping.spec.ts` | 8 | 4.9 | ☑ |
 | `e2e/header.spec.ts` | 2 | 5 | ☐ |
 | `e2e/install.spec.ts` | 2 | 5 | ☐ |
 | `e2e/landing.spec.ts` | 10 | 5 | ☐ |
@@ -2461,11 +2461,11 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 
 <details><summary><code>e2e/editing.spec.ts</code> (5)</summary>
 
-- ☐ keyboard editing flow with real focus: type, Tab, Enter, Escape
-- ☐ a failed save shows the error on the cell
-- ☐ a draft survives scrolling the editing cell out of view and back
-- ☐ pasting tab-separated text from the clipboard fills the range
-- ☐ row editing saves with Enter
+- ☑ keyboard editing flow with real focus: type, Tab, Enter, Escape
+- ☑ a failed save shows the error on the cell
+- ☑ a draft survives scrolling the editing cell out of view and back
+- ☑ pasting tab-separated text from the clipboard fills the range
+- ☑ row editing saves with Enter
 
 </details>
 
@@ -2486,9 +2486,9 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 
 <details><summary><code>e2e/fill-handle.spec.ts</code> (3)</summary>
 
-- ☐ dragging the fill handle copies a value down, and one undo reverts it
-- ☐ Ctrl+D fills the selection down and does not open the bookmark dialog
-- ☐ dragging two numbers goes on counting
+- ☑ dragging the fill handle copies a value down, and one undo reverts it
+- ☑ Ctrl+D fills the selection down and does not open the bookmark dialog
+- ☑ dragging two numbers goes on counting
 
 </details>
 
@@ -2559,14 +2559,14 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 
 <details><summary><code>e2e/grouping.spec.ts</code> (8)</summary>
 
-- ☐ client: drag a header onto the group bar, totals and group selection
-- ☐ server: arrow keys open a group and its rows load
-- ☐ group panel chips › chips stand out from the panel
-- ☐ group panel chips › dragging a chip onto another reorders the groups
-- ☐ group panel chips › a header dropped on the panel is announced by the panel, not its id
-- ☐ group panel chips › the keyboard reorders a chip: Space, an arrow, Space
-- ☐ group panel chips › dragging a chip out of the panel removes its group
-- ☐ group panel chips › a header dropped before the first chip becomes the first group
+- ☑ client: drag a header onto the group bar, totals and group selection
+- ☑ server: arrow keys open a group and its rows load
+- ☑ group panel chips › chips stand out from the panel
+- ☑ group panel chips › dragging a chip onto another reorders the groups
+- ☑ group panel chips › a header dropped on the panel is announced by the panel, not its id
+- ☑ group panel chips › the keyboard reorders a chip: Space, an arrow, Space
+- ☑ group panel chips › dragging a chip out of the panel removes its group
+- ☑ group panel chips › a header dropped before the first chip becomes the first group
 
 </details>
 

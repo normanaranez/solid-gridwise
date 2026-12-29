@@ -16,6 +16,7 @@ import {
   fitWidths,
   getCopyValue,
   getExportValue,
+  groupInsertIndex,
   innerWidth,
   isServerNode,
   mergeBounds,
@@ -56,6 +57,9 @@ import { useGridHotkeys, type GridHotkeyHandlers } from './features/hotkeys/useG
 import { createSelectionColumn } from './features/selection/SelectionColumn';
 import { SelectionSummary } from './features/selection/SelectionSummary';
 import { ColumnDndContext } from './features/dnd/HeaderDndContext';
+import type { DropRect } from './features/dnd/columnDrag';
+import { FooterTotals } from './features/grouping/FooterTotals';
+import { GROUP_PANEL_ID, GroupPanel } from './features/grouping/GroupPanel';
 import { useStickyStacks } from './features/pinnedRows/useStickyStacks';
 import { LocaleProvider } from './features/i18n/LocaleProvider';
 import { useThemeContext } from './theme/ThemeProvider';
@@ -847,6 +851,24 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
     grid.views.apply(defaultViewId);
   });
 
+  /* ------------------------------ header drop ---------------------------- */
+
+  const groupPanel = createMemo(() => !!props.showGroupPanel && grid.groupingEnabled);
+  const onHeaderDrop = action((activeId: string, overId: string, dropRect?: DropRect | null): boolean => {
+    if (overId !== GROUP_PANEL_ID) return grid.actions.moveColumn(activeId, overId);
+    const grouping = grid.config.grouping ?? [];
+    const isLeaf = (grid.columnIndex.get(activeId)?.children.length ?? 0) === 0;
+    if (!isLeaf || grouping.includes(activeId)) return false;
+    // This grid's panel comes before any nested grid's in the DOM; its chips are its direct children.
+    const panel = rootElement.querySelector('[data-dg-group-panel]');
+    const chips = [...(panel?.querySelectorAll(':scope > [data-dg-group-chip]') ?? [])].map((c) => c.getBoundingClientRect());
+    const at = dropRect
+      ? groupInsertIndex(chips, { x: dropRect.left + dropRect.width / 2, y: dropRect.top + dropRect.height / 2 }, isRtl())
+      : grouping.length;
+    grid.actions.setGrouping([...grouping.slice(0, at), activeId, ...grouping.slice(at)]);
+    return true;
+  });
+
   /* ------------------------------ ref API -------------------------------- */
 
   // Handed over while the grid is created, as Solid does with elements, so it is there in the app's `onMount` and
@@ -1043,7 +1065,10 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
           style={{ ...(cssVars() as JSX.CSSProperties), height: px(props.height ?? 480), width: px(props.width ?? '100%'), 'box-sizing': 'border-box' }}
         >
           {props.toolbar ? props.toolbar(defaultToolbar()) : defaultToolbar()}
-          <ColumnDndContext axis="horizontal" onMove={(activeId, overId) => grid.actions.moveColumn(activeId, overId)} getLabel={grid.getLabel}>
+          <ColumnDndContext axis={groupPanel() ? 'free' : 'horizontal'} onMove={onHeaderDrop} getLabel={grid.getLabel}>
+          <Show when={groupPanel()}>
+            <GroupPanel />
+          </Show>
           <FilterChips />
           <Show when={offerAllPages()}>
             <div role="status" class="flex items-center justify-center gap-2 border-b border-dg-border bg-dg-selected px-2 py-1 text-xs">
@@ -1102,6 +1127,9 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
               </Switch>
               <Show when={data().status === 'error' && rows().length > 0}>
                 <ErrorState error={data().error} retry={() => data().retry()} render={props.errorState} />
+              </Show>
+              <Show when={props.showFooterTotals}>
+                <FooterTotals />
               </Show>
             </div>
             <Show when={sidebarEnabled() && !sidebarLeft()}>
