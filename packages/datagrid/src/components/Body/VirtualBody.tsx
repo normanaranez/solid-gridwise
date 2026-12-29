@@ -1,4 +1,4 @@
-import { createEffect, createMemo, For, Show, untrack } from 'solid-js';
+import { createEffect, createMemo, For, Match, Show, Switch, untrack } from 'solid-js';
 import { createThrottler } from '@tanstack/solid-pacer';
 import type { RowData } from '@tanstack/solid-table';
 import type { GridRow } from '../../types';
@@ -6,8 +6,14 @@ import { useGridUi } from '../GridContext';
 import { px } from '../px';
 import { Row, SkeletonRow } from './Row';
 import { isNearEnd, isServerNode } from '@gridwise/core';
+import { GroupRow } from '../../features/grouping/GroupRow';
+import { GroupStatusRow, type MoreNode } from '../../features/grouping/GroupStatusRow';
 
 export const LOADING_MORE_ROWS = 3;
+
+/** The node of a row that loads the rest of a server group level. */
+const moreNode = (row: { original: unknown } | undefined): MoreNode | undefined =>
+  isServerNode(row?.original) && row.original.__dgServer === 'more' ? row.original : undefined;
 
 /** The virtualized body. Triggers the next page when the user scrolls near the end. */
 export function VirtualBody<TData extends RowData>(props: { threshold: number }) {
@@ -18,6 +24,7 @@ export function VirtualBody<TData extends RowData>(props: { threshold: number })
   // The virtualizer reuses its item objects by position, so rows are rendered by key (docs/DECISIONS.md S6, S15).
   const keys = createMemo(() => items().map((item) => String(item.key)));
   const byKey = createMemo(() => new Map(items().map((item) => [String(item.key), item])));
+  const firstIndex = createMemo(() => items()[0]?.index ?? 0);
   const lastIndex = createMemo(() => items()[items().length - 1]?.index ?? -1);
   const rowCount = createMemo(() => rows().length);
   let endFired = false;
@@ -45,6 +52,22 @@ export function VirtualBody<TData extends RowData>(props: { threshold: number })
     if (last >= 0 || rowCount() === 0) untrack(() => check.maybeExecute(last));
   });
 
+  // Server groups page through "more" rows, which load once they are rendered. Start the ones within `threshold` rows
+  // below the window too, like the top-level infinite scroll does. One effect for both, from the top down: in an effect
+  // of their own the rendered rows would come last, as Solid runs a parent's effects first, and the groups on screen
+  // would wait for the ones below them.
+  createEffect(() => {
+    const { serverGroups } = ui.grid;
+    const last = lastIndex();
+    if (!serverGroups || last < 0) return;
+    const end = Math.min(rowCount() - 1, last + props.threshold);
+    for (let i = firstIndex(); i <= end; i++) {
+      const node = moreNode(rows()[i]);
+      // Not while it loads, and an error waits for Retry.
+      if (node?.status === 'idle' || node?.status === 'success') serverGroups.loadMore(node);
+    }
+  });
+
   const showEnd = createMemo(() => data().isServer && !data().hasNextPage && rowCount() > 0 && data().status === 'success');
 
   return (
@@ -64,10 +87,12 @@ export function VirtualBody<TData extends RowData>(props: { threshold: number })
           return (
             <Show when={row()} fallback={<SkeletonRow start={item().start} index={item().index} />}>
               {(current) => (
-                // Group rows and the rows that load a group arrive with grouping (4.9).
-                <Show when={!isServerNode(current().original) && !ui.grid.isGroupRow(current())}>
-                  <Row row={current()} index={item().index} start={item().start} />
-                </Show>
+                <Switch fallback={<Row row={current()} index={item().index} start={item().start} />}>
+                  <Match when={moreNode(current())}>{(node) => <GroupStatusRow node={node()} index={item().index} start={item().start} />}</Match>
+                  <Match when={ui.grid.isGroupRow(current())}>
+                    <GroupRow row={current()} index={item().index} start={item().start} />
+                  </Match>
+                </Switch>
               )}
             </Show>
           );

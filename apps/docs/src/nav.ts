@@ -25,4 +25,5 @@ export const allPages: NavPage[] = [
   { slug: 'features/saved-views', title: 'Saved Views' },
   { slug: 'advanced/cell-editing', title: 'Cell Editing' },
   { slug: 'advanced/fill-handle', title: 'Fill Handle' },
+  { slug: 'advanced/row-grouping', title: 'Row Grouping & Aggregation' },
 ];

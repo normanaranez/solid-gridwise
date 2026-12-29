@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library';
+import { fireEvent, render, screen, waitFor, within } from '@solidjs/testing-library';
 import { describe, expect, test, vi } from 'vitest';
 import { DataGrid, type CellEditParams, type DataGridProps, type DataGridRef, type GridColumnDef } from '../../src';
 import { act } from '../helpers/hooks';
@@ -90,6 +90,20 @@ describe('paste', () => {
     await flush();
     expect(editsOf(onCellsEdit)).toEqual(['c.price=7:paste']);
     await waitFor(() => expect(announcer()).toHaveTextContent("5 cells weren't pasted because they aren't editable or valid"));
+  });
+
+  test('paste skips group rows and never writes into collapsed groups', async () => {
+    const { onCellsEdit } = renderGrid({ initialConfig: { grouping: ['dept'] }, showGroupPanel: true });
+    const sales = screen.getAllByRole('row').find((r) => r.textContent?.includes('Sales')) as HTMLElement;
+    focusCell(within(sales).getAllByRole('gridcell')[0] as HTMLElement);
+    fireEvent.keyDown(gridEl(), { key: 'Enter' });
+    await waitFor(() => expect(cellEl('a', 'name')).toBeTruthy());
+    focusCell(cellEl('a', 'name'));
+    // Rows: Sales, Ada, Bob, Cy, Tech (collapsed). Line 4 lands on the Tech group row; line 5 is clipped.
+    paste(gridEl(), '1\n2\n3\n4\n5');
+    await flush();
+    expect(editsOf(onCellsEdit)).toEqual(['a.name=1:paste', 'b.name=2:paste', 'c.name=3:paste']);
+    await waitFor(() => expect(announcer()).toHaveTextContent("1 cell wasn't pasted"));
   });
 
   test('pasting into an open editor uses the input, not the grid', async () => {

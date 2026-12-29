@@ -1,4 +1,4 @@
-import { createEffect, createMemo, For, on, onCleanup, onMount, Show } from 'solid-js';
+import { createEffect, createMemo, For, on, onCleanup, onMount, Show, type JSX } from 'solid-js';
 import type { RowData } from '@tanstack/solid-table';
 import type { GridCell, GridColumn, GridRow } from '../../types';
 import type { EditingInternal } from '../../features/editing/useCellEditing';
@@ -10,6 +10,8 @@ export interface RowProps<TData extends RowData> {
   row: GridRow<TData>;
   index: number;
   start: number;
+  /** Replaces the cells (group rows). */
+  children?: JSX.Element;
 }
 
 /** The row's cells for some columns, keyed by column id (docs/DECISIONS.md S6). */
@@ -32,6 +34,8 @@ export function Row<TData extends RowData>(props: RowProps<TData>) {
   const rowId = props.row.id;
   const selectable = () => !!ui.props.selectionMode && ui.props.selectionMode !== 'none';
   const nested = () => !!ui.grid.tree || ui.grid.grouped;
+  // Decided once: a row keeps its kind. Reading `props.children` here would make the cells.
+  const isGroup = 'children' in props;
   let element!: HTMLDivElement;
 
   const onClick = (e: MouseEvent) => {
@@ -55,13 +59,32 @@ export function Row<TData extends RowData>(props: RowProps<TData>) {
     if (element) ui.rowVirtualizer.measureElement(null);
   });
 
+  const Cells = () => (
+    <>
+      <Show when={ui.layout.start.length}>
+        <div class="dg-pinned-start sticky start-0 z-10 flex bg-dg-bg" style={{ width: px(ui.layout.startWidth) }}>
+          <RegionCells row={props.row} columns={ui.layout.start} />
+        </div>
+      </Show>
+      <div class="flex bg-dg-bg" style={{ width: px(ui.layout.centerWidth) }}>
+        <div aria-hidden="true" class="shrink-0" style={{ width: px(ui.layout.centerOffset) }} />
+        <RegionCells row={props.row} columns={ui.layout.visibleCenter} />
+      </div>
+      <Show when={ui.layout.end.length}>
+        <div class="dg-pinned-end sticky end-0 z-10 flex bg-dg-bg" style={{ width: px(ui.layout.endWidth) }}>
+          <RegionCells row={props.row} columns={ui.layout.end} />
+        </div>
+      </Show>
+    </>
+  );
+
   return (
     <div
       ref={element}
       role="row"
       aria-rowindex={ui.headerRowCount + (ui.props.pinnedTopRows?.length ?? 0) + pageOffset(ui.grid) + props.index + 1}
       aria-level={nested() ? props.row.depth + 1 : undefined}
-      aria-selected={selectable() ? ui.grid.selection.isSelected(rowId) : undefined}
+      aria-selected={selectable() ? !isGroup && ui.grid.selection.isSelected(rowId) : undefined}
       // Rows may only be aria-expanded in a treegrid; master-detail puts it on the expand button.
       aria-expanded={nested() && props.row.getCanExpand() ? props.row.getIsExpanded() : undefined}
       aria-busy={(ui.grid.editing as EditingInternal<TData>).isRowSaving(rowId) || undefined}
@@ -79,20 +102,7 @@ export function Row<TData extends RowData>(props: RowProps<TData>) {
       }}
     >
       <div class="flex" style={{ 'min-height': px(ui.rowHeight), height: ui.dynamicRowHeight ? undefined : px(ui.rowHeight) }}>
-        <Show when={ui.layout.start.length}>
-          <div class="dg-pinned-start sticky start-0 z-10 flex bg-dg-bg" style={{ width: px(ui.layout.startWidth) }}>
-            <RegionCells row={props.row} columns={ui.layout.start} />
-          </div>
-        </Show>
-        <div class="flex bg-dg-bg" style={{ width: px(ui.layout.centerWidth) }}>
-          <div aria-hidden="true" class="shrink-0" style={{ width: px(ui.layout.centerOffset) }} />
-          <RegionCells row={props.row} columns={ui.layout.visibleCenter} />
-        </div>
-        <Show when={ui.layout.end.length}>
-          <div class="dg-pinned-end sticky end-0 z-10 flex bg-dg-bg" style={{ width: px(ui.layout.endWidth) }}>
-            <RegionCells row={props.row} columns={ui.layout.end} />
-          </div>
-        </Show>
+        {isGroup ? props.children : <Cells />}
       </div>
     </div>
   );

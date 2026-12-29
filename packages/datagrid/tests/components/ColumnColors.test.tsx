@@ -57,6 +57,17 @@ describe('column colours', () => {
     expect(bg(cell('b', 'salary'))).toBe('#fee2e2');
   });
 
+  it('group rows and footer totals are not coloured', () => {
+    renderGrid(
+      [
+        { accessorKey: 'dept', header: 'Dept' },
+        { accessorKey: 'salary', header: 'Salary', meta: { aggregation: 'sum', cellBgColor: '#fee2e2' } },
+      ],
+      { initialConfig: { grouping: ['dept'] }, showFooterTotals: true },
+    );
+    expect(document.querySelectorAll('[data-bg]')).toHaveLength(0);
+  });
+
   it('headerBgColor colours the header cell', () => {
     renderGrid([
       { accessorKey: 'name', header: 'Name', meta: { headerBgColor: 'rgb(238, 242, 255)' } },

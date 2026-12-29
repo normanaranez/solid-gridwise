@@ -271,6 +271,18 @@ describe('cell editing', () => {
     expect(screen.queryByRole('img', { name: 'Nope' })).not.toBeInTheDocument();
   });
 
+  test('Enter on a group row still toggles the group', async () => {
+    renderGrid({ showGroupPanel: true, initialConfig: { grouping: ['status'] } });
+    const groupCell = screen.getAllByRole('gridcell').find((c) => c.textContent?.includes('open'))!;
+    fireEvent.mouseDown(groupCell);
+    fireEvent.mouseUp(groupCell);
+    const row = groupCell.closest('[role="row"]')!;
+    const before = row.getAttribute('aria-expanded');
+    fireEvent.keyDown(screen.getByRole('treegrid'), { key: 'Enter' });
+    expect(row.getAttribute('aria-expanded')).not.toBe(before);
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  });
+
   test('a grid without editable columns renders no editor, announcer or edit attributes', () => {
     const plain = columns.map((c) => ({ ...c, meta: { ...c.meta, editable: false } })) as GridColumnDef<Item>[];
     renderGrid({ columns: plain });

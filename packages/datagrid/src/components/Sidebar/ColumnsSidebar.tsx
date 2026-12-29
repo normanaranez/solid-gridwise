@@ -3,6 +3,7 @@ import { createDebouncer } from '@tanstack/solid-pacer';
 import type { SidebarOptions, SidebarTab } from '../../types';
 import { ControlledInput } from '../ControlledInput';
 import { useGridUi } from '../GridContext';
+import { RowGroupsSection } from './RowGroupsSection';
 import { SidebarTree } from './SidebarTree';
 import { FiltersPanel } from './FiltersPanel';
 import { ViewsPanel } from './ViewsPanel';
@@ -124,10 +125,12 @@ export function ColumnsSidebar(props: {
         </button>
       </div>
       <div class="min-h-0 flex-1 overflow-auto">
-        {/* The row groups above the columns arrive with their group (4.9). */}
         <Switch>
           <Match when={props.tab === 'columns'}>
             <div class="flex flex-col gap-2 p-2">
+              <Show when={grid.groupingEnabled && ui.props.showGroupPanel}>
+                <RowGroupsSection />
+              </Show>
               <div class="flex gap-1">
                 <ControlledInput
                   type="search"
