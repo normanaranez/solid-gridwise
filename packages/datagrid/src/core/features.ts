@@ -16,6 +16,7 @@ import {
   createGroupedRowModel,
   createSortedRowModel,
   globalFilteringFeature,
+  metaHelper,
   rowAggregationFeature,
   rowExpandingFeature,
   rowSortingFeature,
@@ -25,6 +26,8 @@ import {
   sortFn_text,
   tableFeatures,
 } from '@tanstack/solid-table';
+import type { GridColumnMeta } from '../types';
+import { serverGroupExpandingFeature } from '../features/grouping/toggleGroup';
 import { isColumnFilterValue, matchFilter, matchGlobal } from '@gridwise/core';
 
 /**
@@ -43,11 +46,7 @@ const gridGlobalFilter = constructFilterFn({
   autoRemove: (value: unknown) => typeof value !== 'string' || value === '',
 });
 
-/**
- * Every TanStack Table feature the grid uses. Stable, module-scoped. Phase 2 adds the column meta type and React's
- * server-group feature.
- */
-export const gridFeatures = tableFeatures({
+const stockFeatures = tableFeatures({
   columnFilteringFeature,
   globalFilteringFeature,
   columnFacetingFeature,
@@ -74,6 +73,14 @@ export const gridFeatures = tableFeatures({
     datetime: sortFn_datetime,
     text: sortFn_text,
   },
+  columnMeta: metaHelper<GridColumnMeta>(),
 });
+
+/**
+ * Every TanStack Table feature the grid uses. Stable, module-scoped. The server-group feature comes last, after the
+ * `rowExpandingFeature` whose row methods it wraps; it adds no API, so the type stays TanStack's (no `Plugins` merge,
+ * which would reach users' own TanStack types).
+ */
+export const gridFeatures: typeof stockFeatures = { ...stockFeatures, serverGroupExpandingFeature } as typeof stockFeatures;
 
 export type GridFeatures = typeof gridFeatures;

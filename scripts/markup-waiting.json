@@ -1,0 +1,87 @@
+{
+  "waiting": {
+    "3": [
+      "core/useDataGrid.ts"
+    ],
+    "4.1": [
+      "DataGrid.tsx",
+      "components/Announcer.tsx",
+      "components/Body/Cell.tsx",
+      "components/Body/Row.tsx",
+      "components/Body/VirtualBody.tsx",
+      "components/Header/Header.tsx",
+      "components/Header/HeaderCell.tsx",
+      "components/Header/HeaderGroupRow.tsx",
+      "components/Overlay/Overlays.tsx"
+    ],
+    "4.2": [
+      "components/Header/RenameInput.tsx",
+      "features/dnd/HeaderDndContext.tsx",
+      "features/resize/ResizeHandle.tsx",
+      "features/sort/SortIndicator.tsx"
+    ],
+    "4.3": [
+      "components/Header/FilterRow.tsx",
+      "features/filter/ColumnFilter.tsx",
+      "features/filter/FilterChips.tsx",
+      "features/filter/GlobalSearch.tsx",
+      "features/filter/filters/DateFilter.tsx",
+      "features/filter/filters/NumberFilter.tsx",
+      "features/filter/filters/SetFilter.tsx",
+      "features/filter/filters/TextFilter.tsx",
+      "features/filter/filters/shared.tsx"
+    ],
+    "4.4": [
+      "features/selection/SelectionColumn.tsx",
+      "features/selection/SelectionSummary.tsx"
+    ],
+    "4.5": [
+      "components/Header/HeaderMenu.tsx",
+      "components/Menu/Menu.tsx",
+      "components/Menu/Popover.tsx",
+      "components/Overlay/ShortcutsDialog.tsx",
+      "components/Sidebar/ColumnsSidebar.tsx",
+      "components/Sidebar/FiltersPanel.tsx",
+      "components/Sidebar/SidebarTree.tsx",
+      "components/Toolbar/Toolbar.tsx",
+      "features/export/ExportMenu.tsx",
+      "features/menu/CellMenu.tsx"
+    ],
+    "4.7": [
+      "components/Sidebar/ViewsPanel.tsx"
+    ],
+    "4.8": [
+      "features/editing/CellEditor.tsx"
+    ],
+    "4.9": [
+      "components/Sidebar/RowGroupsSection.tsx",
+      "features/grouping/FooterTotals.tsx",
+      "features/grouping/GroupPanel.tsx",
+      "features/grouping/GroupRow.tsx",
+      "features/grouping/GroupStatusRow.tsx"
+    ],
+    "4.10": [
+      "features/tree/treeColumns.tsx"
+    ],
+    "4.11": [
+      "features/detail/DetailRow.tsx",
+      "features/detail/useMasterDetail.tsx"
+    ],
+    "4.12": [
+      "features/rowDrag/DragColumn.tsx",
+      "features/rowDrag/RowDragPreview.tsx",
+      "features/rowDrag/useRowDrag.ts"
+    ],
+    "4.13": [
+      "features/pinnedRows/PinnedRows.tsx",
+      "features/pinnedRows/useStickyStacks.ts"
+    ],
+    "4.14": [
+      "features/pagination/Pager.tsx"
+    ],
+    "4.16": [
+      "features/hotkeys/useGridHotkeys.ts"
+    ]
+  },
+  "words": {}
+}

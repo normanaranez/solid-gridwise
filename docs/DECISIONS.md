@@ -28,8 +28,8 @@ React decides **what** the grid does. An entry here says **how** Solid does it, 
 | [S18](#s18) | Server rendering and hydration | Proven: `ssr/render`, `e2e/spikes/hydration` |
 | [S19](#s19) | One error boundary per cell | Proven: `contracts/boundary` |
 | [S20](#s20) | Docs: Vite, Solid Router, MDX | Proven: `e2e/docs-shell`; prerender in Phase 5 |
-| [S21](#s21) | A script checks the test twins | Plan |
-| [S22](#s22) | Drift check and markup recording | Plan |
+| [S21](#s21) | A script checks the test twins | Proven: `check:twins` |
+| [S22](#s22) | Drift check and markup recording | Proven: `check:drift`, `unit/markupParity` |
 | [S23](#s23) | Each feature group brings its e2e spec | Plan |
 | [S24](#s24) | React's oddities are kept | Read |
 | [S25](#s25) | File names | Plan |
@@ -228,12 +228,12 @@ Open. `private: true` stays until the owner approves the first release in Phase 
 <a id="s21"></a>
 ### S21. Test twins are checked by a script
 
-`pnpm check:twins` reads the test titles from React at the pinned commit and fails when a title has no twin in the same-named file, unless `scripts/test-twins.json` gives the reason. Files of later phases are listed there as waiting, and the list must be empty before Phase 6 ends. It can't judge assertions; review does that.
+`pnpm check:twins` reads the test titles from React at the pinned commit and fails when a title has no twin in the same-named file, unless `scripts/test-twins.json` gives the reason. Files of later phases are listed there as waiting, and the list must be empty before Phase 6 ends. It can't judge assertions; review does that. It compares the `describe` path too, and fails when a listed test has a twin after all.
 
 <a id="s22"></a>
 ### S22. Drift check and markup recording
 
-Vue's `check-core-drift.mjs` with Svelte's markup recording. Copied files must equal React's at the pin after `@tanstack/react-table` → `@tanstack/solid-table`, apart from recorded patches. Class names and data attributes are compared file by file.
+Vue's `check-core-drift.mjs` with Svelte's markup recording. Copied files must equal React's at the pin after `@tanstack/react-table` → `@tanstack/solid-table`, apart from recorded patches. Class names and data attributes are compared file by file. Files still to come are listed by phase in `scripts/markup-waiting.json`, which must be empty before Phase 6 ends.
 
 <a id="s23"></a>
 ### S23. E2e specs arrive with their feature

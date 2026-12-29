@@ -6,12 +6,12 @@ How to work in this repo. Read it at the start of every session.
 
 `@gridwise/solid`: the SolidJS port of `@gridwise/react`, an AG Grid-style data grid on TanStack Table v9, TanStack Virtual, dnd-kit and Tailwind v4, with full feature parity. A pnpm monorepo, built and run like its siblings.
 
-**State:** Phase 1 done (scaffold and spikes); Phase 2 (core) is next. `DataGrid.tsx` is the small Phase 1 grid until Phase 4. What is marked † doesn't exist yet.
+**State:** Phase 2 done (types, core modules, stylesheet, drift and twin checks); Phase 3 (headless) is next. `DataGrid.tsx` is the small Phase 1 grid until Phase 4. What is marked † doesn't exist yet.
 
 | Path | What |
 | --- | --- |
 | `packages/datagrid/` | The published library |
-| `packages/datagrid/src/types.ts` † | Public props and types. **Any change here is a public API change** |
+| `packages/datagrid/src/types.ts` | Public props and types. **Any change here is a public API change** |
 | `packages/datagrid/src/core/useDataGrid.ts` † | All grid logic without markup (`createDataGrid`, also the headless entry) |
 | `packages/datagrid/src/DataGrid.tsx` | The styled component: layout, keyboard navigation, export, ref |
 | `packages/datagrid/src/features/<area>/` † | One folder per feature, as in React |
@@ -20,7 +20,7 @@ How to work in this repo. Read it at the start of every session.
 | `apps/docs/src/examples/*.tsx` | Live examples, shown on the site as their own source |
 | `examples/repro-template/` | App for bug reports |
 | `e2e/` | Playwright |
-| `scripts/` † | Drift check, test-twin check |
+| `scripts/` | Drift check, test-twin check, and their lists of what still waits |
 | `docs/FEATURE_PARITY.md` | What React has and where it is here. Keep the statuses true |
 | `docs/DECISIONS.md` | Dependency choices, design decisions, differences from React |
 | `docs/superpowers/{specs,plans}/` | Design and phase plan |
@@ -78,8 +78,8 @@ Allowed without asking, once Phase 0 is approved: commit, push, open the PR and 
 | `pnpm --filter @gridwise/solid size` | Bundle sizes against the budgets |
 | `pnpm --filter @gridwise/solid bench` † | Headless benchmark |
 | `pnpm --filter @gridwise/solid test:pack` | Packs the library and installs it in a new Vite app and a new SolidStart app. After `pnpm build` |
-| `pnpm check:drift` † | Copied files and class names still match React at the pin; `--write` records patches |
-| `pnpm check:twins` † | Every React test title has its twin |
+| `pnpm check:drift` | Copied files and class names still match React at the pin; `--write` records patches |
+| `pnpm check:twins [--list]` | Every React test title has its twin. Finished something? Take it off `test-twins.json` and `markup-waiting.json` |
 | `pnpm test:e2e:docker [spec…]` | Playwright in CI's image. Not `pnpm test:e2e` |
 | `pnpm changeset` | Add a changeset |
 
