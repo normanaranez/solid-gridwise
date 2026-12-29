@@ -17,6 +17,7 @@ export const allPages: NavPage[] = [
   { slug: 'features/header-menu', title: 'Header Menu' },
   { slug: 'features/drag-and-drop', title: 'Drag & Drop' },
   { slug: 'features/resizing', title: 'Resizing' },
+  { slug: 'features/pinned-rows', title: 'Pinned Rows' },
   { slug: 'features/row-drag', title: 'Row Drag' },
   { slug: 'features/column-renaming', title: 'Column Renaming' },
   { slug: 'features/column-colors', title: 'Column Colors' },

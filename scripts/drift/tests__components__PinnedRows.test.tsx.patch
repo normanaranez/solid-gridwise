@@ -1,0 +1,52 @@
+@@ -1,7 +1,7 @@
+-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+-import { createRef } from 'react';
++import { fireEvent, render, screen, within } from '@solidjs/testing-library';
+ import { describe, expect, it, vi } from 'vitest';
+ import { DataGrid, type DataGridRef, type GridColumnDef } from '../../src';
++import { act } from '../helpers/hooks';
+ 
+ interface Item {
+   id: string;
+@@ -28,9 +28,9 @@ const dataRowTexts = () =>
+     .map((r) => r.textContent);
+ 
+ function renderGrid(extra: Partial<Parameters<typeof DataGrid<Item>>[0]> = {}) {
+-  return render(
+-    <DataGrid<Item> columns={columns} data={data} getRowId={(r) => r.id} height={400} pinnedTopRows={top} pinnedBottomRows={bottom} {...extra} />,
+-  );
++  return render(() => (
++    <DataGrid<Item> columns={columns} data={data} getRowId={(r) => r.id} height={400} pinnedTopRows={top} pinnedBottomRows={bottom} {...extra} />
++  ));
+ }
+ 
+ describe('pinned rows', () => {
+@@ -49,7 +49,7 @@ describe('pinned rows', () => {
+     fireEvent.click(screen.getByRole('columnheader', { name: /Amount/ }));
+     expect(dataRowTexts()[0]).toContain('Cy');
+     expect(pinned('top')[0]!.textContent).toContain('Me');
+-    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'zzz' } });
++    fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'zzz' } });
+     expect(pinned('top')).toHaveLength(1);
+     expect(pinned('bottom')).toHaveLength(1);
+   });
+@@ -59,8 +59,8 @@ describe('pinned rows', () => {
+     Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: (b: Blob) => (blobs.push(b), 'blob:test') });
+     Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: () => undefined });
+     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+-    const ref = createRef<DataGridRef<Item>>();
+-    renderGrid({ ref, selectionMode: 'multiple' });
++    const ref: { current: DataGridRef<Item> | null } = { current: null };
++    renderGrid({ ref: (api) => (ref.current = api), selectionMode: 'multiple' });
+     expect(within(pinned('top')[0]!).queryByRole('checkbox')).toBeNull();
+     await act(() => ref.current!.exportData({ format: 'csv' }));
+     const csv = new TextDecoder().decode(new Uint8Array(await blobs.at(-1)!.arrayBuffer()));
+@@ -89,7 +89,7 @@ describe('pinned rows', () => {
+   });
+ 
+   it('without pinned rows nothing extra renders', () => {
+-    render(<DataGrid<Item> columns={columns} data={data} getRowId={(r) => r.id} height={400} />);
++    render(() => <DataGrid<Item> columns={columns} data={data} getRowId={(r) => r.id} height={400} />);
+     expect(document.querySelectorAll('[data-pinned]')).toHaveLength(0);
+   });
+ });

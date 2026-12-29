@@ -1,5 +1,5 @@
 [
-  { "name": "DataGrid (all features)", "path": "dist/browser/index.js", "import": "{ DataGrid }", "ignore": ["solid-js", "@tanstack/solid-query"], "limit": "156 kB" },
+  { "name": "DataGrid (all features)", "path": "dist/browser/index.js", "import": "{ DataGrid }", "ignore": ["solid-js", "@tanstack/solid-query"], "limit": "157 kB" },
   { "name": "Headless (createDataGrid)", "path": "dist/browser/headless.js", "import": "{ createDataGrid }", "ignore": ["solid-js", "@tanstack/solid-query"], "limit": "48 kB" },
   { "name": "Styles", "path": "dist/styles.css", "rolldown": false, "limit": "4.5 kB" }
 ]

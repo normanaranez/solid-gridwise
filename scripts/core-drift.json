@@ -74,7 +74,8 @@
     "tests/components/TreeData.test.tsx": "patch",
     "src/features/detail/useMasterDetail.tsx": "patch",
     "tests/components/MasterDetail.test.tsx": "patch",
-    "tests/components/RowDrag.test.tsx": "patch"
+    "tests/components/RowDrag.test.tsx": "patch",
+    "tests/components/PinnedRows.test.tsx": "patch"
   },
   "exempt": {
     "src/DataGrid.tsx": "A React component, rewritten with signals; its classes and attributes are compared once every group is in.",
@@ -139,6 +140,7 @@
     "src/features/detail/DetailRow.tsx": "A React component, rewritten for Solid; the markup recording compares its classes and attributes.",
     "src/features/rowDrag/DragColumn.tsx": "A React component, rewritten for Solid; the markup recording compares its classes and attributes.",
     "src/features/rowDrag/RowDragPreview.tsx": "A React component, rewritten for Solid; the markup recording compares its classes and attributes.",
-    "src/features/rowDrag/useRowDrag.ts": "A React hook, rewritten with signals and memos."
+    "src/features/rowDrag/useRowDrag.ts": "A React hook, rewritten with signals and memos.",
+    "src/features/pinnedRows/PinnedRows.tsx": "A React component, rewritten for Solid; the markup recording compares its classes and attributes."
   }
 }

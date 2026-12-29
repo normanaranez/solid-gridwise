@@ -65,6 +65,7 @@ import { ColumnDndContext } from './features/dnd/HeaderDndContext';
 import type { DropRect } from './features/dnd/columnDrag';
 import { FooterTotals } from './features/grouping/FooterTotals';
 import { GROUP_PANEL_ID, GroupPanel } from './features/grouping/GroupPanel';
+import { PinnedRows } from './features/pinnedRows/PinnedRows';
 import { useStickyStacks } from './features/pinnedRows/useStickyStacks';
 import { LocaleProvider } from './features/i18n/LocaleProvider';
 import { useThemeContext } from './theme/ThemeProvider';
@@ -1168,7 +1169,13 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
               // makes the other appear and disappear, and the columns would refit every frame (the grid blinks).
               style={{ 'overflow-anchor': 'none', 'scrollbar-gutter': fitColumns() ? 'stable' : undefined }}
             >
-              <Header />
+              <Show when={pinnedTopCount()} fallback={<Header />}>
+                {/* One sticky block, so the pinned rows sit right under the header whatever its height. */}
+                <div data-dg-sticky="top" class="sticky top-0 z-30">
+                  <Header />
+                  <PinnedRows side="top" rowIndexStart={headerRowCount() + 1} />
+                </div>
+              </Show>
               <Switch fallback={<VirtualBody threshold={props.loadMoreThreshold ?? 10} />}>
                 <Match when={isInitialLoading()}>
                   <InitialLoading />
@@ -1183,8 +1190,13 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
               <Show when={data().status === 'error' && rows().length > 0}>
                 <ErrorState error={data().error} retry={() => data().retry()} render={props.errorState} />
               </Show>
-              <Show when={props.showFooterTotals}>
-                <FooterTotals />
+              <Show when={pinnedBottomCount()} fallback={<Show when={props.showFooterTotals}><FooterTotals /></Show>}>
+                <div data-dg-sticky="bottom" class="sticky bottom-0 z-20">
+                  <PinnedRows side="bottom" rowIndexStart={headerRowCount() + pinnedTopCount() + dataRowCount() + 1} />
+                  <Show when={props.showFooterTotals}>
+                    <FooterTotals />
+                  </Show>
+                </div>
               </Show>
             </div>
             <Show when={sidebarEnabled() && !sidebarLeft()}>
