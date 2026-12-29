@@ -44,7 +44,7 @@ Values (28)
 
 | Export | Defined in | Solid form | Phase | Status |
 | --- | --- | --- | --- | --- |
-| `DataGrid` | `src/DataGrid.tsx` | component, generic in `TData` | 4.1 | ☐ |
+| `DataGrid` | `src/DataGrid.tsx` | component, generic in `TData` | 4.1 | ☑ `components/GridStatesSolid` |
 | `useDataGrid` | `src/core/useDataGrid.ts` | **`createDataGrid`**: options as an accessor (S1) | 3 | ☑ `unit/headlessApi` |
 | `DataGridThemeProvider` | `src/theme/ThemeProvider.tsx` | component; context value made of getters | 4.15 | ☑ `components/GridShell` |
 | `themes` | `@gridwise/core` | re-export, same | 2 | ☑ `unit/entryExports` |
@@ -231,7 +231,7 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `./styles.css` | same path; built by the Tailwind v4 CLI from `src/styles.css` | 2 | ☑ `check:drift`, `test:pack` |
 | `./package.json` | same | 1 | ☑ `test:pack` |
 | export conditions | React has `types` + `import`. Solid adds `solid` (JSX kept), a server build and a browser build (S3) | 1 | ☑ `test:pack` |
-| peer dependencies | `solid-js` `^1.9.5`; `@tanstack/solid-query` `>=5` optional (S2) | 1 | ◐ `solid-query` in Phase 3 |
+| peer dependencies | `solid-js` `^1.9.5`; `@tanstack/solid-query` `>=5` optional (S2) | 1 | ☑ `test:pack`, `components/SolidQueryAdapter` |
 | `sideEffects: ["**/*.css"]`, ESM only, `LICENSE` and `README.md` packed | same | 1 | ☑ `test:pack`, `tests/manifest.test.ts` |
 
 ---
@@ -266,9 +266,9 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `manualSorting?` | `boolean` |  | Sorting runs on the server. Defaults to `true` when `fetchPage` or `dataSource` is set. | same | 4.2 | ☑ `components/ColumnMoveResize` |
 | `manualFiltering?` | `boolean` |  | Filtering runs on the server. Defaults to `true` when `fetchPage` or `dataSource` is set. | same | 4.3 | ☑ `components/Filters` |
 | `rowHeight?` | `number` |  | Row height in pixels. Default: the theme's height for the current density. | same | 4.15 | ☑ `components/ThemesSolid` |
-| `dynamicRowHeight?` | `boolean` |  | Measure each row's real height (variable row heights). | same | 4.1 | ☐ |
-| `overscan?` | `number` | `8` | Rows rendered above and below the visible area, for smoother scrolling. | same | 4.1 | ☐ |
-| `columnOverscan?` | `number` | `2` | Columns rendered beyond each side of the visible area. | same | 4.1 | ☐ |
+| `dynamicRowHeight?` | `boolean` |  | Measure each row's real height (variable row heights). | same | 4.1 | ☑ `components/GridShell` |
+| `overscan?` | `number` | `8` | Rows rendered above and below the visible area, for smoother scrolling. | same | 4.1 | ☑ `components/GridStatesSolid` |
+| `columnOverscan?` | `number` | `2` | Columns rendered beyond each side of the visible area. | same | 4.1 | ☑ `components/GridStatesSolid` |
 | `height?` | `number \| string` | `480` | Grid height: a number in pixels or any CSS length (e.g. `'100%'`). | same | 4.2 | ☑ `components/ColumnMoveResize` |
 | `width?` | `number \| string` | `'100%'` | Grid width: a number in pixels or any CSS length (e.g. `'60rem'`). The default fills the container, also inside a flex row; pass `'auto'` to size the grid by its content there instead. | same | 4.2 | ☑ `components/DataGrid` |
 | `fitColumns?` | `boolean` |  | Sizes the columns to fill the grid's width: on first render, and again whenever the grid's width changes or a column is shown or hidden. Columns keep their proportions and never pass their `minSize`/`maxSize`; built-in columns, unresizable ones and those with `meta.fit: false` keep their widths. A width the user drags stays until the next fit. Fitting adds no undo steps. | same | 4.2 | ☑ `components/FitColumns` |
@@ -309,7 +309,7 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `onColumnOrderChange?` | `(columnOrder: string[], meta: { columnId: string }) => void` |  | Called after a column is moved, with the new order of every leaf column id. | same | 4.1 | ☑ `components/ApiRenames` |
 | `onColumnSizingChange?` | `(columnSizing: Record<string, number>) => void` |  | Called (debounced) after columns are resized, with every column's width. | same | 4.2 | ☑ `components/ColumnMoveResize` |
 | `onColumnPinningChange?` | `( columnPinning: { left: string[]; right: string[] }, meta: { columnIds: string[]; side: PinSide \| false }, ) => void` |  | Called after a column is pinned or unpinned, with the whole pinning and what changed. | same | 4.2 | ☑ `components/ColumnMoveResize` |
-| `onColumnVisibilityChange?` | `(visibility: Record<string, boolean>) => void` |  | Called when columns are shown or hidden, with every column's visibility. | same | 4.1 | ☐ |
+| `onColumnVisibilityChange?` | `(visibility: Record<string, boolean>) => void` |  | Called when columns are shown or hidden, with every column's visibility. | same | 4.1 | ☑ `components/GridStatesSolid` |
 | `onSelectionChange?` | `(selection: SelectionState, selectedRows: TData[]) => void` |  | Called when the selection changes, with the selection state and the selected rows. With `mode: 'all'` on the server, `selectedRows` holds only the loaded ones. | same | 4.4 | ☑ `components/RowSelection` |
 | `onScrollEnd?` | `() => void` |  | Called once when the user scrolls to the last row and there are no more pages to load. | same | 4.14 | ☑ `components/GridShell` |
 | `onExport?` | `(options: ExportOptions) => void` |  | Called after an export file is written, with the options used (including the resolved `scope`). | same | 4.6 | ☑ `components/ExportOptions` |
@@ -366,7 +366,7 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `setPagination` | `(next: Partial<PaginationState>) => void` |  | Pagination: goes to a page and/or changes the page size. | same | 4.14 | ☑ `components/Pagination` |
 | `scrollToRow` | `(index: number) => void` |  | Scrolls so the row at this display index is at the top. | same | 4.1 | ☑ `components/GridShell` |
 | `refresh` | `() => void` |  | Server data: reloads the rows from the first page. Does nothing for client data. | same | 4.14 | ☑ `components/EditingDataModes`, `components/MasterDetail` |
-| `focus` | `() => void` |  | Moves keyboard focus to the grid. | same | 4.1 | ☐ |
+| `focus` | `() => void` |  | Moves keyboard focus to the grid. | same | 4.1 | ☑ `components/GridStatesSolid` |
 | `expandAll` | `() => void` |  | Opens every row group, tree parent, or detail panel (`detailExpandMode: 'multiple'` only). | same | 4.10 | ☑ `components/TreeData`, `components/EditingDataModes`, `components/MasterDetail` |
 | `collapseAll` | `() => void` |  | Closes every row group, tree parent, or detail panel. | same | 4.10 | ☑ `components/TreeData`, `components/EditingDataModes`, `components/MasterDetail` |
 | `setDetailExpanded` | `(rowId: string, expanded: boolean) => void` |  | Master-detail: opens or closes a row's detail panel. Respects `hasDetail` and `detailExpandMode`. | same | 4.11 | ☑ `components/MasterDetail` |
@@ -379,7 +379,7 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | --- | --- | --- | --- | --- | --- | --- |
 | `align?` | `Align` |  | Cell content alignment. Numbers default to right, text to left. | same | 4.1 | ☑ `components/DataGridBehaviour` |
 | `headerAlign?` | `Align` |  | Header label alignment. Independent from `align` and from parent groups. | same | 4.1 | ☑ `components/DataGridBehaviour` |
-| `label?` | `string` |  | Plain-text label used in menus, the sidebar and exports when `header` is a function. | same | 4.1 | ☐ |
+| `label?` | `string` |  | Plain-text label used in menus, the sidebar and exports when `header` is a function. | same | 4.1 | ☑ `components/ColumnRename`, `components/MenuTexts` |
 | `pinnable?` | `boolean` | `true` | Set to `false` to stop users pinning the column (header menu, sidebar, shortcut, or dragging it into a pinned area). | same | 4.2 | ☑ `components/ColumnMoveResize` |
 | `movable?` | `boolean` | `true` | Set to `false` to stop users dragging the column to a new position. Others can still be dropped next to it; use `lockPosition` to prevent that too. | same | 4.2 | ☑ `components/ColumnMoveResize` |
 | `resizable?` | `boolean` | `true` | Set to `false` to stop users resizing or autosizing the column. | same | 4.2 | ☑ `components/ColumnMoveResize` |
@@ -700,11 +700,11 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `sorting` | `SortItem[]` |  | Sorted columns, in priority order. | same | 3 | ☐ |
-| `columnFilters` | `FilterItem[]` |  | Active column filters. | same | 3 | ☐ |
-| `globalFilter` | `string` |  | The quick search text; `''` when empty. | same | 3 | ☐ |
-| `signal` | `AbortSignal` |  | Aborted when the user cancels the export. | same | 3 | ☐ |
-| `onProgress` | `(loaded: number, total?: number) => void` |  | Call as rows arrive to update the export progress shown to the user. | same | 3 | ☐ |
+| `sorting` | `SortItem[]` |  | Sorted columns, in priority order. | same | 3 | ☑ `components/GridStatesSolid` |
+| `columnFilters` | `FilterItem[]` |  | Active column filters. | same | 3 | ☑ `components/GridStatesSolid` |
+| `globalFilter` | `string` |  | The quick search text; `''` when empty. | same | 3 | ☑ `components/GridStatesSolid` |
+| `signal` | `AbortSignal` |  | Aborted when the user cancels the export. | same | 3 | ☑ `components/GridStatesSolid`, `components/ToolbarSidebarMenus` |
+| `onProgress` | `(loaded: number, total?: number) => void` |  | Call as rows arrive to update the export progress shown to the user. | same | 3 | ☑ `components/ToolbarSidebarMenus` |
 
 **`ExternalDataSource`** (8, `src/types.ts`)
 
@@ -802,7 +802,7 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | --- | --- | --- | --- | --- | --- | --- |
 | `get` | `get(key: string): string \| null \| Promise<string \| null>` |  | Returns the stored string, or `null` when there is none. | same | 3 | ☑ `unit/useGridConfig` |
 | `set` | `set(key: string, value: string): void \| Promise<void>` |  | Stores a string under `key`. | same | 3 | ☑ `unit/useGridConfig` |
-| `remove` | `remove(key: string): void \| Promise<void>` |  | Deletes `key`. | same | 3 | ☐ |
+| `remove` | `remove(key: string): void \| Promise<void>` |  | Deletes `key`. | same | 3 | ☑ `unit/useGridConfig`: type only; the grid never calls it, as in React |
 
 **`GridView`** (4, `src/types.ts`)
 
@@ -983,7 +983,7 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | --- | --- | --- | --- |
 | `ThemeContext` (`theme/ThemeProvider.tsx`) | `createContext`; value made of getters, so a provider's changed props reach grids below it | 4.15 | ☑ `components/ThemesSolid` |
 | `LocaleContext` (`features/i18n/LocaleProvider.tsx`) | `createContext` holding an accessor of the merged locale | 4.15 | ☑ `components/Locales`, `components/ThemesSolid` |
-| `GridUiContext` (`components/GridContext.tsx`) | `createContext`; members are getters over signals and memos; `useGridUi()` throws outside a grid | 4.1 | ☐ |
+| `GridUiContext` (`components/GridContext.tsx`) | `createContext`; members are getters over signals and memos; `useGridUi()` throws outside a grid | 4.1 | ☑ `components/GridStatesSolid` |
 
 ---
 
@@ -993,13 +993,13 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 
 | Key | English | Phase | Status |
 | --- | --- | --- | --- |
-| `code` | en-US | 4.1 | ☐ |
-| `grid` | Data grid | 4.1 | ☐ |
-| `loading` | Loading… | 4.1 | ☐ |
-| `loadingMore` | Loading more rows… | 4.1 | ☐ |
+| `code` | en-US | 4.1 | ☑ `components/Locales` |
+| `grid` | Data grid | 4.1 | ☑ `components/ThemesSolid` |
+| `loading` | Loading… | 4.1 | ☑ `components/GridStatesSolid` |
+| `loadingMore` | Loading more rows… | 4.1 | ☑ `components/GridStatesSolid` |
 | `noRows` | No rows to show | 4.1 | ☑ `components/KeyboardNavigation` |
 | `noRowsFiltered` | No rows match the current filters | 4.3 | ☑ `components/GridShell` |
-| `error` | Could not load data | 4.1 | ☐ |
+| `error` | Could not load data | 4.1 | ☑ `components/GridStatesSolid` |
 | `retry` | Retry | 4.1 | ☑ `components/GridShell` |
 | `endOfData` | End of data | 4.1 | ☑ `components/GridShell` |
 | `rowsCount` | *function of 2 arguments* | 4.1 | ☑ `components/GridShell` |
@@ -1015,7 +1015,7 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | `exportScopeLoaded` | Loaded rows | 4.6 | ☑ `components/MenuTexts` |
 | `exportScopeAll` | All rows | 4.6 | ☑ `components/MenuTexts` |
 | `exportProgress` | *function of 2 arguments* | 4.6 | ☑ `components/MenuTexts` |
-| `cancel` | Cancel | 4.1 | ☐ |
+| `cancel` | Cancel | 4.1 | ☑ `components/ToolbarSidebarMenus` |
 | `density` | Density | 4.5 | ☑ `components/MenuTexts` |
 | `densityCompact` | Compact | 4.5 | ☑ `components/MenuTexts` |
 | `densityStandard` | Standard | 4.5 | ☑ `components/MenuTexts` |
@@ -1088,8 +1088,8 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | `filterRemoveCondition` | Remove condition | 4.3 | ☑ `components/FilterConditions` |
 | `filterConditionNumber` | *function of 1 argument* | 4.3 | ☑ `components/FilterConditions` |
 | `filterJoined` | *function of 3 arguments* | 4.3 | ☑ `unit/describeFilter` |
-| `apply` | Apply | 4.1 | ☐ |
-| `reset` | Reset | 4.1 | ☐ |
+| `apply` | Apply | 4.1 | ☑ — React doesn't show it either; type only |
+| `reset` | Reset | 4.1 | ☑ — React doesn't show it either; type only |
 | `selectRow` | Select row | 4.4 | ☑ `components/RowSelection` |
 | `selectAllRows` | Select all rows | 4.4 | ☑ `components/RowSelection` |
 | `selectAllAcrossPages` | *function of 1 argument* | 4.14 | ☑ `components/RowSelection` |
@@ -1114,7 +1114,7 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | `defaultView` | Default | 4.7 | ☑ `components/SavedViews` |
 | `viewModified` | Modified | 4.7 | ☑ `components/SavedViews` |
 | `noView` | No view | 4.7 | ☑ `components/SavedViews` |
-| `builtIn` | Built-in | 4.1 | ☐ |
+| `builtIn` | Built-in | 4.1 | ☑ `components/ViewsPanel` |
 | `copySuffix` | copy | 4.7 | ☑ `components/SavedViews` |
 | `newViewName` | My view | 4.7 | ☑ `components/SavedViews` |
 | `shortcutsTitle` | Keyboard shortcuts | 4.5 | ☑ `components/MenuTexts` |
@@ -1134,10 +1134,10 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | `rowDragOver` | *function of 3 arguments* | 4.12 | ☑ `components/RowDrag` |
 | `rowDrop` | *function of 3 arguments* | 4.12 | ☑ `components/RowDrag` |
 | `rowDragCancel` | *function of 1 argument* | 4.12 | ☑ `components/RowDrag` |
-| `expandRow` | Expand row | 4.1 | ☐ |
+| `expandRow` | Expand row | 4.1 | ☑ `components/MasterDetail`, `components/RowGrouping` |
 | `detailColumn` | Details | 4.11 | ☑ `components/MasterDetailSolid` |
 | `detailPanel` | *function of 1 argument* | 4.11 | ☑ `components/MasterDetail` |
-| `collapseRow` | Collapse row | 4.1 | ☐ |
+| `collapseRow` | Collapse row | 4.1 | ☑ `components/MasterDetail`, `components/RowGrouping` |
 | `treeColumn` | Group | 4.10 | ☑ `components/TreeData` |
 | `expandAll` | Expand all | 4.10 | ☑ `components/TreeDataSolid` |
 | `collapseAll` | Collapse all | 4.10 | ☑ `components/TreeDataSolid` |
@@ -1162,7 +1162,7 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | `lastPage` | Last page | 4.14 | ☑ `components/Pagination` |
 | `pageStatus` | *function of 2 arguments* | 4.14 | ☑ `components/Pagination` |
 | `pageRange` | *function of 3 arguments* | 4.14 | ☑ `components/Pagination` |
-| `serverCursorStuck` | The server returned the same page again. | 4.1 | ☐ |
+| `serverCursorStuck` | The server returned the same page again. | 4.1 | ☑ `components/InfiniteCursor` |
 | `rowGroups` | Row groups | 4.9 | ☑ `components/RowGrouping` |
 | `rowGroupsEmpty` | Use a column's menu to group by it | 4.9 | ☑ `components/RowGrouping` |
 | `moveGroupUp` | Move group up | 4.9 | ☑ `e2e/grouping-solid` |
@@ -1255,11 +1255,11 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | Item | Solid | Phase | Status |
 | --- | --- | --- | --- |
 | `src/styles.css`: Tailwind v4, layers `theme, base, components, utilities`, no preflight, `@custom-variant dark` on `[data-dg-mode="dark"]` | drift-tracked copy; only the package name in the header changes | 2 | ☑ `check:drift` |
-| Component classes: `.dg-cell` `.dg-edit-msg` `.dg-editor` `.dg-editor-wrap` `.dg-group-chip` `.dg-pinned-end` `.dg-pinned-start` `.dg-root` `.dg-row` `.dg-skeleton` `.dg-sr` | same | 4.1–4.16 | ☐ |
-| Utility class strings in the markup | same strings in `class`; compared file by file with a recording of React's markup (S22) | 4.1–4.16 | ☐ |
-| Data attributes (34): `data-bg` `data-col-id` `data-dg-density` `data-dg-detail` `data-dg-drag-handle` `data-dg-drag-preview` `data-dg-fill-handle` `data-dg-group-chip` `data-dg-group-chip-preview` `data-dg-group-panel` `data-dg-mode` `data-dg-sidebar` `data-dg-sidebar-strip` `data-dg-sidebar-title` `data-dg-size` `data-dg-sticky` `data-dg-theme` `data-dragging` `data-drop` `data-edge-bottom` `data-edge-end` `data-edge-start` `data-edge-top` `data-edit-error` `data-edit-status` `data-editing` `data-fill` `data-focused` `data-header-group` `data-index` `data-pinned` `data-range` `data-resizing` `data-row-id` | same | 4.1–4.16 | ☐ |
-| Numeric inline styles | React adds `px`; Solid doesn't, so every length has its unit | 4.1–4.16 | ☐ |
-| No `class` or `style` prop on `<DataGrid>` | same as React: `classNames.root` | 4.1 | ☐ |
+| Component classes: `.dg-cell` `.dg-edit-msg` `.dg-editor` `.dg-editor-wrap` `.dg-group-chip` `.dg-pinned-end` `.dg-pinned-start` `.dg-root` `.dg-row` `.dg-skeleton` `.dg-sr` | same | 4.1–4.16 | ☑ `unit/markupParity` |
+| Utility class strings in the markup | same strings in `class`; compared file by file with a recording of React's markup (S22) | 4.1–4.16 | ☑ `unit/markupParity` |
+| Data attributes (34): `data-bg` `data-col-id` `data-dg-density` `data-dg-detail` `data-dg-drag-handle` `data-dg-drag-preview` `data-dg-fill-handle` `data-dg-group-chip` `data-dg-group-chip-preview` `data-dg-group-panel` `data-dg-mode` `data-dg-sidebar` `data-dg-sidebar-strip` `data-dg-sidebar-title` `data-dg-size` `data-dg-sticky` `data-dg-theme` `data-dragging` `data-drop` `data-edge-bottom` `data-edge-end` `data-edge-start` `data-edge-top` `data-edit-error` `data-edit-status` `data-editing` `data-fill` `data-focused` `data-header-group` `data-index` `data-pinned` `data-range` `data-resizing` `data-row-id` | same | 4.1–4.16 | ☑ `unit/markupParity` |
+| Numeric inline styles | React adds `px`; Solid doesn't, so every length has its unit | 4.1–4.16 | ☑ `components/GridStatesSolid` |
+| No `class` or `style` prop on `<DataGrid>` | same as React: `classNames.root` | 4.1 | ☑ `components/ClassNames` |
 
 ---
 
@@ -1285,7 +1285,7 @@ Registered with `@tanstack/solid-hotkeys` 0.25.3, with the grid's own element as
 | `undo` | `Mod+Z` | 4.7 | ☑ `components/SavedViews` |
 | `redo` | `Mod+Shift+Z` | 4.7 | ☑ `components/SavedViews` |
 | `export` | `Mod+E` | 4.6 | ☑ `components/ToolbarControls` |
-| `help` | `Shift+/` | 4.16 | ☐ |
+| `help` | `Shift+/` | 4.16 | ☑ `components/ShortcutsSolid`, `components/HotkeySymbols` |
 | `toggleExpand` | `Alt+Enter` | 4.9 | ☑ `components/GroupingSolid` |
 | `clearCells` | `Delete` | 4.8 | ☑ `components/PasteClear` |
 | `fillDown` | `Mod+D` | 4.8 | ☑ `components/FillHandle` |
@@ -1308,7 +1308,7 @@ Registered with `@tanstack/solid-hotkeys` 0.25.3, with the grid's own element as
 | `PageDown` | pageDown |  | 4.1 | ☑ `components/KeyboardNavigation` |
 | `Mod+Home` | gridStart |  | 4.1 | ☑ `components/KeyboardNavigation` |
 | `Mod+End` | gridEnd |  | 4.1 | ☑ `components/KeyboardNavigation` |
-| `Enter` | activate |  | 4.1 | ☐ |
+| `Enter` | activate |  | 4.1 | ☑ `components/GridStatesSolid` |
 | `F2` | edit |  | 4.8 | ☑ `components/CellEditing` |
 | `Backspace` | editEmpty |  | 4.8 | ☑ `components/CellEditing` |
 | `Escape` | escape |  | 4.8 | ☑ `components/EditingSolid` |
@@ -1336,12 +1336,12 @@ What the user sees, and the details that are easy to lose in a port. The tests i
 
 | Area | Behaviour | React source | Phase | Status |
 | --- | --- | --- | --- | --- |
-| **Data modes** | Client `data`; server `fetchPage` (infinite); `dataSource`; tree data; server grouping. Sorting and filtering are manual by default for server data. `loadMoreThreshold` 10. `onScrollEnd` fires once at the end. The app's rows are never wrapped or copied | `core/useDataGrid.ts`, `features/infinite` | 3 | ☐ |
-| **Request handling** | A new query aborts the old request; late answers are dropped; a repeated cursor stops loading and shows a message; an error keeps the loaded rows and offers Retry | `features/infinite/useInfiniteRows.ts` | 3 | ☐ |
+| **Data modes** | Client `data`; server `fetchPage` (infinite); `dataSource`; tree data; server grouping. Sorting and filtering are manual by default for server data. `loadMoreThreshold` 10. `onScrollEnd` fires once at the end. The app's rows are never wrapped or copied | `core/useDataGrid.ts`, `features/infinite` | 3 | ☑ `unit/createDataGrid`, `unit/useInfiniteRows`, `components/ApiRenames`, `components/GridShell` |
+| **Request handling** | A new query aborts the old request; late answers are dropped; a repeated cursor stops loading and shows a message; an error keeps the loaded rows and offers Retry | `features/infinite/useInfiniteRows.ts` | 3 | ☑ `unit/useInfiniteRows`, `components/InfiniteCursor`, `components/GridStatesSolid` |
 | **Pagination** | Pager, `pageSizeOptions`, page size 25 by default; page index sent to `fetchPage`; back to page 1 on a query change; clamps past the end; focus kept on page change; ignored with a warning with `fetchGroups` or `dataSource` | `features/pagination`, `core/useDataGrid.ts` | 3, 4.14 | ☑ `components/Pagination`, `components/PaginationSolid`, `e2e/pagination` |
-| **Virtualization** | Rows and columns, `overscan` 8, `columnOverscan` 2, `dynamicRowHeight` (forced on with `renderDetail`), `scrollToRow`, scroll padding from the measured sticky stacks, skeleton rows while loading more | `features/virtual`, `components/Body/VirtualBody.tsx` | 4.1 | ☐ |
-| **Cells keep their DOM** | New row objects with the same id keep the row's and cell's elements, focus, open editor and custom cell state | React's keys in `VirtualBody.tsx`, `Row.tsx` | 4.1 | ☐ |
-| **Header groups** | Nested groups; a column outside any group spans every header row; windowed with the columns | `components/Header` | 4.1 | ☐ |
+| **Virtualization** | Rows and columns, `overscan` 8, `columnOverscan` 2, `dynamicRowHeight` (forced on with `renderDetail`), `scrollToRow`, scroll padding from the measured sticky stacks, skeleton rows while loading more | `features/virtual`, `components/Body/VirtualBody.tsx` | 4.1 | ☑ `components/GridShell`, `components/GridStatesSolid`, `components/MasterDetail` |
+| **Cells keep their DOM** | New row objects with the same id keep the row's and cell's elements, focus, open editor and custom cell state | React's keys in `VirtualBody.tsx`, `Row.tsx` | 4.1 | ☑ `components/GridStatesSolid`, `components/GridShell`, `components/EditingSolid` |
+| **Header groups** | Nested groups; a column outside any group spans every header row; windowed with the columns | `components/Header` | 4.1 | ☑ `components/DataGrid`, `components/GridShell` |
 | **Sorting** | Click and Enter sort; Shift adds a column in priority order; `sortable: false`; `sortDescFirst: false`; `onSortChange`; indicator with priority | `features/sort`, `core/useDataGrid.ts` | 4.2 | ☑ `components/ColumnMoveResize` |
 | **Column reorder** | Pointer (6 px before it starts) and keyboard; `movable`, `lockPosition`, same-parent rule; top-level columns cross pin zones and take the target's pin state; announcements | `core/columnTree` (core), `features/dnd` | 4.2 | ☑ `e2e/grid`, `e2e/column-drag` |
 | **Resizing** | Drag throttled at 16 ms, `onColumnSizingChange` debounced at 200 ms; double-click autosizes; the handle is a `separator` with its width in `aria-valuenow`; direction flips in RTL | `features/resize` | 4.2 | ☑ `components/ColumnMoveResize` |
@@ -1349,9 +1349,9 @@ What the user sees, and the details that are easy to lose in a port. The tests i
 | **Fit columns** | `fitColumns` on first render and when the width or the visible columns change, within min and max; `meta.fit: false`; no undo steps; `sizeColumnsToFit` records one; stable scrollbar gutter; correct on high-DPI screens | `DataGrid.tsx` | 4.2 | ☑ `components/FitColumns`, `e2e/fit-scrollbars` |
 | **Grid size** | `height` 480 and `width` `'100%'`; numbers are pixels; works in a flex row | `DataGrid.tsx` | 4.2 | ☑ `components/ColumnMoveResize`, `e2e/grid-size` |
 | **Column colours** | `headerBgColor`, `cellBgColor` (colour or function); not on group rows or totals; hover, selection and range paint over it | `Body/Cell.tsx`, `Header/HeaderCell.tsx` | 4.2 | ☑ `components/ColumnColors` |
-| **Column renaming** | `columnRenaming`: from the header menu or `F2`; saved in `config.columnLabels`; used by menus, filters, exports; an empty name restores the original; `meta.renamable` | `Header/RenameInput.tsx`, `HeaderCell.tsx` | 4.2 | ◐ `components/ColumnRename`; the menu in 4.5, export in 4.6 |
-| **Filters** | Text, number, date and set editors; floating row (debounced); chips; quick search (debounced); `getFilterOptions` with abort; set options derived on the client; searches ignore accents, column text filters don't | `features/filter` | 4.3 | ◐ `components/Filters`, `components/ApiRenames`; the search box in 4.5 |
-| **Filter drafts** | An operator chosen before its value is kept; sidebar sections stay open when their value is emptied | `features/filter`, `Sidebar/FiltersPanel.tsx` | 4.3 | ◐ `components/FilterDraft`; the sidebar in 4.5 |
+| **Column renaming** | `columnRenaming`: from the header menu or `F2`; saved in `config.columnLabels`; used by menus, filters, exports; an empty name restores the original; `meta.renamable` | `Header/RenameInput.tsx`, `HeaderCell.tsx` | 4.2 | ☑ `components/ColumnRename`, `components/MenuTexts`, `components/ExportOptions` |
+| **Filters** | Text, number, date and set editors; floating row (debounced); chips; quick search (debounced); `getFilterOptions` with abort; set options derived on the client; searches ignore accents, column text filters don't | `features/filter` | 4.3 | ☑ `components/Filters`, `components/ApiRenames`, `components/DatesAndSearch` |
+| **Filter drafts** | An operator chosen before its value is kept; sidebar sections stay open when their value is emptied | `features/filter`, `Sidebar/FiltersPanel.tsx` | 4.3 | ☑ `components/FilterDraft` |
 | **Two-condition filters** | `filterConditions={2}`: a second condition joined by "and" or "or", stored in `join` and `more`; chips join them the way each language writes it; the popup stays inside the window as it grows | `features/filter/conditions.ts`, `filters/shared.tsx` | 4.3 | ☑ `components/FilterConditions`, `e2e/filter-conditions` |
 | **Date presets** | `dateFilterPresets` picks and orders them; nine exist, three shown by default; a filter using one that isn't offered still works; a typed date replaces a preset | `filters/DateFilter.tsx` | 4.3 | ☑ `components/DatePresets`, `e2e/date-presets` |
 | **Row selection** | None, single, multiple; checkbox column; `isRowSelectable`; Shift ranges; select all across pages with its banner; three-state for trees and groups; `onSelectionChange(state, rows)`; O(1) per row | `features/selection` | 3, 4.4 | ☑ `components/RowSelection`, `components/RowGrouping`, `components/TreeData` |
@@ -1364,7 +1364,7 @@ What the user sees, and the details that are easy to lose in a port. The tests i
 | **External controls** | `setSearch`, `openSidebar(tab)`, `closeSidebar`, `openShortcuts` and a live `views` object on the ref; actions take effect at once | `DataGrid.tsx` | 4.5 | ☑ `components/ExternalControls`, `e2e/external-controls` |
 | **Export** | CSV and Excel (writer loaded on demand); scope selected, loaded or all; `fetchAllForExport` with progress and cancel; `exportable`, `exportValue`, `valueFormatter`; header groups; collapsed groups export their leaves; `onExport` | `features/export`, `DataGrid.tsx` | 4.6 | ☑ `components/ExportOptions`, `components/RowGrouping` |
 | **Export options** | `columns` in your order with hidden ones, `csvDelimiter`, `csvDecimal`, `sheetName`, `exportDefaults`; "selected" after select-all on a server grid fetches every row and skips the ones `isRowSelectable` rejects | `DataGrid.tsx` | 4.6 | ☑ `components/ExportOptions`, `e2e/export-options` |
-| **Persistence** | `storage` sync or async, `storageKey`, `configVersion` with `migrate`, schema upgrades; writes debounced and flushed on unmount; a layout saved by the React grid loads unchanged; no storage on the server | `features/persistence/useGridConfig.ts` | 3 | ☐ |
+| **Persistence** | `storage` sync or async, `storageKey`, `configVersion` with `migrate`, schema upgrades; writes debounced and flushed on unmount; a layout saved by the React grid loads unchanged; no storage on the server | `features/persistence/useGridConfig.ts` | 3 | ☑ `unit/useGridConfig`, `ssr/ssr` |
 | **Views** | Built-in read-only views, save, rename, duplicate, delete in two clicks, default view after loading, "modified" mark | `features/persistence/views.ts`, `Sidebar/ViewsPanel.tsx` | 3, 4.7 | ☑ `components/ViewsPanel`, `components/SavedViews`, `e2e/views` |
 | **Undo and redo** | One timeline for edits and layout; toolbar, shortcuts and ref; search text coalesces; an edit to a row that is gone is skipped | `features/editing`, `features/persistence` | 3, 4.7 | ☑ `components/SavedViews`, `components/HeadlessHistory`, `components/EditUndo` |
 | **Editing** | Text, number, select, date, checkbox and custom editors; typing starts an edit; `validate`, `valueParser`; asynchronous save with saving, saved and error states and revert; row mode saves the row at once; an editor removed from the page never commits | `features/editing` | 3, 4.8 | ☑ `components/CellEditing`, `components/RowEditing`, `components/EditingSolid`, `e2e/editing` |
@@ -1379,14 +1379,14 @@ What the user sees, and the details that are easy to lose in a port. The tests i
 | **Pinned rows** | Sticky top and bottom rows drawn with the columns' renderers; outside sorting, filters, paging, selection, editing and export | `features/pinnedRows` | 4.13 | ☑ `components/PinnedRows`, `components/PinnedRowsSolid`, `e2e/pinned-rows` |
 | **Theming** | `theme` by name, object or overrides with `base`; `colorMode`; density; `rowHeight`; variables on the root; provider | `theme`, core's `theme` | 4.15 | ☑ `components/ThemesSolid` |
 | **Languages and RTL** | `locale` merged over English; `de`, `fr`, `es`, `ja`, `ar` ready-made, drag announcements included; `dir="rtl"` mirrors layout, arrows and resizing | `features/i18n`, `DataGrid.tsx` | 4.15 | ☑ `components/Locales`, `components/ThemesSolid`, `e2e/grid` |
-| **Keyboard and accessibility** | `grid` or `treegrid`; row and column indexes and counts, `selected`, `expanded`, `level`, `busy`; one tab stop; shortcuts dialog with the platform's key names; no landmarks or live regions unless needed | `DataGrid.tsx`, `features/hotkeys` | 4.16 | ☐ |
-| **Shortcuts stay in their grid** | Two grids, or a grid in a detail panel, never answer each other's keys. Keys typed in inputs are left alone. `stopPropagation` is never used | `features/hotkeys/useGridHotkeys.ts` | 4.16 | ☐ |
-| **Overlays and states** | Skeleton of 8 rows and at most 12 columns, `loadingState`, empty and error states, error below loaded rows, footer counts | `components/Overlay`, `DataGrid.tsx` | 4.1 | ☐ |
-| **Render errors** | A cell that throws shows a mark; the rest of the grid keeps working; `onRenderError(error, { rowId, columnId })` | `Body/CellErrorBoundary.tsx` | 4.1 | ☐ |
+| **Keyboard and accessibility** | `grid` or `treegrid`; row and column indexes and counts, `selected`, `expanded`, `level`, `busy`; one tab stop; shortcuts dialog with the platform's key names; no landmarks or live regions unless needed | `DataGrid.tsx`, `features/hotkeys` | 4.16 | ☑ `components/GridStatesSolid`, `components/KeyboardNavigation`, `e2e/a11y` |
+| **Shortcuts stay in their grid** | Two grids, or a grid in a detail panel, never answer each other's keys. Keys typed in inputs are left alone. `stopPropagation` is never used | `features/hotkeys/useGridHotkeys.ts` | 4.16 | ☑ `components/ShortcutsSolid`, `contracts/hotkeys` |
+| **Overlays and states** | Skeleton of 8 rows and at most 12 columns, `loadingState`, empty and error states, error below loaded rows, footer counts | `components/Overlay`, `DataGrid.tsx` | 4.1 | ☑ `components/GridShell`, `components/GridStatesSolid` |
+| **Render errors** | A cell that throws shows a mark; the rest of the grid keeps working; `onRenderError(error, { rowId, columnId })` | `Body/CellErrorBoundary.tsx` | 4.1 | ☑ `components/DataGridBehaviour`, `contracts/boundary` |
 | **Portals** | Menus, popovers, the dialog and drag previews render inside the grid root, so theme variables apply | `Menu/Popover.tsx`, `DataGrid.tsx` | 4.3, 4.5 | ☑ `components/Filters`, `components/MenuTexts` |
-| **Server rendering** | No DOM, storage or requests; client, server-data, grouped, RTL and themed grids render; hydrates without a mismatch | `tests/ssr` | 1, 3, 4.1 | ☐ |
+| **Server rendering** | No DOM, storage or requests; client, server-data, grouped, RTL and themed grids render; hydrates without a mismatch | `tests/ssr` | 1, 3, 4.1 | ☑ `ssr/render`, `ssr/ssr`, `e2e/spikes/hydration` |
 | **Performance** | Throttled scroll and pointer work, debounced saves, O(1) row checks; React's benchmark budgets | `bench/run.ts` | 6 | ☐ |
-| **Development warnings** | Once each, never in production, prefix `[solid-gridwise]` | `core/warnOnce.ts` | 2 | ◐ `unit/useWarnOnce`; each feature adds its messages |
+| **Development warnings** | Once each, never in production, prefix `[solid-gridwise]` | `core/warnOnce.ts` | 2 | ☑ `unit/useWarnOnce`, `unit/createDataGrid` |
 
 ---
 
@@ -1397,20 +1397,20 @@ Same path and same name as React's, so a file can be compared with its twin at a
 | React file | Lines | Solid file | How | Phase | Status |
 | --- | --- | --- | --- | --- | --- |
 | `bench/run.ts` | 84 | `bench/run.ts` | copy, tracked by the drift check | 6 | ☐ |
-| `src/DataGrid.tsx` | 1209 | `src/DataGrid.tsx` | rewrite as a Solid component | 4.1 | ◐ `components/GridShell`; the rest in 4.2–4.16 |
-| `src/components/Announcer.tsx` | 27 | `src/components/Announcer.tsx` | rewrite as a Solid component | 4.1 | ☐ |
+| `src/DataGrid.tsx` | 1209 | `src/DataGrid.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/GridShell`, `components/GridStatesSolid`, `unit/markupParity` |
+| `src/components/Announcer.tsx` | 27 | `src/components/Announcer.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/RowDrag`, `components/CellEditing` |
 | `src/components/Body/Cell.tsx` | 173 | `src/components/Body/Cell.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/GridShell`, `components/CellEditing` |
 | `src/components/Body/CellErrorBoundary.tsx` | 37 | `src/components/Body/CellErrorBoundary.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/DataGridBehaviour` |
 | `src/components/Body/Row.tsx` | 146 | `src/components/Body/Row.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/GridShell`, `components/MasterDetail`, `components/RowDrag` |
 | `src/components/Body/VirtualBody.tsx` | 98 | `src/components/Body/VirtualBody.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/GridShell`, `components/MasterDetail` |
-| `src/components/GridContext.tsx` | 67 | `src/components/GridContext.tsx` | rewrite as a Solid component | 4.1 | ◐ `components/GridShell`; members added by later groups |
+| `src/components/GridContext.tsx` | 67 | `src/components/GridContext.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/GridShell`, `components/GridStatesSolid` |
 | `src/components/Header/FilterRow.tsx` | 107 | `src/components/Header/FilterRow.tsx` | rewrite as a Solid component | 4.3 | ☑ `components/Filters` |
 | `src/components/Header/Header.tsx` | 38 | `src/components/Header/Header.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/DataGrid`, `components/Filters` |
-| `src/components/Header/HeaderCell.tsx` | 212 | `src/components/Header/HeaderCell.tsx` | rewrite as a Solid component | 4.1 | ◐ `components/ColumnMoveResize`; menu in 4.5 |
+| `src/components/Header/HeaderCell.tsx` | 212 | `src/components/Header/HeaderCell.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/ColumnMoveResize`, `components/ToolbarSidebarMenus` |
 | `src/components/Header/HeaderGroupRow.tsx` | 108 | `src/components/Header/HeaderGroupRow.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/DataGrid` |
 | `src/components/Header/HeaderMenu.tsx` | 145 | `src/components/Header/HeaderMenu.tsx` | rewrite as a Solid component | 4.5 | ☑ `components/ToolbarSidebarMenus` |
 | `src/components/Header/RenameInput.tsx` | 53 | `src/components/Header/RenameInput.tsx` | rewrite as a Solid component | 4.2 | ☑ `components/ColumnRename` |
-| `src/components/Icons.tsx` | 91 | `src/components/Icons.tsx` | rewrite as a Solid component | 4.1 | ☐ |
+| `src/components/Icons.tsx` | 91 | `src/components/Icons.tsx` | rewrite as a Solid component | 4.1 | ☑ `unit/markupParity` |
 | `src/components/Menu/Menu.tsx` | 82 | `src/components/Menu/Menu.tsx` | rewrite as a Solid component | 4.5 | ☑ `components/ToolbarSidebarMenus` |
 | `src/components/Menu/Popover.tsx` | 159 | `src/components/Menu/Popover.tsx` | rewrite as a Solid component | 4.3 | ☑ `components/Filters` |
 | `src/components/Overlay/Overlays.tsx` | 66 | `src/components/Overlay/Overlays.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/GridShell` |
@@ -1425,7 +1425,7 @@ Same path and same name as React's, so a file can be compared with its twin at a
 | `src/components/ownElement.ts` | 16 | `src/components/ownElement.ts` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
 | `src/core/columns.ts` | 154 | `src/core/columns.ts` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
 | `src/core/features.ts` | 86 | `src/core/features.ts` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
-| `src/core/useDataGrid.ts` | 1266 | `src/core/useDataGrid.ts` | rewrite on signals, same exports and names | 3 | ◐ `unit/createDataGrid`; React's tests in 4.1–4.16 |
+| `src/core/useDataGrid.ts` | 1266 | `src/core/useDataGrid.ts` | rewrite on signals, same exports and names | 3 | ☑ `unit/createDataGrid`, and the component tests |
 | `src/core/warnOnce.ts` | 10 | `src/core/warnOnce.ts` | rewrite on signals, same exports and names | 2 | ☑ `unit/useWarnOnce` |
 | `src/features/detail/DetailRow.tsx` | 58 | `src/features/detail/DetailRow.tsx` | rewrite as a Solid component | 4.11 | ☑ `components/MasterDetail` |
 | `src/features/detail/useMasterDetail.tsx` | 116 | `src/features/detail/useMasterDetail.tsx` | rewrite as a Solid component | 4.11 | ☑ `components/MasterDetail` |
@@ -1452,7 +1452,7 @@ Same path and same name as React's, so a file can be compared with its twin at a
 | `src/features/grouping/toggleGroup.ts` | 49 | `src/features/grouping/toggleGroup.ts` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
 | `src/features/grouping/useRowGrouping.ts` | 19 | `src/features/grouping/useRowGrouping.ts` | rewrite on signals, same exports and names | 3 | ☑ `check:drift` |
 | `src/features/grouping/useServerGroups.ts` | 309 | `src/features/grouping/useServerGroups.ts` | rewrite on signals, same exports and names | 3 | ☑ `unit/createDataGrid`, `components/ServerGrouping` |
-| `src/features/hotkeys/useGridHotkeys.ts` | 68 | `src/features/hotkeys/useGridHotkeys.ts` | rewrite on signals, same exports and names | 4.16 | ◐ `components/KeyboardNavigation`, `components/MasterDetail` |
+| `src/features/hotkeys/useGridHotkeys.ts` | 68 | `src/features/hotkeys/useGridHotkeys.ts` | rewrite on signals, same exports and names | 4.16 | ☑ `components/ShortcutsSolid`, `components/KeyboardNavigation` |
 | `src/features/i18n/LocaleProvider.tsx` | 14 | `src/features/i18n/LocaleProvider.tsx` | rewrite as a Solid component | 4.15 | ☑ `components/Locales`, `components/ThemesSolid` |
 | `src/features/infinite/useInfiniteRows.ts` | 181 | `src/features/infinite/useInfiniteRows.ts` | rewrite on signals, same exports and names | 3 | ☑ `unit/useInfiniteRows` |
 | `src/features/menu/CellMenu.tsx` | 113 | `src/features/menu/CellMenu.tsx` | rewrite as a Solid component | 4.5 | ☑ `components/CellMenu` |
@@ -1490,7 +1490,7 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 
 | File | Tests | Phase | Status |
 | --- | --- | --- | --- |
-| `tests/components/ApiRenames.test.tsx` | 11 | 4.1 | ◐ the rest with their groups |
+| `tests/components/ApiRenames.test.tsx` | 11 | 4.1 | ☑ |
 | `tests/components/CellEditing.test.tsx` | 25 | 4.8 | ☑ |
 | `tests/components/CellMenu.test.tsx` | 11 | 4.5 | ☑ |
 | `tests/components/ClassNames.test.tsx` | 2 | 4.3, 4.5 | ☑ |
@@ -2379,7 +2379,7 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 
 | File | Tests | Phase | Status |
 | --- | --- | --- | --- |
-| `e2e/a11y.spec.ts` | 2 | 5 | ☐ |
+| `e2e/a11y.spec.ts` | 2 | 5 | ◐ `/` in Phase 5 |
 | `e2e/brand.spec.ts` | 8 | 5 | ☐ |
 | `e2e/cell-menu.spec.ts` | 2 | 4.5 | ☑ |
 | `e2e/column-colors.spec.ts` | 2 | 4.2 | ☑ |
@@ -2395,7 +2395,7 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 | `e2e/frameworks.spec.ts` | 4 | 5 | ☐ |
 | `e2e/getting-started.spec.ts` | 1 | 5 | ☐ |
 | `e2e/grid-size.spec.ts` | 1 | 4.2 | ☑ |
-| `e2e/grid.spec.ts` | 19 | 4.1–4.15 | ◐ the rest with their groups |
+| `e2e/grid.spec.ts` | 19 | 4.1–4.15 | ☑ |
 | `e2e/grouping.spec.ts` | 8 | 4.9 | ☑ |
 | `e2e/header.spec.ts` | 2 | 5 | ☐ |
 | `e2e/install.spec.ts` | 2 | 5 | ☐ |
@@ -2413,8 +2413,8 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 
 <details><summary><code>e2e/a11y.spec.ts</code> (2)</summary>
 
-- ☐ no axe violations on ${path} *(×n)*
-- ☐ the cell editing page has no axe violations with an editor open and with an error
+- ◐ no axe violations on ${path} *(×n)* — all but `/`, which comes in Phase 5
+- ☑ the cell editing page has no axe violations with an editor open and with an error
 
 </details>
 
@@ -2548,7 +2548,7 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 - ☑ copies a cell range as TSV
 - ☑ exports CSV with grouped header rows
 - ☑ persists layout across reloads
-- ☐ undo restores the previous layout
+- ☑ undo restores the previous layout
 - ☑ RTL puts start-pinned columns on the right
 - ☑ infinite scroll loads more rows
 - ☑ sidebar hides a column
@@ -2913,7 +2913,7 @@ Shared: `columns.ts`, `mockApi.ts`, `toolbar.ts` (drift-tracked copies).
 | `.github/assets/tree-dark.png` | Solid version, same path | 5 | ☐ |
 | `.github/assets/tree-light.png` | Solid version, same path | 5 | ☐ |
 | `.github/labels.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
-| `.github/workflows/ci.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ◐ drift check in Phase 2, benchmark in Phase 3 |
+| `.github/workflows/ci.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
 | `.github/workflows/docs.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 5 | ☐ |
 | `.github/workflows/labels.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
 | `.github/workflows/needs-repro.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |

@@ -82,6 +82,14 @@ test('resizes a column by dragging its edge', async ({ page }) => {
   await expect.poll(async () => (await email.boundingBox())!.width).toBeGreaterThan(before + 60);
 });
 
+test('undo restores the previous layout', async ({ page }) => {
+  const grid = await openExample(page, '/features/grouped-columns', 'GroupedColumns');
+  await header(grid, 'email').click();
+  await expect(header(grid, 'email')).toHaveAttribute('aria-sort', 'ascending');
+  await page.keyboard.press('ControlOrMeta+Z');
+  await expect(header(grid, 'email')).toHaveAttribute('aria-sort', 'none');
+});
+
 test('RTL puts start-pinned columns on the right', async ({ page }) => {
   const grid = await openExample(page, '/features/i18n-rtl', 'I18nRtl');
   const gridBox = (await grid.boundingBox())!;
