@@ -265,7 +265,7 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `getRowId` | `(row: TData, index: number) => string` |  | Returns a stable, unique id for a row. Selection, expansion and edits are kept by this id. | same | 4.1 | ☑ `components/DataGrid` |
 | `manualSorting?` | `boolean` |  | Sorting runs on the server. Defaults to `true` when `fetchPage` or `dataSource` is set. | same | 4.2 | ☑ `components/ColumnMoveResize` |
 | `manualFiltering?` | `boolean` |  | Filtering runs on the server. Defaults to `true` when `fetchPage` or `dataSource` is set. | same | 4.3 | ☑ `components/Filters` |
-| `rowHeight?` | `number` |  | Row height in pixels. Default: the theme's height for the current density. | same | 4.15 | ☐ |
+| `rowHeight?` | `number` |  | Row height in pixels. Default: the theme's height for the current density. | same | 4.15 | ☑ `components/ThemesSolid` |
 | `dynamicRowHeight?` | `boolean` |  | Measure each row's real height (variable row heights). | same | 4.1 | ☐ |
 | `overscan?` | `number` | `8` | Rows rendered above and below the visible area, for smoother scrolling. | same | 4.1 | ☐ |
 | `columnOverscan?` | `number` | `2` | Columns rendered beyond each side of the visible area. | same | 4.1 | ☐ |
@@ -285,11 +285,11 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `exportDefaults?` | `Partial<ExportOptions>` |  | Options for every export: from the toolbar, the cell menu and `exportData`, whose own options win. `format` and `scope` only choose what the export menu starts with. | same | 4.6 | ☑ `components/ExportOptions` |
 | `showToolbar?` | `boolean` | `true` | Shows the toolbar above the grid. Choose its controls with `toolbarControls`. | same | 4.5 | ☑ `components/ToolbarSidebarMenus` |
 | `toolbarControls?` | `ToolbarControls` | `{ search: true }` | Which built-in toolbar controls show. Only search is on by default; the saved-views button follows `views`, `storage` and the sidebar's Views tab. | same | 4.5 | ☑ `components/ToolbarControls` |
-| `theme?` | `ThemeInput` |  | Theme overrides for this grid. Takes precedence over a surrounding `ThemeProvider`. | same | 4.15 | ☐ |
-| `colorMode?` | `ColorMode` |  | Light or dark colors. Default: the surrounding `ThemeProvider`'s mode, otherwise `'light'`. | same | 4.15 | ☐ |
-| `locale?` | `Partial<GridLocale>` |  | Replaces some or all of the built-in English UI text. | same | 4.15 | ☐ |
-| `dir?` | `'ltr' \| 'rtl'` |  | Text direction. `'rtl'` mirrors the layout and the arrow keys. | same | 4.15 | ☐ |
-| `classNames?` | `Partial<Record<ClassNameSlot, string>>` |  | Extra CSS classes for parts of the grid. | same | 4.15 | ☐ |
+| `theme?` | `ThemeInput` |  | Theme overrides for this grid. Takes precedence over a surrounding `ThemeProvider`. | same | 4.15 | ☑ `components/ThemesSolid` |
+| `colorMode?` | `ColorMode` |  | Light or dark colors. Default: the surrounding `ThemeProvider`'s mode, otherwise `'light'`. | same | 4.15 | ☑ `components/ThemesSolid` |
+| `locale?` | `Partial<GridLocale>` |  | Replaces some or all of the built-in English UI text. | same | 4.15 | ☑ `components/Locales`, `components/ThemesSolid` |
+| `dir?` | `'ltr' \| 'rtl'` |  | Text direction. `'rtl'` mirrors the layout and the arrow keys. | same | 4.15 | ☑ `components/ThemesSolid`, `e2e/grid` |
+| `classNames?` | `Partial<Record<ClassNameSlot, string>>` |  | Extra CSS classes for parts of the grid. | same | 4.15 | ☑ `components/ClassNames` |
 | `sidebar?` | `SidebarOptions` |  | Sidebar settings: whether it's available, its side and its tabs. | same | 4.5 | ☑ `components/SidebarTabs` |
 | `initialConfig?` | `Partial<GridConfig>` |  | Starting layout when the grid manages its own config. A config loaded from `storage` replaces it. | same | 4.7 | ☑ `components/SavedViews` |
 | `config?` | `GridConfigInput` |  | Controlled layout. The grid shows this config and reports every change through `onConfigChange`; update it there. | same | 4.7 | ☑ `components/SavedViews` |
@@ -433,8 +433,8 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | --- | --- | --- | --- |
 | `theme` | same | 4.15 | ☑ `components/GridShell` |
 | `colorMode` | same | 4.15 | ☑ `components/GridShell` |
-| `density` | same | 4.15 | ☐ |
-| `children` | `JSX.Element` | 4.15 | ☐ |
+| `density` | same | 4.15 | ☑ `components/ThemesSolid`: never used, as in React (S24) |
+| `children` | `JSX.Element` | 4.15 | ☑ `components/ThemesSolid` |
 
 ---
 
@@ -981,8 +981,8 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 
 | React context | Solid | Phase | Status |
 | --- | --- | --- | --- |
-| `ThemeContext` (`theme/ThemeProvider.tsx`) | `createContext`; value made of getters, so a provider's changed props reach grids below it | 4.15 | ☐ |
-| `LocaleContext` (`features/i18n/LocaleProvider.tsx`) | `createContext` holding an accessor of the merged locale | 4.15 | ☐ |
+| `ThemeContext` (`theme/ThemeProvider.tsx`) | `createContext`; value made of getters, so a provider's changed props reach grids below it | 4.15 | ☑ `components/ThemesSolid` |
+| `LocaleContext` (`features/i18n/LocaleProvider.tsx`) | `createContext` holding an accessor of the merged locale | 4.15 | ☑ `components/Locales`, `components/ThemesSolid` |
 | `GridUiContext` (`components/GridContext.tsx`) | `createContext`; members are getters over signals and memos; `useGridUi()` throws outside a grid | 4.1 | ☐ |
 
 ---
@@ -1197,35 +1197,35 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 
 | Variable | Phase | Status |
 | --- | --- | --- |
-| `--dg-accent` | 4.15 | ☐ |
-| `--dg-accent-text` | 4.15 | ☐ |
-| `--dg-bg` | 4.15 | ☐ |
-| `--dg-border` | 4.15 | ☐ |
-| `--dg-cell-px` | 4.15 | ☐ |
-| `--dg-danger` | 4.15 | ☐ |
-| `--dg-focus-ring` | 4.15 | ☐ |
-| `--dg-font` | 4.15 | ☐ |
-| `--dg-font-size` | 4.15 | ☐ |
-| `--dg-header-bg` | 4.15 | ☐ |
-| `--dg-header-font-weight` | 4.15 | ☐ |
-| `--dg-header-height` | 4.15 | ☐ |
-| `--dg-header-text` | 4.15 | ☐ |
-| `--dg-input-bg` | 4.15 | ☐ |
-| `--dg-input-border` | 4.15 | ☐ |
-| `--dg-menu-bg` | 4.15 | ☐ |
-| `--dg-menu-shadow` | 4.15 | ☐ |
-| `--dg-overlay-bg` | 4.15 | ☐ |
-| `--dg-pinned-shadow` | 4.15 | ☐ |
-| `--dg-radius` | 4.15 | ☐ |
-| `--dg-range-bg` | 4.15 | ☐ |
-| `--dg-range-border` | 4.15 | ☐ |
-| `--dg-row-height` | 4.15 | ☐ |
-| `--dg-row-hover` | 4.15 | ☐ |
-| `--dg-row-selected` | 4.15 | ☐ |
-| `--dg-row-stripe` | 4.15 | ☐ |
-| `--dg-skeleton` | 4.15 | ☐ |
-| `--dg-text` | 4.15 | ☐ |
-| `--dg-text-muted` | 4.15 | ☐ |
+| `--dg-accent` | 4.15 | ☑ `components/ThemesSolid` |
+| `--dg-accent-text` | 4.15 | ☑ `components/ThemesSolid` |
+| `--dg-bg` | 4.15 | ☑ `components/ThemesSolid` |
+| `--dg-border` | 4.15 | ☑ `components/ThemesSolid` |
+| `--dg-cell-px` | 4.15 | ☑ `components/ThemesSolid` |
+| `--dg-danger` | 4.15 | ☑ `components/ThemesSolid` |
+| `--dg-focus-ring` | 4.15 | ☑ `components/ThemesSolid` |
+| `--dg-font` | 4.15 | ☑ `components/ThemesSolid` |
+| `--dg-font-size` | 4.15 | ☑ `components/ThemesSolid` |
+| `--dg-header-bg` | 4.15 | ☑ `components/ThemesSolid` |
+| `--dg-header-font-weight` | 4.15 | ☑ `components/ThemesSolid` |
+| `--dg-header-height` | 4.15 | ☑ `components/ThemesSolid` |
+| `--dg-header-text` | 4.15 | ☑ `components/ThemesSolid` |
+| `--dg-input-bg` | 4.15 | ☑ `components/ThemesSolid` |
+| `--dg-input-border` | 4.15 | ☑ `components/ThemesSolid` |
+| `--dg-menu-bg` | 4.15 | ☑ `components/ThemesSolid` |
+| `--dg-menu-shadow` | 4.15 | ☑ `components/ThemesSolid` |
+| `--dg-overlay-bg` | 4.15 | ☑ `components/ThemesSolid` |
+| `--dg-pinned-shadow` | 4.15 | ☑ `components/ThemesSolid` |
+| `--dg-radius` | 4.15 | ☑ `components/ThemesSolid` |
+| `--dg-range-bg` | 4.15 | ☑ `components/ThemesSolid` |
+| `--dg-range-border` | 4.15 | ☑ `components/ThemesSolid` |
+| `--dg-row-height` | 4.15 | ☑ `components/ThemesSolid` |
+| `--dg-row-hover` | 4.15 | ☑ `components/ThemesSolid` |
+| `--dg-row-selected` | 4.15 | ☑ `components/ThemesSolid` |
+| `--dg-row-stripe` | 4.15 | ☑ `components/ThemesSolid` |
+| `--dg-skeleton` | 4.15 | ☑ `components/ThemesSolid` |
+| `--dg-text` | 4.15 | ☑ `components/ThemesSolid` |
+| `--dg-text-muted` | 4.15 | ☑ `components/ThemesSolid` |
 
 `--dg-cell-bg` is internal: a cell sets it for `cellBgColor`, and the stylesheet reads it under hover, selection and range (4.2).
 
@@ -1377,8 +1377,8 @@ What the user sees, and the details that are easy to lose in a port. The tests i
 | **Master-detail** | Expand column, `hasDetail`, `detailHeight`, `detailExpandMode`, `setDetailExpanded`; Tab in and Escape out; nested grids keep their own keys; rows that disappear are forgotten | `features/detail` | 4.11 | ☑ `components/MasterDetail`, `components/MasterDetailSolid`, `e2e/master-detail` |
 | **Row drag** | Grip, pointer and keyboard; before, after or inside; `canDropRow`; never into its own children; off while sorted or grouped; preview, auto-scroll, announcements; fast on large grids | `features/rowDrag` | 4.12 | ☑ `components/RowDrag`, `components/RowDragSolid`, `e2e/row-drag` |
 | **Pinned rows** | Sticky top and bottom rows drawn with the columns' renderers; outside sorting, filters, paging, selection, editing and export | `features/pinnedRows` | 4.13 | ☑ `components/PinnedRows`, `components/PinnedRowsSolid`, `e2e/pinned-rows` |
-| **Theming** | `theme` by name, object or overrides with `base`; `colorMode`; density; `rowHeight`; variables on the root; provider | `theme`, core's `theme` | 4.15 | ☐ |
-| **Languages and RTL** | `locale` merged over English; `de`, `fr`, `es`, `ja`, `ar` ready-made, drag announcements included; `dir="rtl"` mirrors layout, arrows and resizing | `features/i18n`, `DataGrid.tsx` | 4.15 | ☐ |
+| **Theming** | `theme` by name, object or overrides with `base`; `colorMode`; density; `rowHeight`; variables on the root; provider | `theme`, core's `theme` | 4.15 | ☑ `components/ThemesSolid` |
+| **Languages and RTL** | `locale` merged over English; `de`, `fr`, `es`, `ja`, `ar` ready-made, drag announcements included; `dir="rtl"` mirrors layout, arrows and resizing | `features/i18n`, `DataGrid.tsx` | 4.15 | ☑ `components/Locales`, `components/ThemesSolid`, `e2e/grid` |
 | **Keyboard and accessibility** | `grid` or `treegrid`; row and column indexes and counts, `selected`, `expanded`, `level`, `busy`; one tab stop; shortcuts dialog with the platform's key names; no landmarks or live regions unless needed | `DataGrid.tsx`, `features/hotkeys` | 4.16 | ☐ |
 | **Shortcuts stay in their grid** | Two grids, or a grid in a detail panel, never answer each other's keys. Keys typed in inputs are left alone. `stopPropagation` is never used | `features/hotkeys/useGridHotkeys.ts` | 4.16 | ☐ |
 | **Overlays and states** | Skeleton of 8 rows and at most 12 columns, `loadingState`, empty and error states, error below loaded rows, footer counts | `components/Overlay`, `DataGrid.tsx` | 4.1 | ☐ |
@@ -1453,7 +1453,7 @@ Same path and same name as React's, so a file can be compared with its twin at a
 | `src/features/grouping/useRowGrouping.ts` | 19 | `src/features/grouping/useRowGrouping.ts` | rewrite on signals, same exports and names | 3 | ☑ `check:drift` |
 | `src/features/grouping/useServerGroups.ts` | 309 | `src/features/grouping/useServerGroups.ts` | rewrite on signals, same exports and names | 3 | ☑ `unit/createDataGrid`, `components/ServerGrouping` |
 | `src/features/hotkeys/useGridHotkeys.ts` | 68 | `src/features/hotkeys/useGridHotkeys.ts` | rewrite on signals, same exports and names | 4.16 | ◐ `components/KeyboardNavigation`, `components/MasterDetail` |
-| `src/features/i18n/LocaleProvider.tsx` | 14 | `src/features/i18n/LocaleProvider.tsx` | rewrite as a Solid component | 4.15 | ☐ |
+| `src/features/i18n/LocaleProvider.tsx` | 14 | `src/features/i18n/LocaleProvider.tsx` | rewrite as a Solid component | 4.15 | ☑ `components/Locales`, `components/ThemesSolid` |
 | `src/features/infinite/useInfiniteRows.ts` | 181 | `src/features/infinite/useInfiniteRows.ts` | rewrite on signals, same exports and names | 3 | ☑ `unit/useInfiniteRows` |
 | `src/features/menu/CellMenu.tsx` | 113 | `src/features/menu/CellMenu.tsx` | rewrite as a Solid component | 4.5 | ☑ `components/CellMenu` |
 | `src/features/pagination/Pager.tsx` | 75 | `src/features/pagination/Pager.tsx` | rewrite as a Solid component | 4.14 | ☑ `components/Pagination`, `components/PaginationSolid` |
@@ -1512,7 +1512,7 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 | `tests/components/FitColumns.test.tsx` | 7 | 4.2 | ☑ |
 | `tests/components/HeadlessHistory.test.tsx` | 4 | 3 | ☑ |
 | `tests/components/InfiniteCursor.test.tsx` | 1 | 4.14 | ☑ |
-| `tests/components/Locales.test.tsx` | 6 | 4.15 | ☐ |
+| `tests/components/Locales.test.tsx` | 6 | 4.15 | ☑ |
 | `tests/components/MasterDetail.test.tsx` | 28 | 4.11 | ☑ |
 | `tests/components/NumberDateFilters.test.tsx` | 3 | 4.3 | ☑ |
 | `tests/components/Pagination.test.tsx` | 25 | 4.14 | ☑ |
@@ -1906,12 +1906,12 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 
 <details><summary><code>tests/components/Locales.test.tsx</code> (6)</summary>
 
-- ☐ ready-made languages › the main and headless entries export them
-- ☐ ready-made languages › one import puts the whole grid in that language
-- ☐ ready-made languages › dragging a column is described and announced in the language
-- ☐ ready-made languages › the sidebar names what its grips do
-- ☐ ready-made languages › long texts leave room for the sidebar's column names
-- ☐ ready-made languages › changing the language changes the drag instructions too
+- ☑ ready-made languages › the main and headless entries export them
+- ☑ ready-made languages › one import puts the whole grid in that language
+- ☑ ready-made languages › dragging a column is described and announced in the language
+- ☑ ready-made languages › the sidebar names what its grips do
+- ☑ ready-made languages › long texts leave room for the sidebar's column names
+- ☑ ready-made languages › changing the language changes the drag instructions too
 
 </details>
 
@@ -2549,11 +2549,11 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 - ☑ exports CSV with grouped header rows
 - ☑ persists layout across reloads
 - ☐ undo restores the previous layout
-- ☐ RTL puts start-pinned columns on the right
+- ☑ RTL puts start-pinned columns on the right
 - ☑ infinite scroll loads more rows
 - ☑ sidebar hides a column
 - ☑ a column outside any header group spans both header rows with its label centred
-- ☐ a ready-made language covers the toolbar, menus and row count
+- ☑ a ready-made language covers the toolbar, menus and row count
 
 </details>
 

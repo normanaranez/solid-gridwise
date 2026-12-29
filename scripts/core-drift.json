@@ -77,7 +77,8 @@
     "tests/components/RowDrag.test.tsx": "patch",
     "tests/components/PinnedRows.test.tsx": "patch",
     "tests/components/Pagination.test.tsx": "patch",
-    "tests/components/InfiniteCursor.test.tsx": "patch"
+    "tests/components/InfiniteCursor.test.tsx": "patch",
+    "tests/components/Locales.test.tsx": "patch"
   },
   "exempt": {
     "src/DataGrid.tsx": "A React component, rewritten with signals; its classes and attributes are compared once every group is in.",
