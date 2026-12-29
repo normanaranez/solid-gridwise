@@ -1,0 +1,71 @@
+import { render, waitFor } from '@solidjs/testing-library';
+import { describe, expect, it } from 'vitest';
+import { DataGrid, type DataGridProps, type DataGridRef, type GridColumnDef } from '../../src';
+import { act } from '../helpers/hooks';
+
+// tests/setup.ts makes every element 1200px wide.
+const WIDTH = 1200;
+
+interface Item {
+  id: string;
+  name: string;
+  email: string;
+  age: number;
+}
+const data: Item[] = [
+  { id: 'a', name: 'Ada', email: 'ada@example.com', age: 30 },
+  { id: 'b', name: 'Bob', email: 'bob@example.com', age: 40 },
+];
+const columns: GridColumnDef<Item>[] = [
+  { accessorKey: 'name', header: 'Name', size: 100 },
+  { accessorKey: 'email', header: 'Email', size: 200 },
+  { accessorKey: 'age', header: 'Age', size: 100 },
+];
+
+const renderGrid = (extra: Partial<DataGridProps<Item>> = {}) => {
+  const ref: { current: DataGridRef<Item> | null } = { current: null };
+  render(() => <DataGrid<Item> ref={(api) => (ref.current = api)} columns={columns} data={data} getRowId={(r) => r.id} height={400} {...extra} />);
+  return ref;
+};
+const width = (id: string) => parseFloat(document.querySelector<HTMLElement>(`[role="columnheader"][data-col-id="${id}"]`)!.style.width);
+
+describe('size columns to fit', () => {
+  it('ref.sizeColumnsToFit() fills the grid width, keeping the columns in proportion', () => {
+    const ref = renderGrid();
+    act(() => ref.current!.sizeColumnsToFit());
+    expect([width('name'), width('email'), width('age')]).toEqual([300, 600, 300]);
+  });
+
+  it('never passes a column’s maxSize or goes under its minSize', () => {
+    const ref = renderGrid({
+      columns: [
+        { accessorKey: 'name', header: 'Name', size: 100, maxSize: 150 },
+        { accessorKey: 'email', header: 'Email', size: 200 },
+        { accessorKey: 'age', header: 'Age', size: 100, minSize: 90 },
+      ],
+    });
+    act(() => ref.current!.sizeColumnsToFit());
+    expect(width('name')).toBe(150);
+    expect(width('age')).toBeGreaterThanOrEqual(90);
+    expect(width('name') + width('email') + width('age')).toBe(WIDTH);
+  });
+
+  it('hidden columns take no part', () => {
+    const ref = renderGrid({ initialConfig: { columnVisibility: { age: false } } });
+    act(() => ref.current!.sizeColumnsToFit());
+    expect([width('name'), width('email')]).toEqual([400, 800]);
+  });
+
+  it('fitColumns fits on first render without adding an undo step', async () => {
+    const ref = renderGrid({ fitColumns: true });
+    await waitFor(() => expect(width('name') + width('email') + width('age')).toBe(WIDTH));
+    expect(ref.current!.canUndo()).toBe(false);
+  });
+
+  it('fitColumns fits again when a column is hidden', async () => {
+    const ref = renderGrid({ fitColumns: true });
+    await waitFor(() => expect(width('age')).toBe(300));
+    act(() => ref.current!.setConfig({ columnVisibility: { age: false } }));
+    await waitFor(() => expect(width('name') + width('email')).toBe(WIDTH));
+  });
+});

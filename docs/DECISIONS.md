@@ -16,14 +16,14 @@ React decides **what** the grid does. An entry here says **how** Solid does it, 
 | [S6](#s6) | Rows and cells are keyed by id | Proven: `contracts/cells` |
 | [S7](#s7) | Custom cells re-run without being recreated | Proven: `contracts/cells` |
 | [S8](#s8) | The ref is Solid's `ref` prop, set while the grid is created | Proven: `components/GridShell`, `e2e/spikes/table` |
-| [S9](#s9) | Native listeners where order matters | Read; header keys to settle with column drag in 4.2 |
+| [S9](#s9) | Native listeners where order matters | Proven for headers: `components/ColumnMoveResize`, `e2e/column-drag` |
 | [S10](#s10) | Element props are read once | Proven: `components/GridShell` |
-| [S11](#s11) | Portals mount inside the grid root | Plan: Phase 4, with the first menu |
-| [S12](#s12) | Drag and drop on `@dnd-kit/solid`; siblings don't slide | Proven: `e2e/spikes/dnd`; announcements in Phase 4 |
+| [S11](#s11) | Portals mount inside the grid root | Proven for the drag live region: `components/ColumnMoveResize`; menus in 4.5 |
+| [S12](#s12) | Drag and drop on `@dnd-kit/solid`; siblings don't slide | Proven: `e2e/column-drag`, `e2e/spikes/dnd` |
 | [S13](#s13) | Hotkeys on 0.25.3 with contract tests | Proven: `contracts/hotkeys` |
 | [S14](#s14) | Pacer flushes the config save on unmount | Proven: `contracts/pacer` |
 | [S15](#s15) | Virtualizer wrapper | Proven: `contracts/virtualizer`, `e2e/spikes/table` |
-| [S16](#s16) | Snapshots where React sees the last render | Read |
+| [S16](#s16) | Snapshots where React sees the last render; focus survives a move | Read; focus proven: `e2e/column-drag` |
 | [S17](#s17) | Controlled inputs are written back | Read |
 | [S18](#s18) | Server rendering and hydration | Proven: `ssr/render`, `e2e/spikes/hydration` |
 | [S19](#s19) | One error boundary per cell | Proven: `contracts/boundary` |
@@ -152,7 +152,7 @@ Proven: new row objects with the same ids keep the element, the focus, a half-ty
 <a id="s9"></a>
 ### S9. Events
 
-Solid's `onClick`, `onKeyDown` and `onPointerDown` are handled at the document, after every native listener on the way up. The grid uses `on:` listeners wherever a handler has to stop, or run before, another one: the resize handle, the row grip, editors, and the header's keys. Elsewhere it uses the normal form. React's `onChange` on inputs is `onInput`; bubbling `onFocus` and `onBlur` are `onFocusIn` and `onFocusOut`.
+Solid's `onClick`, `onKeyDown` and `onPointerDown` are handled at the document, after every native listener on the way up. The grid uses `on:` listeners wherever a handler has to stop, or run before, another one: the resize handle, the rename box, the row grip and editors. The header's own keys stay in the normal form: React's also run after the grid's shortcuts, and `F2` depends on that. Elsewhere it uses the normal form. React's `onChange` on inputs is `onInput`; bubbling `onFocus` and `onBlur` are `onFocusIn` and `onFocusOut`.
 
 <a id="s11"></a>
 ### S11. Portals
@@ -165,6 +165,8 @@ Solid's `onClick`, `onKeyDown` and `onPointerDown` are handled at the document, 
 React's handlers see the values of the last render. Solid reads are live, so a handler that writes and then reads gets the new value. One place is certain: where focus moves after an edit commits. Vue read the rows live there, and focus jumped to the first row because the edited row had already been filtered out. That handler takes a snapshot first. Each port of a React handler that writes and then reads is checked for the same problem. Actions run in `untrack`.
 
 An editor removed from the page fires `focusout`. It must not commit.
+
+Moving an element in the page takes its focus away. React puts it back after every render; Solid doesn't. The grid notes the focused element before rows or columns are reordered and focuses it again after.
 
 <a id="s17"></a>
 ### S17. Controlled inputs
@@ -185,8 +187,14 @@ Open until Phase 6: Solid wraps a thrown value that isn't an `Error` in one, wit
 
 - Kept: 6 px before a pointer drag starts, Space to lift, arrows to move, Escape to cancel, axis locks, drops only among siblings, and React's announcements, from the locale, in the grid's own live region. Enter always sorts.
 - `OptimisticSortingPlugin` stays off: it moves elements that Solid owns.
+- dnd-kit's `Accessibility` plugin is replaced by the grid's `DndAnnouncer`. The plugin writes to the end of the page, delays its messages, and adds attributes that React's headers don't have.
+- After a keyboard drag, focus returns to the header. dnd-kit does this only after a drop animation, and the grid has none, as in React.
+- Enter on a lifted column sorts and drops it. After an arrow key it only drops, because that key also moves the grid's focused cell. A run of React's docs next to ours showed the same in five key sequences.
+- The provider gets a manager made once. Left to itself it makes a new one when a prop changes, and the headers would keep the old one.
 
 **Difference:** neighbouring headers don't slide aside during a drag. The drop place is marked instead. Vue and Svelte do the same.
+
+**Difference:** a screen reader hears "Picked up column …". React writes it, then replaces it at once with "… is over" the same column.
 
 The spike runs in a real browser, by mouse and by keyboard. Passing `sensors` to the provider is enough: Enter never lifted, on a header there from the start or one added later. Svelte needed its own manager for that; Solid doesn't.
 

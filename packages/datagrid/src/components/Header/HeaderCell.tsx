@@ -1,9 +1,15 @@
-import { createMemo, Show, type JSX } from 'solid-js';
+import { createEffect, createMemo, createSignal, onCleanup, Show, type JSX } from 'solid-js';
+import { closestCenter } from '@dnd-kit/collision';
+import { useSortable } from '@dnd-kit/solid/sortable';
 import type { RowData } from '@tanstack/solid-table';
 import type { GridHeader } from '../../types';
 import { useGridUi } from '../GridContext';
 import { px } from '../px';
 import { HeaderContent } from './HeaderContent';
+import { RenameInput } from './RenameInput';
+import { acceptsSibling, SORTABLE_PLUGINS } from '../../features/dnd/columnDrag';
+import { useDndDescribedBy } from '../../features/dnd/HeaderDndContext';
+import { ResizeHandle } from '../../features/resize/ResizeHandle';
 import { SortIndicator } from '../../features/sort/SortIndicator';
 import { isRenamable, isSystemColumn } from '../../core/columns';
 
@@ -17,8 +23,7 @@ export interface HeaderCellProps<TData extends RowData> {
 }
 
 /**
- * One header. Its buttons and menus arrive with their groups in Phase 4: moving, resizing and renaming (4.2), the filter
- * (4.3) and the column menu (4.5).
+ * One header. Its buttons and menus arrive with their groups in Phase 4: the filter (4.3) and the column menu (4.5).
  */
 export function HeaderCell<TData extends RowData>(props: HeaderCellProps<TData>) {
   const ui = useGridUi<TData>();
@@ -29,18 +34,69 @@ export function HeaderCell<TData extends RowData>(props: HeaderCellProps<TData>)
   const isGroup = createMemo(() => props.header.subHeaders.length > 0 || column().columns.length > 0);
   const headerAlign = createMemo(() => ui.grid.actions.getAlign(id).headerAlign);
   const headerBg = () => column().columnDef.meta?.headerBgColor;
-  const renamed = createMemo(() => isRenamable(ui.grid.getColumnInfo(id)) && !!ui.grid.config.columnLabels?.[id]);
+  const label = () => ui.grid.getLabel(id);
+  const [renaming, setRenaming] = createSignal(false);
+  const renamable = createMemo(() => isRenamable(ui.grid.getColumnInfo(id)));
+  const canRename = () => !!ui.props.columnRenaming && renamable();
+  const renamed = createMemo(() => renamable() && !!ui.grid.config.columnLabels?.[id]);
   const sorted = createMemo(() => column().getIsSorted());
   const canSort = createMemo(() => !isGroup() && column().getCanSort());
   const multiSort = createMemo(() => ui.grid.config.sorting.length > 1);
   const ariaColIndex = () => ui.layout.ariaColIndex.get(props.header.getLeafHeaders()[0]?.column.id ?? id);
+
+  // Sibling-group drag & drop is disabled while the column is locked or not movable.
+  const dragDisabled = createMemo(() => !ui.grid.actions.canMoveColumn(id));
+  const parentId = createMemo(() => ui.grid.columnIndex.get(id)?.parentId ?? null);
+  const sortable = useSortable({
+    id,
+    get index() {
+      return props.header.index;
+    },
+    get group() {
+      return parentId() ?? 'root';
+    },
+    get disabled() {
+      return dragDisabled() || isSystem;
+    },
+    get data() {
+      return { parentId: parentId(), kind: 'header' as const };
+    },
+    get accept() {
+      return acceptsSibling(parentId());
+    },
+    collisionDetector: closestCenter,
+    plugins: SORTABLE_PLUGINS,
+  });
+  const describedBy = useDndDescribedBy();
+  const isDragging = createMemo(() => sortable.isDragging());
+  const over = createMemo(() => sortable.isDropTarget() && !isDragging());
+
+  // Enter on a lifted column sorts it before dnd-kit drops it, as in React, unless an arrow key has already moved focus
+  // into the grid. dnd-kit takes the key on the document, so only a listener on the window comes first.
+  let element: HTMLDivElement | undefined;
+  createEffect(() => {
+    if (!isDragging()) return;
+    const sortOnDrop = (e: KeyboardEvent) => {
+      if (e.key === 'Enter' && e.target === element && canSort()) column().toggleSorting(undefined, e.shiftKey);
+    };
+    window.addEventListener('keydown', sortOnDrop, true);
+    onCleanup(() => window.removeEventListener('keydown', sortOnDrop, true));
+  });
 
   const onClick = (e: MouseEvent) => {
     if (!canSort()) return;
     column().getToggleSortingHandler()?.(e);
   };
   const onKeyDown: JSX.EventHandler<HTMLDivElement, KeyboardEvent> = (e) => {
-    if (e.target !== e.currentTarget || e.defaultPrevented) return;
+    if (e.target !== e.currentTarget) return;
+    // Before `defaultPrevented`: in an editable grid the grid's own F2 has seen the key and leaves it to the header.
+    if (e.key === 'F2' && canRename()) {
+      e.preventDefault();
+      setRenaming(true);
+      return;
+    }
+    // dnd-kit's keyboard sensor has seen the key first (Space picks the column up).
+    if (e.defaultPrevented || isDragging()) return;
     if (e.key === 'Enter' && canSort()) {
       e.preventDefault();
       column().toggleSorting(undefined, e.shiftKey);
@@ -53,9 +109,15 @@ export function HeaderCell<TData extends RowData>(props: HeaderCellProps<TData>)
 
   return (
     <div
+      ref={(el) => {
+        element = el;
+        if (!isSystem) sortable.ref(el);
+      }}
       role="columnheader"
       tabIndex={0}
       aria-roledescription={isSystem ? undefined : ui.grid.locale.columnHeaderRoleDescription}
+      aria-describedby={isSystem ? undefined : describedBy}
+      aria-disabled={isSystem ? undefined : dragDisabled()}
       aria-colindex={ariaColIndex()}
       aria-colspan={isGroup() ? props.header.colSpan : undefined}
       aria-sort={sorted() === 'asc' ? 'ascending' : sorted() === 'desc' ? 'descending' : canSort() ? 'none' : undefined}
@@ -63,22 +125,41 @@ export function HeaderCell<TData extends RowData>(props: HeaderCellProps<TData>)
       data-header-group={isGroup() || undefined}
       onClick={onClick}
       onKeyDown={onKeyDown}
-      class={`dg-cell group/header relative flex h-full shrink-0 items-center gap-1 border-e border-b border-dg-border bg-dg-header text-dg-header-text select-none ${canSort() ? 'cursor-pointer' : ''} ${ui.classNames.headerCell ?? ''}`}
+      class={`dg-cell group/header relative flex h-full shrink-0 items-center gap-1 border-e border-b border-dg-border bg-dg-header text-dg-header-text select-none ${canSort() ? 'cursor-pointer' : ''} ${over() ? 'bg-dg-hover' : ''} ${ui.classNames.headerCell ?? ''}`}
       style={{
         ...span(),
         width: px(props.header.getSize()),
+        opacity: isDragging() ? 0.5 : 1,
         'font-weight': 'var(--dg-header-font-weight)',
-        'background-color': headerBg() || undefined,
+        // While a column is dragged over it, the hover colour marks the drop target.
+        'background-color': (!over() && headerBg()) || undefined,
       }}
     >
+      <Show when={over()}>
+        <span aria-hidden="true" class="absolute inset-y-1 start-0 w-0.5 rounded bg-dg-accent" />
+      </Show>
       <div class={`flex min-w-0 flex-1 items-center gap-1 ${justify[headerAlign()]}`}>
-        <span class={`truncate ${textAlign[headerAlign()]}`}>
-          <Show when={renamed()} fallback={<HeaderContent header={props.header} />}>
-            {ui.grid.getLabel(id)}
-          </Show>
-        </span>
+        <Show
+          when={renaming()}
+          fallback={
+            <span class={`truncate ${textAlign[headerAlign()]}`}>
+              <Show when={renamed()} fallback={<HeaderContent header={props.header} />}>
+                {label()}
+              </Show>
+            </span>
+          }
+        >
+          <RenameInput id={id} onClose={() => setRenaming(false)} />
+        </Show>
         <SortIndicator direction={sorted()} index={column().getSortIndex()} multi={multiSort()} />
       </div>
+      <Show when={column().getCanResize() && !isSystem}>
+        <ResizeHandle
+          header={props.header}
+          label={ui.grid.locale.resizeColumn(label())}
+          onAutosize={() => ui.autosize(props.header.getLeafHeaders().map((h) => h.column.id))}
+        />
+      </Show>
     </div>
   );
 }

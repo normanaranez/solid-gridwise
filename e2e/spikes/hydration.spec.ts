@@ -7,12 +7,20 @@ test('hydrates without a warning, keeps the elements and the HTML, and stays rea
   const problems = await openSpike(page, 'hydration');
   await expect(page.locator('html[data-hydrated]')).toBeAttached();
   await expect(page.getByText('age 20', { exact: true }).first()).toBeVisible();
-  const { same, html, serverHtml } = await page.evaluate(() => ({
-    same: window.server.cell !== null && window.server.cell === document.querySelector('[role=gridcell] b'),
-    html: document.getElementById('root')!.innerHTML,
-    serverHtml: window.server.html,
-  }));
+  const { same, html, liveRegions, serverHtml } = await page.evaluate(() => {
+    const root = document.getElementById('root')!.cloneNode(true) as HTMLElement;
+    // The drag instructions and live region are made in the browser only, in one portal element, as in React.
+    const regions = [...root.querySelectorAll('[id^="DndDescribedBy-"]')].map((el) => el.parentElement!);
+    for (const el of regions) el.remove();
+    return {
+      same: window.server.cell !== null && window.server.cell === document.querySelector('[role=gridcell] b'),
+      html: root.innerHTML,
+      liveRegions: regions.map((el) => el.children.length),
+      serverHtml: window.server.html,
+    };
+  });
   expect(same).toBe(true);
+  expect(liveRegions).toEqual([2]);
   expect(serverHtml).toContain('aria-label="Error"');
   // Solid marks dynamic content with comments. It drops some as it hydrates and keeps those that have siblings.
   const withoutMarkers = (markup: string) => markup.replace(/<!--[\s\S]*?-->/g, '');

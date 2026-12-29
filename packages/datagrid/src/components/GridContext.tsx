@@ -17,6 +17,8 @@ export interface GridUiContextValue<TData extends RowData = RowData> {
   props: DataGridProps<TData>;
   rootRef: ElementRef<HTMLDivElement>;
   scrollRef: ElementRef<HTMLDivElement>;
+  /** Where popovers and live regions go, inside the grid so its theme applies. Null until the grid is in the page. */
+  portal: HTMLElement | null;
   layout: ColumnLayout<TData>;
   rowVirtualizer: Virtualizer<HTMLDivElement, HTMLDivElement>;
   columnVirtualizer: Virtualizer<HTMLDivElement, HTMLDivElement>;
@@ -28,6 +30,8 @@ export interface GridUiContextValue<TData extends RowData = RowData> {
   isRtl: boolean;
   /** Focuses a grid cell (e.g. after an editor closes). */
   focusCell: (rowId: string, columnId: string) => void;
+  /** Sizes columns to their content; every column without ids. */
+  autosize: (columnIds?: string[]) => void;
 }
 
 export const GridUiContext = createContext<GridUiContextValue>();
