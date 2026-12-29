@@ -8,11 +8,11 @@ React decides **what** the grid does. An entry here says **how** Solid does it, 
 
 | # | Decision | Evidence |
 | --- | --- | --- |
-| [S1](#s1) | `createDataGrid(() => options)` returns one stable object with live members | Read |
+| [S1](#s1) | `createDataGrid(() => options)` returns one stable object with live members | Proven: `unit/createDataGrid`, `unit/headlessApi` |
 | [S2](#s2) | Solid 1 only: `solid-js` `^1.9.5` | Probed |
 | [S3](#s3) | Three builds: JSX kept, browser, server | Proven: `test:pack` |
 | [S4](#s4) | Official adapters at the brief's versions | Probed |
-| [S5](#s5) | The table gets one options object that never grows | Proven: `contracts/table` |
+| [S5](#s5) | The table's state is hidden from the adapter's own watcher | Proven: `contracts/table` |
 | [S6](#s6) | Rows and cells are keyed by id | Proven: `contracts/cells` |
 | [S7](#s7) | Custom cells re-run without being recreated | Proven: `contracts/cells` |
 | [S8](#s8) | The ref is Solid's `ref` prop | Read |
@@ -32,9 +32,11 @@ React decides **what** the grid does. An entry here says **how** Solid does it, 
 | [S22](#s22) | Drift check and markup recording | Proven: `check:drift`, `unit/markupParity` |
 | [S23](#s23) | Each feature group brings its e2e spec | Plan |
 | [S24](#s24) | React's oddities are kept | Read |
-| [S25](#s25) | File names | Plan |
+| [S25](#s25) | File names | Proven: `check:drift` |
 | [S26](#s26) | Size budgets come from measurement | Plan |
 | [S27](#s27) | First release version | Open until Phase 6 |
+| [S28](#s28) | Internal hooks take live option objects; actions batch | Proven: `unit/createDataGrid` |
+| [S29](#s29) | The Solid Query adapter never suspends and never fetches on the server | Proven: `components/SolidQueryAdapter`, `ssr/ssr`; hydration in Phase 5 |
 
 ## Public API
 
@@ -105,7 +107,13 @@ A trial install of all of them gave one copy each of `solid-js`, table-core, pac
 
 It also keeps about 3 KB per change. A grid passes many options that are often `undefined`, so about thirty state changes, such as sorts or selections, would freeze the page.
 
-**Decision.** A small wrapper, `core/createGridTable.ts`, passes the adapter's own `mergeOptions` option and returns the first merged object every time. Its members are getters, so new data, columns and state still arrive (probed: sorting, new rows and new columns after 4,000 changes). The library is not patched. The contract test holds the correct behaviour and counts lookups, not time: 3 per read with the wrapper after 1 or 2,000 changes, 2,047 after 10 with the stock merge.
+The same reset wakes everything that reads the table, whatever changed: the adapter's signals have no equality check, so resizing one column re-ran the readers of the headers and the rows too.
+
+**Decision.** Both come from one place: the adapter watches every key of `state` it can list, and sets the options again when one changes. A small wrapper, `core/createGridTable.ts`, passes `state` with getters that aren't enumerable. The adapter then has nothing to watch and never resets the options. TanStack looks each key up by name, so it still reads the live value, and a change reaches only what reads that key. The library is not patched. `state` must be one object for the life of the table.
+
+The contract tests hold both: an `undefined` option is looked up the same number of times after 1 and 2,000 changes, and a new column size wakes neither the headers nor the rows.
+
+Phase 1 used the adapter's `mergeOptions` instead. That fixed the growth but not the needless wake-ups.
 
 <a id="s13"></a>
 ### S13. Hotkeys 0.25.3
@@ -222,6 +230,28 @@ React's rule: measure, round up to a whole kB, add 1 kB. React's own budgets are
 ### S27. First release version
 
 Open. `private: true` stays until the owner approves the first release in Phase 6, and the version is chosen then.
+
+<a id="s28"></a>
+### S28. Live options, actions, and values compared
+
+Inside the library, a hook such as `useInfiniteRows` takes one object with getters, read like a component's props, and returns one object with getters. Only the public functions take an accessor (S1).
+
+`core/action.ts` wraps every handler the grid hands out. It runs in `untrack`, so calling it in an effect subscribes to nothing, and in `batch`, so what it writes arrives together. Reads inside it see the new values: two changes in the same handler build on each other. In React the second one could still see the last render.
+
+Every layout change goes through core's `sanitizeConfig`, which copies its lists. The grid compares order, pinning, visibility, sorting, filters and grouping by value before anything is derived from them, so sorting doesn't rebuild the columns and resizing doesn't rebuild the rows.
+
+A controlled grid (`config` prop) keeps a change that the app hasn't passed back yet until the end of the tick, so two changes in one tick add up there as well.
+
+<a id="s29"></a>
+### S29. Solid Query
+
+`createGridInfiniteQuery` differs from React's adapter in three ways an app doesn't see:
+
+- Reading `data` before there is any suspends the nearest `<Suspense>`. The adapter reads the status first, so the grid shows its own loading state.
+- Solid Query puts results in a store. The rows are unwrapped, so the grid gets the app's own objects.
+- Solid Query fetches while rendering on the server, React Query doesn't. The query is off there and reports loading, like the grid's own `fetchPage`.
+
+**Difference:** Solid Query turns structural sharing off, so a refetch always gives new row objects, also for rows that didn't change. Keyed rows (S6) keep their DOM.
 
 ## Keeping parity
 

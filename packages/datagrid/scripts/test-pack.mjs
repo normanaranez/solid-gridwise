@@ -68,12 +68,15 @@ async function viteApp(/** @type {string} */ tarball) {
   const plain = open(join(dir, 'dist-plain'));
   assert.equal(plain.querySelector('[role=gridcell]')?.textContent, 'Ada Lovelace', 'compiled browser build');
 
-  // Plain Node resolves the compiled server build.
+  // Plain Node resolves the compiled server build. Solid Query is an optional peer: this app has it, the SolidStart app
+  // doesn't.
   writeFileSync(
     join(dir, 'server.mjs'),
     `import { createComponent, renderToString } from 'solid-js/web';
 import { DataGrid } from '@gridwise/solid';
-import '@gridwise/solid/headless';
+import { createDataGrid } from '@gridwise/solid/headless';
+import { createGridInfiniteQuery } from '@gridwise/solid/solid-query';
+if (typeof createDataGrid !== 'function' || typeof createGridInfiniteQuery !== 'function') throw new Error('an entry is empty');
 console.log(renderToString(() => createComponent(DataGrid, { data: [{ id: '1', name: 'Ada Lovelace' }], getRowId: (p) => p.id, columns: [{ accessorKey: 'name' }] })));`,
   );
   assert.match((await exec('node', ['server.mjs'], { cwd: dir })).stdout, /role="gridcell"[\s\S]*Ada Lovelace/, 'compiled server build');

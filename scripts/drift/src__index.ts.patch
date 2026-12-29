@@ -1,4 +1,4 @@
-@@ -1,15 +1,12 @@
+@@ -1,15 +1,14 @@
  /**
 - * @gridwise/solid — an AG Grid-style data grid for React.
 + * @gridwise/solid — an AG Grid-style data grid for Solid.
@@ -8,14 +8,15 @@
   */
  export { DataGrid } from './DataGrid';
 -export { useDataGrid } from './core/useDataGrid';
--export type { DataGridInstance, GridActions, DataState, UseDataGridOptions } from './core/useDataGrid';
++export { createDataGrid } from './core/useDataGrid';
+ export type { DataGridInstance, GridActions, DataState, UseDataGridOptions } from './core/useDataGrid';
  export type * from './publicTypes';
  
 -export { DataGridThemeProvider } from './theme/ThemeProvider';
  export { themes, defaultTheme, materialTheme, antdTheme, bootstrapTheme, chakraTheme, shadcnTheme } from '@gridwise/core';
  export type { ThemeName } from '@gridwise/core';
  export { defaultDensity } from '@gridwise/core';
-@@ -28,4 +25,3 @@ export { matchFilter } from '@gridwise/core';
+@@ -28,4 +27,3 @@ export { matchFilter } from '@gridwise/core';
  export { TREE_COLUMN_ID } from '@gridwise/core';
  
  export type * from './types';

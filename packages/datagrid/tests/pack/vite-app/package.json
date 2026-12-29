@@ -2,6 +2,13 @@
   "name": "pack-vite-app",
   "private": true,
   "type": "module",
-  "dependencies": { "solid-js": "workspace" },
-  "devDependencies": { "typescript": "workspace", "vite": "workspace", "vite-plugin-solid": "workspace" }
+  "dependencies": {
+    "@tanstack/solid-query": "workspace",
+    "solid-js": "workspace"
+  },
+  "devDependencies": {
+    "typescript": "workspace",
+    "vite": "workspace",
+    "vite-plugin-solid": "workspace"
+  }
 }

@@ -45,7 +45,7 @@ Values (28)
 | Export | Defined in | Solid form | Phase | Status |
 | --- | --- | --- | --- | --- |
 | `DataGrid` | `src/DataGrid.tsx` | component, generic in `TData` | 4.1 | ☐ |
-| `useDataGrid` | `src/core/useDataGrid.ts` | **`createDataGrid`**: options as an accessor (S1) | 3 | ☐ |
+| `useDataGrid` | `src/core/useDataGrid.ts` | **`createDataGrid`**: options as an accessor (S1) | 3 | ☑ `unit/headlessApi` |
 | `DataGridThemeProvider` | `src/theme/ThemeProvider.tsx` | component; context value made of getters | 4.15 | ☐ |
 | `themes` | `@gridwise/core` | re-export, same | 2 | ☑ `unit/entryExports` |
 | `defaultTheme` | `@gridwise/core` | re-export, same | 2 | ☑ `unit/entryExports` |
@@ -77,10 +77,10 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 
 | Type | Defined in | Phase | Status |
 | --- | --- | --- | --- |
-| `DataGridInstance` | `src/core/useDataGrid.ts` | 3 | ☐ |
-| `GridActions` | `src/core/useDataGrid.ts` | 3 | ☐ |
-| `DataState` | `src/core/useDataGrid.ts` | 3 | ☐ |
-| `UseDataGridOptions` | `src/core/useDataGrid.ts` | 3 | ☐ |
+| `DataGridInstance` | `src/core/useDataGrid.ts` | 3 | ☑ `types/exports` |
+| `GridActions` | `src/core/useDataGrid.ts` | 3 | ☑ `types/exports` |
+| `DataState` | `src/core/useDataGrid.ts` | 3 | ☑ `types/exports` |
+| `UseDataGridOptions` | `src/core/useDataGrid.ts` | 3 | ☑ `types/exports` |
 | `ThemeName` | `@gridwise/core` | 2 | ☑ `types/exports` |
 | `GridTokens` | `@gridwise/core` | 2 | ☑ `types/exports` |
 | `DensityTokens` | `@gridwise/core` | 2 | ☑ `types/exports` |
@@ -95,17 +95,17 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `NumberFilterCondition` | `@gridwise/core` | 2 | ☑ `types/exports` |
 | `DateFilterCondition` | `@gridwise/core` | 2 | ☑ `types/exports` |
 | `DateFilterPreset` | `@gridwise/core` | 2 | ☑ `types/exports` |
-| `GridConfigApi` | `src/features/persistence/useGridConfig.ts` | 3 | ☐ |
-| `UpdateOptions` | `src/features/persistence/useGridConfig.ts` | 3 | ☐ |
+| `GridConfigApi` | `src/features/persistence/useGridConfig.ts` | 3 | ☑ `types/exports` |
+| `UpdateOptions` | `src/features/persistence/useGridConfig.ts` | 3 | ☑ `types/exports` |
 | `ColumnNode` | `@gridwise/core` | 2 | ☑ `types/exports` |
 | `ColumnInfo` | `src/core/columns.ts` | 2 | ☑ `types/exports` |
-| `RowSelectionApi` | `src/features/selection/useRowSelection.ts` | 3 | ☐ |
-| `TreeState` | `src/features/tree/useTreeData.ts` | 3 | ☐ |
-| `ServerGroupsApi` | `src/publicTypes.ts` | 3 | ☐ |
+| `RowSelectionApi` | `src/features/selection/useRowSelection.ts` | 3 | ☑ `types/exports` |
+| `TreeState` | `src/features/tree/useTreeData.ts` | 3 | ☑ `types/exports` |
+| `ServerGroupsApi` | `src/publicTypes.ts` | 3 | ☑ `types/exports` |
 | `ServerNode` | `@gridwise/core` | 2 | ☑ `types/exports` |
-| `ViewsApi` | `src/features/persistence/views.ts` | 3 | ☐ |
-| `InfiniteStatus` | `src/features/infinite/useInfiniteRows.ts` | 3 | ☐ |
-| `DataQuery` | `src/features/infinite/useInfiniteRows.ts` | 3 | ☐ |
+| `ViewsApi` | `src/features/persistence/views.ts` | 3 | ☑ `types/exports` |
+| `InfiniteStatus` | `src/features/infinite/useInfiniteRows.ts` | 3 | ☑ `types/exports` |
+| `DataQuery` | `src/features/infinite/useInfiniteRows.ts` | 3 | ☑ `types/exports` |
 | `MigrateFn` | `@gridwise/core` | 2 | ☑ `types/exports` |
 | `GridFeatures` | `src/core/features.ts` | 2 | ☑ `types/exports` |
 | `GridLocale` | `@gridwise/core` | 2 | ☑ `types/exports` |
@@ -203,26 +203,26 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 
 | React | Solid | Phase | Status |
 | --- | --- | --- | --- |
-| `useGridInfiniteQuery(options)` | `createGridInfiniteQuery(() => options)` | 3 | ☐ |
-| `UseGridInfiniteQueryOptions` | same name | 3 | ☐ |
-| `GridInfiniteQuery` | same name; members are getters | 3 | ☐ |
+| `useGridInfiniteQuery(options)` | `createGridInfiniteQuery(() => options)` | 3 | ☑ `components/SolidQueryAdapter` |
+| `UseGridInfiniteQueryOptions` | same name | 3 | ☑ `components/SolidQueryAdapter` |
+| `GridInfiniteQuery` | same name; members are getters | 3 | ☑ `components/SolidQueryAdapter` |
 
 **`UseGridInfiniteQueryOptions`**
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `queryKey` | `QueryKey` |  | Base query key. The grid's sort and filters are appended, so each combination is cached separately. | same | 3 | ☐ |
-| `fetchPage` | `FetchPage<TData>` |  | Loads one page of rows; the same function the grid's `fetchPage` prop takes. | same | 3 | ☐ |
-| `pageSize?` | `number` | `100` | Rows per page. | same | 3 | ☐ |
-| `staleTime?` | `number` |  | React Query `staleTime` for the pages. Default: React Query's own default. | same | 3 | ☐ |
+| `queryKey` | `QueryKey` |  | Base query key. The grid's sort and filters are appended, so each combination is cached separately. | same | 3 | ☑ `components/SolidQueryAdapter` |
+| `fetchPage` | `FetchPage<TData>` |  | Loads one page of rows; the same function the grid's `fetchPage` prop takes. | same | 3 | ☑ `components/SolidQueryAdapter` |
+| `pageSize?` | `number` | `100` | Rows per page. | same | 3 | ☑ `components/SolidQueryAdapter` |
+| `staleTime?` | `number` |  | React Query `staleTime` for the pages. Default: React Query's own default. | same | 3 | ☑ `components/SolidQueryAdapter` |
 
 **`GridInfiniteQuery`**
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `dataSource` | `ExternalDataSource<TData>` |  | Pass to `<DataGrid dataSource={...} />`. | same | 3 | ☐ |
-| `gridProps` | `{ onSortChange: (sorting: SortItem[]) => void; onFilterChange: (filters: FilterItem[], globalFilter: string) => void; }` |  | Spread onto `<DataGrid>` so sort/filter changes refetch from page 1. | same | 3 | ☐ |
-| `query` | `DataQuery` |  | The sort and filters the current query was made with. | same | 3 | ☐ |
+| `dataSource` | `ExternalDataSource<TData>` |  | Pass to `<DataGrid dataSource={...} />`. | same | 3 | ☑ `components/SolidQueryAdapter` |
+| `gridProps` | `{ onSortChange: (sorting: SortItem[]) => void; onFilterChange: (filters: FilterItem[], globalFilter: string) => void; }` |  | Spread onto `<DataGrid>` so sort/filter changes refetch from page 1. | same | 3 | ☑ `components/SolidQueryAdapter` |
+| `query` | `DataQuery` |  | The sort and filters the current query was made with. | same | 3 | ☑ `components/SolidQueryAdapter` |
 
 ### 1.4 Styles and package metadata
 
@@ -446,147 +446,147 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `table` | `ReactTable<GridFeatures, TData>` |  | The underlying TanStack Table instance. | same | 3 | ☐ |
-| `rows` | `GridRow<TData>[]` |  | The rows to render, in display order: data rows plus group rows when grouped. Collapsed rows are left out. With `pagination`, only the current page's rows. | same | 3 | ☐ |
-| `pagination` | `GridPaginationApi \| null` |  | Pagination state and actions, or null without `pagination` (or with `fetchGroups` / `dataSource`). | same | 3 | ☐ |
-| `config` | `GridConfig` |  | The current layout. | same | 3 | ☐ |
-| `configApi` | `GridConfigApi` |  | Layout state and actions. Undo and redo are in `history`. | same | 3 | ☐ |
-| `history` | `GridHistory` |  | Undo and redo for edits and layout changes, on one timeline. | same | 3 | ☐ |
-| `columnTree` | `ColumnNode[]` |  | Column hierarchy in the current display order. | same | 3 | ☐ |
-| `columnIndex` | `Map<string, ColumnNode>` |  | Every column and column group by id, as nodes of `columnTree`. | same | 3 | ☐ |
-| `getColumnInfo` | `(id: string) => ColumnInfo \| undefined` |  | A column's definition details (label, meta, parent group), or undefined for an unknown id. | same | 3 | ☐ |
-| `getLabel` | `(id: string) => string` |  | A column's plain-text label: the title the user gave it, else `meta.label`, else a string `header`, else the id. | same | 3 | ☐ |
-| `data` | `DataState` |  | Loading state and actions for the rows. | same | 3 | ☐ |
-| `selection` | `RowSelectionApi & { count: number \| undefined; selectedRows: () => TData[]; checkState: (id: string) => 'checked' \| 'mixed' \| 'unchecked'; }` |  | Row selection state and actions. | same | 3 | ☐ |
-| `tree` | `(TreeState<TData> & { expandAll: () => void; collapseAll: () => void }) \| null` |  | Tree data state, or null when `treeData` isn't set. | same | 3 | ☐ |
-| `allRowIds` | `string[]` |  | Every selectable data row id: all tree nodes, all filtered rows when grouped (collapsed ones too), else the rows. | same | 3 | ☐ |
-| `isGroupRow` | `(row: GridRow<TData>) => boolean` |  | True for a group header row. | same | 3 | ☐ |
-| `serverGroups` | `Omit<ServerGroupsApi<TData>, 'tree'> \| null` |  | Server grouping state (`fetchGroups` + `fetchPage` while grouped), else null. | same | 3 | ☐ |
-| `groupingEnabled` | `boolean` |  | Row grouping is available (off with `treeData` or `renderDetail`). | same | 3 | ☐ |
-| `grouped` | `boolean` |  | Rows are currently grouped. | same | 3 | ☐ |
-| `actions` | `GridActions` |  | Layout actions: move, pin, align, hide, filter, sort, group and reset columns. | same | 3 | ☐ |
-| `views` | `ViewsApi` |  | Saved views: the list, the active one, and actions to apply, save, rename or delete them. | same | 3 | ☐ |
-| `locale` | `GridLocale` |  | The UI text in use: English merged with the `locale` option. | same | 3 | ☐ |
-| `options` | `UseDataGridOptions<TData>` |  | The options `useDataGrid` was called with. | same | 3 | ☐ |
-| `editing` | `GridEditingApi<TData>` |  | Cell editing state and actions. | same | 3 | ☐ |
+| `table` | `ReactTable<GridFeatures, TData>` |  | The underlying TanStack Table instance. | same | 3 | ☑ `unit/headlessApi` |
+| `rows` | `GridRow<TData>[]` |  | The rows to render, in display order: data rows plus group rows when grouped. Collapsed rows are left out. With `pagination`, only the current page's rows. | same | 3 | ☑ `unit/headlessApi` |
+| `pagination` | `GridPaginationApi \| null` |  | Pagination state and actions, or null without `pagination` (or with `fetchGroups` / `dataSource`). | same | 3 | ☑ `unit/headlessApi` |
+| `config` | `GridConfig` |  | The current layout. | same | 3 | ☑ `unit/headlessApi` |
+| `configApi` | `GridConfigApi` |  | Layout state and actions. Undo and redo are in `history`. | same | 3 | ☑ `unit/headlessApi` |
+| `history` | `GridHistory` |  | Undo and redo for edits and layout changes, on one timeline. | same | 3 | ☑ `unit/headlessApi` |
+| `columnTree` | `ColumnNode[]` |  | Column hierarchy in the current display order. | same | 3 | ☑ `unit/headlessApi` |
+| `columnIndex` | `Map<string, ColumnNode>` |  | Every column and column group by id, as nodes of `columnTree`. | same | 3 | ☑ `unit/headlessApi` |
+| `getColumnInfo` | `(id: string) => ColumnInfo \| undefined` |  | A column's definition details (label, meta, parent group), or undefined for an unknown id. | same | 3 | ☑ `unit/headlessApi` |
+| `getLabel` | `(id: string) => string` |  | A column's plain-text label: the title the user gave it, else `meta.label`, else a string `header`, else the id. | same | 3 | ☑ `unit/headlessApi` |
+| `data` | `DataState` |  | Loading state and actions for the rows. | same | 3 | ☑ `unit/headlessApi` |
+| `selection` | `RowSelectionApi & { count: number \| undefined; selectedRows: () => TData[]; checkState: (id: string) => 'checked' \| 'mixed' \| 'unchecked'; }` |  | Row selection state and actions. | same | 3 | ☑ `unit/headlessApi` |
+| `tree` | `(TreeState<TData> & { expandAll: () => void; collapseAll: () => void }) \| null` |  | Tree data state, or null when `treeData` isn't set. | same | 3 | ☑ `unit/headlessApi` |
+| `allRowIds` | `string[]` |  | Every selectable data row id: all tree nodes, all filtered rows when grouped (collapsed ones too), else the rows. | same | 3 | ☑ `unit/headlessApi` |
+| `isGroupRow` | `(row: GridRow<TData>) => boolean` |  | True for a group header row. | same | 3 | ☑ `unit/headlessApi` |
+| `serverGroups` | `Omit<ServerGroupsApi<TData>, 'tree'> \| null` |  | Server grouping state (`fetchGroups` + `fetchPage` while grouped), else null. | same | 3 | ☑ `unit/headlessApi` |
+| `groupingEnabled` | `boolean` |  | Row grouping is available (off with `treeData` or `renderDetail`). | same | 3 | ☑ `unit/headlessApi` |
+| `grouped` | `boolean` |  | Rows are currently grouped. | same | 3 | ☑ `unit/headlessApi` |
+| `actions` | `GridActions` |  | Layout actions: move, pin, align, hide, filter, sort, group and reset columns. | same | 3 | ☑ `unit/headlessApi` |
+| `views` | `ViewsApi` |  | Saved views: the list, the active one, and actions to apply, save, rename or delete them. | same | 3 | ☑ `unit/headlessApi` |
+| `locale` | `GridLocale` |  | The UI text in use: English merged with the `locale` option. | same | 3 | ☑ `unit/headlessApi` |
+| `options` | `UseDataGridOptions<TData>` |  | The options `useDataGrid` was called with. | same | 3 | ☑ `unit/headlessApi` |
+| `editing` | `GridEditingApi<TData>` |  | Cell editing state and actions. | same | 3 | ☑ `unit/headlessApi` |
 
 ### 3.2 `GridActions` (19)
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `moveColumn` | `(activeId: string, overId: string) => boolean` |  | Moves a column (or column group) to where `overId` is. Returns `false` when the move isn't allowed (a locked or unmovable column, or a different parent group). | same | 3 | ☐ |
-| `canMoveColumn` | `(id: string) => boolean` |  | Whether the user may drag this column (`movable` isn't `false` and it isn't `lockPosition`). | same | 3 | ☐ |
-| `pinColumn` | `(id: string, side: PinSide \| false) => void` |  | Pins a column (or group) to a side, or unpins it with `false`. | same | 3 | ☐ |
-| `cyclePin` | `(id: string) => void` |  | Steps a column's pinning: unpinned → left → right → unpinned. | same | 3 | ☐ |
-| `getPinSide` | `(id: string) => PinSide \| false` |  | The side a column is pinned to, or `false`. | same | 3 | ☐ |
-| `setAlign` | `(id: string, target: 'cell' \| 'header', align: Align) => void` |  | Sets a column's cell or header alignment. | same | 3 | ☐ |
-| `getAlign` | `(id: string) => Required<AlignmentConfig>` |  | A column's current cell and header alignment, including defaults. | same | 3 | ☐ |
-| `setVisibility` | `(ids: string[], visible: boolean) => void` |  | Shows or hides columns. Groups apply to their leaf columns; columns with `hideable: false` aren't hidden. | same | 3 | ☐ |
-| `setColumnFilter` | `(id: string, value: ColumnFilterValue \| undefined) => void` |  | Sets a column's filter; `undefined` clears it. | same | 3 | ☐ |
-| `clearFilters` | `() => void` |  | Clears every column filter and the quick search. | same | 3 | ☐ |
-| `setGlobalFilter` | `(value: string) => void` |  | Sets the quick search text. | same | 3 | ☐ |
-| `setSorting` | `(sorting: SortingState) => void` |  | Replaces the sorting. | same | 3 | ☐ |
-| `toggleSidebar` | `(open?: boolean) => void` |  | Opens or closes the sidebar; toggles it when `open` is omitted. Not recorded for undo. | same | 3 | ☐ |
-| `setDensity` | `(density: Density) => void` |  | Sets the row density. | same | 3 | ☐ |
-| `setGrouping` | `(grouping: string[]) => void` |  | Sets the grouped column ids, outermost first; `[]` ungroups. | same | 3 | ☐ |
-| `setColumnSizes` | `(sizes: Record<string, number>) => void` |  | Sets the width of the given columns, in pixels. Other columns keep theirs. | same | 3 | ☐ |
-| `renameColumn` | `(id: string, label: string \| undefined) => void` |  | Gives a column (or column group) another title; `undefined` or an empty one restores the original. Works without `columnRenaming`, which is about the grid's own UI. Does nothing for a column that isn't renamable (`meta.renamable`). | same | 3 | ☐ |
-| `resetColumn` | `(id: string) => void` |  | Resets a column's (or group's) title, width, visibility, alignment and pinning to the defaults. | same | 3 | ☐ |
-| `resetColumns` | `() => void` |  | Resets the whole layout, like `ref.resetConfig()`. | same | 3 | ☐ |
+| `moveColumn` | `(activeId: string, overId: string) => boolean` |  | Moves a column (or column group) to where `overId` is. Returns `false` when the move isn't allowed (a locked or unmovable column, or a different parent group). | same | 3 | ☑ `unit/headlessApi` |
+| `canMoveColumn` | `(id: string) => boolean` |  | Whether the user may drag this column (`movable` isn't `false` and it isn't `lockPosition`). | same | 3 | ☑ `unit/headlessApi` |
+| `pinColumn` | `(id: string, side: PinSide \| false) => void` |  | Pins a column (or group) to a side, or unpins it with `false`. | same | 3 | ☑ `unit/headlessApi` |
+| `cyclePin` | `(id: string) => void` |  | Steps a column's pinning: unpinned → left → right → unpinned. | same | 3 | ☑ `unit/headlessApi` |
+| `getPinSide` | `(id: string) => PinSide \| false` |  | The side a column is pinned to, or `false`. | same | 3 | ☑ `unit/headlessApi` |
+| `setAlign` | `(id: string, target: 'cell' \| 'header', align: Align) => void` |  | Sets a column's cell or header alignment. | same | 3 | ☑ `unit/headlessApi` |
+| `getAlign` | `(id: string) => Required<AlignmentConfig>` |  | A column's current cell and header alignment, including defaults. | same | 3 | ☑ `unit/headlessApi` |
+| `setVisibility` | `(ids: string[], visible: boolean) => void` |  | Shows or hides columns. Groups apply to their leaf columns; columns with `hideable: false` aren't hidden. | same | 3 | ☑ `unit/headlessApi` |
+| `setColumnFilter` | `(id: string, value: ColumnFilterValue \| undefined) => void` |  | Sets a column's filter; `undefined` clears it. | same | 3 | ☑ `unit/headlessApi` |
+| `clearFilters` | `() => void` |  | Clears every column filter and the quick search. | same | 3 | ☑ `unit/headlessApi` |
+| `setGlobalFilter` | `(value: string) => void` |  | Sets the quick search text. | same | 3 | ☑ `unit/headlessApi` |
+| `setSorting` | `(sorting: SortingState) => void` |  | Replaces the sorting. | same | 3 | ☑ `unit/headlessApi` |
+| `toggleSidebar` | `(open?: boolean) => void` |  | Opens or closes the sidebar; toggles it when `open` is omitted. Not recorded for undo. | same | 3 | ☑ `unit/headlessApi` |
+| `setDensity` | `(density: Density) => void` |  | Sets the row density. | same | 3 | ☑ `unit/headlessApi` |
+| `setGrouping` | `(grouping: string[]) => void` |  | Sets the grouped column ids, outermost first; `[]` ungroups. | same | 3 | ☑ `unit/headlessApi` |
+| `setColumnSizes` | `(sizes: Record<string, number>) => void` |  | Sets the width of the given columns, in pixels. Other columns keep theirs. | same | 3 | ☑ `unit/headlessApi` |
+| `renameColumn` | `(id: string, label: string \| undefined) => void` |  | Gives a column (or column group) another title; `undefined` or an empty one restores the original. Works without `columnRenaming`, which is about the grid's own UI. Does nothing for a column that isn't renamable (`meta.renamable`). | same | 3 | ☑ `unit/headlessApi` |
+| `resetColumn` | `(id: string) => void` |  | Resets a column's (or group's) title, width, visibility, alignment and pinning to the defaults. | same | 3 | ☑ `unit/headlessApi` |
+| `resetColumns` | `() => void` |  | Resets the whole layout, like `ref.resetConfig()`. | same | 3 | ☑ `unit/headlessApi` |
 
 ### 3.3 `DataState` (9)
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `status` | `InfiniteStatus` |  | `'loading'` for the first page, `'loadingMore'` for later ones, `'error'` after a failure. Client data is always `'success'`. | same | 3 | ☐ |
-| `error` | `unknown` |  | The last loading error, or a falsy value. | same | 3 | ☐ |
-| `hasNextPage` | `boolean` |  | Whether more rows can be loaded. Always `false` for client data. | same | 3 | ☐ |
-| `isFetching` | `boolean` |  | A request is in flight. | same | 3 | ☐ |
-| `totalCount` | `number \| undefined` |  | Total rows if known: the data length on the client, the server's `totalCount` otherwise. | same | 3 | ☐ |
-| `isServer` | `boolean` |  | The rows come from `fetchPage` or `dataSource`. | same | 3 | ☐ |
-| `fetchNextPage` | `() => void` |  | Loads the next page. Does nothing for client data. | same | 3 | ☐ |
-| `retry` | `() => void` |  | Loads again after an error. | same | 3 | ☐ |
-| `refresh` | `() => void` |  | Reloads the server rows from the first page. Does nothing for client data. | same | 3 | ☐ |
+| `status` | `InfiniteStatus` |  | `'loading'` for the first page, `'loadingMore'` for later ones, `'error'` after a failure. Client data is always `'success'`. | same | 3 | ☑ `unit/headlessApi` |
+| `error` | `unknown` |  | The last loading error, or a falsy value. | same | 3 | ☑ `unit/headlessApi` |
+| `hasNextPage` | `boolean` |  | Whether more rows can be loaded. Always `false` for client data. | same | 3 | ☑ `unit/headlessApi` |
+| `isFetching` | `boolean` |  | A request is in flight. | same | 3 | ☑ `unit/headlessApi` |
+| `totalCount` | `number \| undefined` |  | Total rows if known: the data length on the client, the server's `totalCount` otherwise. | same | 3 | ☑ `unit/headlessApi` |
+| `isServer` | `boolean` |  | The rows come from `fetchPage` or `dataSource`. | same | 3 | ☑ `unit/headlessApi` |
+| `fetchNextPage` | `() => void` |  | Loads the next page. Does nothing for client data. | same | 3 | ☑ `unit/headlessApi` |
+| `retry` | `() => void` |  | Loads again after an error. | same | 3 | ☑ `unit/headlessApi` |
+| `refresh` | `() => void` |  | Reloads the server rows from the first page. Does nothing for client data. | same | 3 | ☑ `unit/headlessApi` |
 
 ### 3.4 `GridEditingApi` (13)
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `mode` | `'cell' \| 'row'` |  | The `editMode` in use. | same | 3 | ☐ |
-| `active` | `{ rowId: string; columnId: string } \| null` |  | The cell whose editor has focus, or null. | same | 3 | ☐ |
-| `activeRowId` | `string \| null` |  | Row mode: the row being edited, or null. | same | 3 | ☐ |
-| `isEditable` | `(row: GridRow<TData>, columnId: string) => boolean` |  | Whether the user may edit this cell (`meta.editable`; never group or filler rows). | same | 3 | ☐ |
-| `start` | `(rowId: string, columnId: string, initialText?: string) => void` |  | Opens the editor on a cell (or its row in row mode). `initialText` starts the draft with typed text. | same | 3 | ☐ |
-| `stop` | `(options?: { cancel?: boolean }) => void` |  | Closes the editor: commits by default, or discards with `{ cancel: true }`. | same | 3 | ☐ |
-| `commit` | `(move?: EditMove) => void` |  | Commits the draft, then moves focus as Enter or Tab would (`move`). | same | 3 | ☐ |
-| `getDraft` | `(rowId: string, columnId: string) => unknown` |  | The draft value of a cell being edited. | same | 3 | ☐ |
-| `setDraft` | `(rowId: string, columnId: string, value: unknown) => void` |  | Updates the draft value of a cell being edited. | same | 3 | ☐ |
-| `getError` | `(rowId: string, columnId: string) => string \| undefined` |  | Validation or save error for a cell, if any. | same | 3 | ☐ |
-| `getStatus` | `(rowId: string, columnId: string) => 'saving' \| 'saved' \| undefined` |  | Save state of a cell while `onCellEdit` runs (`'saving'`) and just after it succeeds (`'saved'`). | same | 3 | ☐ |
-| `paste` | `(text: string) => void` |  | Pastes TSV text at the range or focused cell, as the paste event does. | same | 3 | ☐ |
-| `clear` | `() => void` |  | Clears the range or focused cell, as Delete does. | same | 3 | ☐ |
+| `mode` | `'cell' \| 'row'` |  | The `editMode` in use. | same | 3 | ☑ `unit/headlessApi` |
+| `active` | `{ rowId: string; columnId: string } \| null` |  | The cell whose editor has focus, or null. | same | 3 | ☑ `unit/headlessApi` |
+| `activeRowId` | `string \| null` |  | Row mode: the row being edited, or null. | same | 3 | ☑ `unit/headlessApi` |
+| `isEditable` | `(row: GridRow<TData>, columnId: string) => boolean` |  | Whether the user may edit this cell (`meta.editable`; never group or filler rows). | same | 3 | ☑ `unit/headlessApi` |
+| `start` | `(rowId: string, columnId: string, initialText?: string) => void` |  | Opens the editor on a cell (or its row in row mode). `initialText` starts the draft with typed text. | same | 3 | ☑ `unit/headlessApi` |
+| `stop` | `(options?: { cancel?: boolean }) => void` |  | Closes the editor: commits by default, or discards with `{ cancel: true }`. | same | 3 | ☑ `unit/headlessApi` |
+| `commit` | `(move?: EditMove) => void` |  | Commits the draft, then moves focus as Enter or Tab would (`move`). | same | 3 | ☑ `unit/headlessApi` |
+| `getDraft` | `(rowId: string, columnId: string) => unknown` |  | The draft value of a cell being edited. | same | 3 | ☑ `unit/headlessApi` |
+| `setDraft` | `(rowId: string, columnId: string, value: unknown) => void` |  | Updates the draft value of a cell being edited. | same | 3 | ☑ `unit/headlessApi` |
+| `getError` | `(rowId: string, columnId: string) => string \| undefined` |  | Validation or save error for a cell, if any. | same | 3 | ☑ `unit/headlessApi` |
+| `getStatus` | `(rowId: string, columnId: string) => 'saving' \| 'saved' \| undefined` |  | Save state of a cell while `onCellEdit` runs (`'saving'`) and just after it succeeds (`'saved'`). | same | 3 | ☑ `unit/headlessApi` |
+| `paste` | `(text: string) => void` |  | Pastes TSV text at the range or focused cell, as the paste event does. | same | 3 | ☑ `unit/createDataGrid` |
+| `clear` | `() => void` |  | Clears the range or focused cell, as Delete does. | same | 3 | ☑ `unit/headlessApi` |
 
 ### 3.5 `GridPaginationApi` (7)
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `pageCount` | `number \| undefined` |  | Number of pages, when known (client data, or `fetchPage` returned `totalCount`). | same | 3 | ☐ |
-| `rowCount` | `number \| undefined` |  | Rows across all pages, when known. | same | 3 | ☐ |
-| `canPreviousPage` | `boolean` |  | Whether there is a page before this one. | same | 3 | ☐ |
-| `canNextPage` | `boolean` |  | Whether there is a page after this one. | same | 3 | ☐ |
-| `setPagination` | `(next: Partial<PaginationState>) => void` |  | Goes to a page and/or changes the page size. | same | 3 | ☐ |
-| `pageIndex` | `number` |  | Zero-based page number. | same | 3 | ☐ |
-| `pageSize` | `number` |  | Rows per page. | same | 3 | ☐ |
+| `pageCount` | `number \| undefined` |  | Number of pages, when known (client data, or `fetchPage` returned `totalCount`). | same | 3 | ☑ `unit/headlessApi` |
+| `rowCount` | `number \| undefined` |  | Rows across all pages, when known. | same | 3 | ☑ `unit/headlessApi` |
+| `canPreviousPage` | `boolean` |  | Whether there is a page before this one. | same | 3 | ☑ `unit/headlessApi` |
+| `canNextPage` | `boolean` |  | Whether there is a page after this one. | same | 3 | ☑ `unit/headlessApi` |
+| `setPagination` | `(next: Partial<PaginationState>) => void` |  | Goes to a page and/or changes the page size. | same | 3 | ☑ `unit/headlessApi` |
+| `pageIndex` | `number` |  | Zero-based page number. | same | 3 | ☑ `unit/headlessApi` |
+| `pageSize` | `number` |  | Rows per page. | same | 3 | ☑ `unit/headlessApi` |
 
 ### 3.6 `GridHistory` (4)
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `undo` | `() => void` |  | Undoes the latest step, an edit or a layout change. | same | 3 | ☐ |
-| `redo` | `() => void` |  | Redoes the latest undone step. | same | 3 | ☐ |
-| `canUndo` | `boolean` |  | Whether there is a step to undo. | same | 3 | ☐ |
-| `canRedo` | `boolean` |  | Whether there is a step to redo. | same | 3 | ☐ |
+| `undo` | `() => void` |  | Undoes the latest step, an edit or a layout change. | same | 3 | ☑ `unit/headlessApi` |
+| `redo` | `() => void` |  | Redoes the latest undone step. | same | 3 | ☑ `unit/headlessApi` |
+| `canUndo` | `boolean` |  | Whether there is a step to undo. | same | 3 | ☑ `unit/headlessApi` |
+| `canRedo` | `boolean` |  | Whether there is a step to redo. | same | 3 | ☑ `unit/headlessApi` |
 
 ### 3.7 `GridConfigApi` (6)
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `config` | `GridConfig` |  | The current layout: column order, sizes, visibility, pinning, sorting, filters and more. | same | 3 | ☐ |
-| `defaultConfig` | `GridConfig` |  | The layout `reset` returns to. | same | 3 | ☐ |
-| `update` | `(updater: (config: GridConfig) => GridConfig, change: ConfigChangeMeta, options?: UpdateOptions) => void` |  | Changes the layout and records an undo step (unless `options.history` is false). | same | 3 | ☐ |
-| `setConfig` | `(config: Partial<GridConfig>, source?: 'api' \| 'view' \| 'import' \| 'storage') => void` |  | Replaces part of the layout; the result is checked against the current columns. | same | 3 | ☐ |
-| `reset` | `() => void` |  | Returns to `defaultConfig` (keeps the sidebar open or closed). | same | 3 | ☐ |
-| `hydrated` | `boolean` |  | False until the stored config has been read (async adapters). | same | 3 | ☐ |
+| `config` | `GridConfig` |  | The current layout: column order, sizes, visibility, pinning, sorting, filters and more. | same | 3 | ☑ `unit/headlessApi` |
+| `defaultConfig` | `GridConfig` |  | The layout `reset` returns to. | same | 3 | ☑ `unit/headlessApi` |
+| `update` | `(updater: (config: GridConfig) => GridConfig, change: ConfigChangeMeta, options?: UpdateOptions) => void` |  | Changes the layout and records an undo step (unless `options.history` is false). | same | 3 | ☑ `unit/headlessApi` |
+| `setConfig` | `(config: Partial<GridConfig>, source?: 'api' \| 'view' \| 'import' \| 'storage') => void` |  | Replaces part of the layout; the result is checked against the current columns. | same | 3 | ☑ `unit/headlessApi` |
+| `reset` | `() => void` |  | Returns to `defaultConfig` (keeps the sidebar open or closed). | same | 3 | ☑ `unit/headlessApi` |
+| `hydrated` | `boolean` |  | False until the stored config has been read (async adapters). | same | 3 | ☑ `unit/headlessApi` |
 
 ### 3.8 `RowSelectionApi` (9)
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `state` | `SelectionState` |  |  | same | 3 | ☐ |
-| `isSelected` | `(id: string) => boolean` |  |  | same | 3 | ☐ |
-| `handleRowClick` | `(id: string, index: number, event: { shiftKey: boolean; metaKey: boolean; ctrlKey: boolean }) => void` |  | Click semantics: plain click selects only this row, Ctrl/Cmd toggles, Shift selects a range. | same | 3 | ☐ |
-| `toggle` | `(id: string, index?: number, shiftKey?: boolean) => void` |  |  | same | 3 | ☐ |
-| `setRows` | `(ids: readonly string[], value: boolean) => void` |  |  | same | 3 | ☐ |
-| `selectAllAcrossPages` | `() => void` |  |  | same | 3 | ☐ |
-| `clear` | `() => void` |  |  | same | 3 | ☐ |
-| `setState` | `(state: SelectionState) => void` |  |  | same | 3 | ☐ |
-| `setAnchor` | `(index: number) => void` |  | Sets the anchor for the next Shift-click range (used by group rows, which select through `setRows`). | same | 3 | ☐ |
+| `state` | `SelectionState` |  |  | same | 3 | ☑ `unit/headlessApi` |
+| `isSelected` | `(id: string) => boolean` |  |  | same | 3 | ☑ `unit/headlessApi` |
+| `handleRowClick` | `(id: string, index: number, event: { shiftKey: boolean; metaKey: boolean; ctrlKey: boolean }) => void` |  | Click semantics: plain click selects only this row, Ctrl/Cmd toggles, Shift selects a range. | same | 3 | ☑ `unit/headlessApi` |
+| `toggle` | `(id: string, index?: number, shiftKey?: boolean) => void` |  |  | same | 3 | ☑ `unit/headlessApi` |
+| `setRows` | `(ids: readonly string[], value: boolean) => void` |  |  | same | 3 | ☑ `unit/headlessApi` |
+| `selectAllAcrossPages` | `() => void` |  |  | same | 3 | ☑ `unit/headlessApi` |
+| `clear` | `() => void` |  |  | same | 3 | ☑ `unit/headlessApi` |
+| `setState` | `(state: SelectionState) => void` |  |  | same | 3 | ☑ `unit/headlessApi` |
+| `setAnchor` | `(index: number) => void` |  | Sets the anchor for the next Shift-click range (used by group rows, which select through `setRows`). | same | 3 | ☑ `unit/headlessApi` |
 
 ### 3.9 `ViewsApi` (11)
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `state` | `ViewsState` |  |  | same | 3 | ☐ |
-| `activeView` | `GridView \| undefined` |  |  | same | 3 | ☐ |
-| `modified` | `boolean` |  |  | same | 3 | ☐ |
-| `apply` | `(id: string) => void` |  |  | same | 3 | ☐ |
-| `saveAsNew` | `(name: string) => void` |  |  | same | 3 | ☐ |
-| `saveActive` | `() => void` |  |  | same | 3 | ☐ |
-| `rename` | `(id: string, name: string) => void` |  |  | same | 3 | ☐ |
-| `duplicate` | `(id: string) => void` |  |  | same | 3 | ☐ |
-| `remove` | `(id: string) => void` |  |  | same | 3 | ☐ |
-| `setDefault` | `(id: string \| null) => void` |  |  | same | 3 | ☐ |
-| `clearActive` | `() => void` |  |  | same | 3 | ☐ |
+| `state` | `ViewsState` |  |  | same | 3 | ☑ `unit/headlessApi` |
+| `activeView` | `GridView \| undefined` |  |  | same | 3 | ☑ `unit/headlessApi` |
+| `modified` | `boolean` |  |  | same | 3 | ☑ `unit/headlessApi` |
+| `apply` | `(id: string) => void` |  |  | same | 3 | ☑ `unit/headlessApi` |
+| `saveAsNew` | `(name: string) => void` |  |  | same | 3 | ☑ `unit/headlessApi` |
+| `saveActive` | `() => void` |  |  | same | 3 | ☑ `unit/headlessApi` |
+| `rename` | `(id: string, name: string) => void` |  |  | same | 3 | ☑ `unit/headlessApi` |
+| `duplicate` | `(id: string) => void` |  |  | same | 3 | ☑ `unit/headlessApi` |
+| `remove` | `(id: string) => void` |  |  | same | 3 | ☑ `unit/headlessApi` |
+| `setDefault` | `(id: string \| null) => void` |  |  | same | 3 | ☑ `unit/headlessApi` |
+| `clearActive` | `() => void` |  |  | same | 3 | ☑ `unit/headlessApi` |
 
 ### 3.10 Option and event objects
 
@@ -648,52 +648,52 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `pageParam` | `TCursor \| undefined` |  | `undefined` for the first page, then the previous page's `nextCursor`. | same | 3 | ☐ |
-| `pageIndex` | `number` |  | Zero-based number of the page wanted: the page shown with `pagination`, otherwise how many pages have loaded. | same | 3 | ☐ |
-| `pageSize` | `number` |  | How many rows to return (the `pageSize` prop). | same | 3 | ☐ |
-| `sorting` | `SortItem[]` |  | Sorted columns, in priority order. | same | 3 | ☐ |
-| `columnFilters` | `FilterItem[]` |  | Active column filters. | same | 3 | ☐ |
-| `globalFilter` | `string` |  | The quick search text; `''` when empty. | same | 3 | ☐ |
-| `grouping` | `string[]` |  | Grouped column ids, outermost first. | same | 3 | ☐ |
-| `groupKeys` | `string[]` |  | Server grouping: the path of the opened group whose rows are wanted, e.g. `['France', 'Sales']`. `[]` when the grid isn't grouped on the server. | same | 3 | ☐ |
-| `signal` | `AbortSignal` |  | Aborted when the request is no longer needed (for example, the sort or filters changed). | same | 3 | ☐ |
+| `pageParam` | `TCursor \| undefined` |  | `undefined` for the first page, then the previous page's `nextCursor`. | same | 3 | ☑ `unit/headlessApi` |
+| `pageIndex` | `number` |  | Zero-based number of the page wanted: the page shown with `pagination`, otherwise how many pages have loaded. | same | 3 | ☑ `unit/headlessApi` |
+| `pageSize` | `number` |  | How many rows to return (the `pageSize` prop). | same | 3 | ☑ `unit/headlessApi` |
+| `sorting` | `SortItem[]` |  | Sorted columns, in priority order. | same | 3 | ☑ `unit/headlessApi` |
+| `columnFilters` | `FilterItem[]` |  | Active column filters. | same | 3 | ☑ `unit/headlessApi` |
+| `globalFilter` | `string` |  | The quick search text; `''` when empty. | same | 3 | ☑ `unit/headlessApi` |
+| `grouping` | `string[]` |  | Grouped column ids, outermost first. | same | 3 | ☑ `unit/headlessApi` |
+| `groupKeys` | `string[]` |  | Server grouping: the path of the opened group whose rows are wanted, e.g. `['France', 'Sales']`. `[]` when the grid isn't grouped on the server. | same | 3 | ☑ `unit/headlessApi` |
+| `signal` | `AbortSignal` |  | Aborted when the request is no longer needed (for example, the sort or filters changed). | same | 3 | ☑ `unit/headlessApi` |
 
 **`FetchPageResult`** (3, `src/types.ts`)
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `rows` | `TData[]` |  | The page's rows. | same | 3 | ☐ |
-| `nextCursor?` | `TCursor \| null` |  | `null` or `undefined` means there are no more pages. | same | 3 | ☐ |
-| `totalCount?` | `number` |  | Total rows matching the current filters, if known. Shown in the footer and used to count "select all" across pages. | same | 3 | ☐ |
+| `rows` | `TData[]` |  | The page's rows. | same | 3 | ☑ `unit/headlessApi` |
+| `nextCursor?` | `TCursor \| null` |  | `null` or `undefined` means there are no more pages. | same | 3 | ☑ `unit/headlessApi` |
+| `totalCount?` | `number` |  | Total rows matching the current filters, if known. Shown in the footer and used to count "select all" across pages. | same | 3 | ☑ `unit/headlessApi` |
 
 **`FetchGroupsParams`** (9, `src/types.ts`)
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `grouping` | `string[]` |  | Every grouped column id, in order. | same | 3 | ☐ |
-| `groupKeys` | `string[]` |  | Path of the parent group; `[]` for the top level. | same | 3 | ☐ |
-| `pageParam` | `TCursor \| undefined` |  | `undefined` for the first page of groups, then the previous page's `nextCursor`. | same | 3 | ☐ |
-| `pageIndex` | `number` |  | Zero-based number of the page of groups wanted: how many pages of this level have loaded. | same | 3 | ☐ |
-| `pageSize` | `number` |  | How many groups to return (the `pageSize` prop). | same | 3 | ☐ |
-| `sorting` | `SortItem[]` |  | Sorted columns, in priority order. | same | 3 | ☐ |
-| `columnFilters` | `FilterItem[]` |  | Active column filters. | same | 3 | ☐ |
-| `globalFilter` | `string` |  | The quick search text; `''` when empty. | same | 3 | ☐ |
-| `signal` | `AbortSignal` |  | Aborted when the request is no longer needed. | same | 3 | ☐ |
+| `grouping` | `string[]` |  | Every grouped column id, in order. | same | 3 | ☑ `unit/createDataGrid` |
+| `groupKeys` | `string[]` |  | Path of the parent group; `[]` for the top level. | same | 3 | ☑ `unit/createDataGrid` |
+| `pageParam` | `TCursor \| undefined` |  | `undefined` for the first page of groups, then the previous page's `nextCursor`. | same | 3 | ☑ `unit/createDataGrid` |
+| `pageIndex` | `number` |  | Zero-based number of the page of groups wanted: how many pages of this level have loaded. | same | 3 | ☑ `unit/createDataGrid` |
+| `pageSize` | `number` |  | How many groups to return (the `pageSize` prop). | same | 3 | ☑ `unit/createDataGrid` |
+| `sorting` | `SortItem[]` |  | Sorted columns, in priority order. | same | 3 | ☑ `unit/createDataGrid` |
+| `columnFilters` | `FilterItem[]` |  | Active column filters. | same | 3 | ☑ `unit/createDataGrid` |
+| `globalFilter` | `string` |  | The quick search text; `''` when empty. | same | 3 | ☑ `unit/createDataGrid` |
+| `signal` | `AbortSignal` |  | Aborted when the request is no longer needed. | same | 3 | ☑ `unit/createDataGrid` |
 
 **`FetchGroupsResult`** (2, `src/types.ts`)
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `groups` | `GroupResult[]` |  | The groups on this page. | same | 3 | ☐ |
+| `groups` | `GroupResult[]` |  | The groups on this page. | same | 3 | ☑ `unit/createDataGrid` |
 | `nextCursor?` | `TCursor \| null` |  | More groups at this level. `null` or `undefined` means there are no more. | same | 3 | ☐ |
 
 **`GroupResult`** (4, `src/types.ts`)
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `key` | `string` |  | Stable and unique among its siblings; sent back in `groupKeys` when the group is opened. | same | 3 | ☐ |
+| `key` | `string` |  | Stable and unique among its siblings; sent back in `groupKeys` when the group is opened. | same | 3 | ☑ `unit/createDataGrid` |
 | `value?` | `unknown` |  | Shown in the group row, formatted by the grouped column. Defaults to `key`. | same | 3 | ☐ |
-| `count` | `number` |  | Rows in the group, shown as "(n)". | same | 3 | ☐ |
+| `count` | `number` |  | Rows in the group, shown as "(n)". | same | 3 | ☑ `unit/createDataGrid` |
 | `aggregates?` | `Record<string, unknown>` |  | Column id → aggregated value, shown in that column of the group row. | same | 3 | ☐ |
 
 **`FetchAllParams`** (5, `src/types.ts`)
@@ -710,14 +710,14 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `rows` | `TData[]` |  | Every loaded row, in order. | same | 3 | ☐ |
-| `hasNextPage` | `boolean` |  | Whether there are more rows to load when the user scrolls near the end. | same | 3 | ☐ |
-| `isFetching` | `boolean` |  | A request is in flight (shows the loading-more rows). | same | 3 | ☐ |
-| `isLoading` | `boolean` |  | The first page is loading (shows the loading state). | same | 3 | ☐ |
-| `error` | `unknown` |  | The last error, or a falsy value. A truthy value shows the error state. | same | 3 | ☐ |
-| `fetchNextPage` | `() => void` |  | Loads the next page. Called when the user scrolls near the end. | same | 3 | ☐ |
-| `retry` | `() => void` |  | Reloads after an error; also used by `ref.refresh()`. | same | 3 | ☐ |
-| `totalCount?` | `number` |  | Total rows on the server, if known. | same | 3 | ☐ |
+| `rows` | `TData[]` |  | Every loaded row, in order. | same | 3 | ☑ `unit/headlessApi` |
+| `hasNextPage` | `boolean` |  | Whether there are more rows to load when the user scrolls near the end. | same | 3 | ☑ `unit/headlessApi` |
+| `isFetching` | `boolean` |  | A request is in flight (shows the loading-more rows). | same | 3 | ☑ `unit/headlessApi` |
+| `isLoading` | `boolean` |  | The first page is loading (shows the loading state). | same | 3 | ☑ `unit/headlessApi` |
+| `error` | `unknown` |  | The last error, or a falsy value. A truthy value shows the error state. | same | 3 | ☑ `unit/headlessApi` |
+| `fetchNextPage` | `() => void` |  | Loads the next page. Called when the user scrolls near the end. | same | 3 | ☑ `unit/headlessApi` |
+| `retry` | `() => void` |  | Reloads after an error; also used by `ref.refresh()`. | same | 3 | ☑ `unit/headlessApi` |
+| `totalCount?` | `number` |  | Total rows on the server, if known. | same | 3 | ☑ `unit/headlessApi` |
 
 **`CellEventParams`** (4, `src/types.ts`)
 
@@ -774,80 +774,80 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `pageIndex` | `number` |  | Zero-based page number. | same | 3 | ☐ |
-| `pageSize` | `number` |  | Rows per page. | same | 3 | ☐ |
+| `pageIndex` | `number` |  | Zero-based page number. | same | 3 | ☑ `unit/headlessApi` |
+| `pageSize` | `number` |  | Rows per page. | same | 3 | ☑ `unit/headlessApi` |
 
 **`GridConfig`** (14, `src/types.ts`)
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `version` | `number` |  | Your app's config version (`configVersion`); a stored config with an older one goes through `migrate`. | same | 3 | ☐ |
-| `schemaVersion?` | `number` |  | The grid's own format version, set by the grid. Stored configs without it are read as version 1 and upgraded automatically, so a grid update never needs your `migrate`. Leave it out when you build a config by hand. | same | 3 | ☐ |
-| `columnOrder` | `string[]` |  | Leaf column ids in display order. | same | 3 | ☐ |
-| `columnSizing` | `Record<string, number>` |  | Column id → width in pixels, for columns the user resized. | same | 3 | ☐ |
-| `columnVisibility` | `Record<string, boolean>` |  | Column id → whether it's shown. Columns not listed are shown. | same | 3 | ☐ |
-| `columnPinning` | `{ left: string[]; right: string[] }` |  | Column ids pinned to each side. | same | 3 | ☐ |
-| `sorting` | `SortItem[]` |  | Sorted columns, in priority order. | same | 3 | ☐ |
-| `columnFilters` | `FilterItem[]` |  | Active column filters. | same | 3 | ☐ |
-| `globalFilter` | `string` |  | The quick search text; `''` when empty. | same | 3 | ☐ |
-| `alignment` | `Record<string, AlignmentConfig>` |  | Column id → alignment the user chose. | same | 3 | ☐ |
-| `columnLabels?` | `Record<string, string>` |  | Column id → the title the user gave it. Left out when no column is renamed. | same | 3 | ☐ |
-| `grouping` | `string[]` |  | Grouped column ids, outermost first. | same | 3 | ☐ |
-| `sidebarOpen` | `boolean` |  | Whether the sidebar is open. | same | 3 | ☐ |
-| `density` | `Density` |  | Row spacing. | same | 3 | ☐ |
+| `version` | `number` |  | Your app's config version (`configVersion`); a stored config with an older one goes through `migrate`. | same | 3 | ☑ `unit/useGridConfig` |
+| `schemaVersion?` | `number` |  | The grid's own format version, set by the grid. Stored configs without it are read as version 1 and upgraded automatically, so a grid update never needs your `migrate`. Leave it out when you build a config by hand. | same | 3 | ☑ `unit/useGridConfig` |
+| `columnOrder` | `string[]` |  | Leaf column ids in display order. | same | 3 | ☑ `unit/useGridConfig` |
+| `columnSizing` | `Record<string, number>` |  | Column id → width in pixels, for columns the user resized. | same | 3 | ☑ `unit/useGridConfig` |
+| `columnVisibility` | `Record<string, boolean>` |  | Column id → whether it's shown. Columns not listed are shown. | same | 3 | ☑ `unit/useGridConfig` |
+| `columnPinning` | `{ left: string[]; right: string[] }` |  | Column ids pinned to each side. | same | 3 | ☑ `unit/useGridConfig` |
+| `sorting` | `SortItem[]` |  | Sorted columns, in priority order. | same | 3 | ☑ `unit/useGridConfig` |
+| `columnFilters` | `FilterItem[]` |  | Active column filters. | same | 3 | ☑ `unit/useGridConfig` |
+| `globalFilter` | `string` |  | The quick search text; `''` when empty. | same | 3 | ☑ `unit/useGridConfig` |
+| `alignment` | `Record<string, AlignmentConfig>` |  | Column id → alignment the user chose. | same | 3 | ☑ `unit/useGridConfig` |
+| `columnLabels?` | `Record<string, string>` |  | Column id → the title the user gave it. Left out when no column is renamed. | same | 3 | ☑ `unit/useGridConfig` |
+| `grouping` | `string[]` |  | Grouped column ids, outermost first. | same | 3 | ☑ `unit/useGridConfig` |
+| `sidebarOpen` | `boolean` |  | Whether the sidebar is open. | same | 3 | ☑ `unit/useGridConfig` |
+| `density` | `Density` |  | Row spacing. | same | 3 | ☑ `unit/useGridConfig` |
 
 **`StorageAdapter`** (3, `src/types.ts`)
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `get` | `get(key: string): string \| null \| Promise<string \| null>` |  | Returns the stored string, or `null` when there is none. | same | 3 | ☐ |
-| `set` | `set(key: string, value: string): void \| Promise<void>` |  | Stores a string under `key`. | same | 3 | ☐ |
+| `get` | `get(key: string): string \| null \| Promise<string \| null>` |  | Returns the stored string, or `null` when there is none. | same | 3 | ☑ `unit/useGridConfig` |
+| `set` | `set(key: string, value: string): void \| Promise<void>` |  | Stores a string under `key`. | same | 3 | ☑ `unit/useGridConfig` |
 | `remove` | `remove(key: string): void \| Promise<void>` |  | Deletes `key`. | same | 3 | ☐ |
 
 **`GridView`** (4, `src/types.ts`)
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `id` | `string` |  | Unique id. | same | 3 | ☐ |
-| `name` | `string` |  | Name shown in the views list. | same | 3 | ☐ |
-| `config` | `GridConfigInput` |  | The layout applied when the view is chosen. | same | 3 | ☐ |
-| `readOnly?` | `boolean` |  | Built-in views passed through the `views` prop are read-only. | same | 3 | ☐ |
+| `id` | `string` |  | Unique id. | same | 3 | ☑ `unit/headlessApi` |
+| `name` | `string` |  | Name shown in the views list. | same | 3 | ☑ `unit/headlessApi` |
+| `config` | `GridConfigInput` |  | The layout applied when the view is chosen. | same | 3 | ☑ `unit/headlessApi` |
+| `readOnly?` | `boolean` |  | Built-in views passed through the `views` prop are read-only. | same | 3 | ☑ `unit/headlessApi` |
 
 **`ViewsState`** (3, `src/types.ts`)
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `views` | `GridView[]` |  | Built-in views first, then the user's own. | same | 3 | ☐ |
-| `activeViewId` | `string \| null` |  | The view currently applied, or null. | same | 3 | ☐ |
-| `defaultViewId` | `string \| null` |  | The view applied when the grid loads, or null. | same | 3 | ☐ |
+| `views` | `GridView[]` |  | Built-in views first, then the user's own. | same | 3 | ☑ `unit/headlessApi` |
+| `activeViewId` | `string \| null` |  | The view currently applied, or null. | same | 3 | ☑ `unit/headlessApi` |
+| `defaultViewId` | `string \| null` |  | The view applied when the grid loads, or null. | same | 3 | ☑ `unit/headlessApi` |
 
 **`SortItem`** (2, `src/types.ts`)
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `id` | `string` |  | The column id. | same | 3 | ☐ |
-| `desc` | `boolean` |  | `true` sorts descending, `false` ascending. | same | 3 | ☐ |
+| `id` | `string` |  | The column id. | same | 3 | ☑ `unit/headlessApi` |
+| `desc` | `boolean` |  | `true` sorts descending, `false` ascending. | same | 3 | ☑ `unit/headlessApi` |
 
 **`FilterItem`** (2, `src/types.ts`)
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `id` | `string` |  | The column id. | same | 3 | ☐ |
-| `value` | `ColumnFilterValue` |  | The filter, e.g. `{ kind: 'text', op: 'contains', value: 'ada' }`. | same | 3 | ☐ |
+| `id` | `string` |  | The column id. | same | 3 | ☑ `unit/headlessApi` |
+| `value` | `ColumnFilterValue` |  | The filter, e.g. `{ kind: 'text', op: 'contains', value: 'ada' }`. | same | 3 | ☑ `unit/headlessApi` |
 
 **`AlignmentConfig`** (2, `src/types.ts`)
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `align?` | `Align` |  | Cell content alignment. | same | 3 | ☐ |
-| `headerAlign?` | `Align` |  | Header label alignment. | same | 3 | ☐ |
+| `align?` | `Align` |  | Cell content alignment. | same | 3 | ☑ `unit/headlessApi` |
+| `headerAlign?` | `Align` |  | Header label alignment. | same | 3 | ☑ `unit/headlessApi` |
 
 **`UpdateOptions`** (2, `src/features/persistence/useGridConfig.ts`)
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `history?` | `boolean` |  | Skip the undo history (e.g. transient state). | same | 3 | ☐ |
-| `coalesceKey?` | `string` |  | Consecutive updates with the same key within 1s form one undo step (e.g. a resize drag). | same | 3 | ☐ |
+| `history?` | `boolean` |  | Skip the undo history (e.g. transient state). | same | 3 | ☑ `unit/useGridConfig` |
+| `coalesceKey?` | `string` |  | Consecutive updates with the same key within 1s form one undo step (e.g. a resize drag). | same | 3 | ☑ `unit/useGridConfig` |
 
 **`ColumnNode`** (4, `@gridwise/core`)
 
@@ -862,31 +862,31 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `id` | `string` |  |  | same | 3 | ☐ |
-| `label` | `string` |  |  | same | 3 | ☐ |
-| `meta` | `GridColumnMeta` |  |  | same | 3 | ☐ |
-| `isGroup` | `boolean` |  |  | same | 3 | ☐ |
-| `parentId` | `string \| null` |  |  | same | 3 | ☐ |
-| `def` | `ColumnDefShape` |  |  | same | 3 | ☐ |
+| `id` | `string` |  |  | same | 3 | ☑ `unit/columns` |
+| `label` | `string` |  |  | same | 3 | ☑ `unit/columns` |
+| `meta` | `GridColumnMeta` |  |  | same | 3 | ☑ `unit/columns` |
+| `isGroup` | `boolean` |  |  | same | 3 | ☑ `unit/columns` |
+| `parentId` | `string \| null` |  |  | same | 3 | ☑ `unit/columns` |
+| `def` | `ColumnDefShape` |  |  | same | 3 | ☑ `unit/columns` |
 
 **`TreeState`** (5, `src/features/tree/useTreeData.ts`)
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `model` | `TreeModel<TData>` |  |  | same | 3 | ☐ |
-| `visible` | `VisibleTree<TData>` |  |  | same | 3 | ☐ |
-| `idOf` | `(row: TData) => string` |  | Row id of any node, including filler rows. | same | 3 | ☐ |
-| `nodeById` | `Map<string, TData>` |  |  | same | 3 | ☐ |
-| `allIds` | `string[]` |  |  | same | 3 | ☐ |
+| `model` | `TreeModel<TData>` |  |  | same | 3 | ☑ `unit/createDataGrid` |
+| `visible` | `VisibleTree<TData>` |  |  | same | 3 | ☑ `unit/createDataGrid` |
+| `idOf` | `(row: TData) => string` |  | Row id of any node, including filler rows. | same | 3 | ☑ `unit/createDataGrid` |
+| `nodeById` | `Map<string, TData>` |  |  | same | 3 | ☑ `unit/createDataGrid` |
+| `allIds` | `string[]` |  |  | same | 3 | ☑ `unit/createDataGrid` |
 
 **`DataQuery`** (4, `src/features/infinite/useInfiniteRows.ts`)
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `sorting` | `SortItem[]` |  |  | same | 3 | ☐ |
-| `columnFilters` | `FilterItem[]` |  |  | same | 3 | ☐ |
-| `globalFilter` | `string` |  |  | same | 3 | ☐ |
-| `grouping` | `string[]` |  |  | same | 3 | ☐ |
+| `sorting` | `SortItem[]` |  |  | same | 3 | ☑ `unit/useInfiniteRows` |
+| `columnFilters` | `FilterItem[]` |  |  | same | 3 | ☑ `unit/useInfiniteRows` |
+| `globalFilter` | `string` |  |  | same | 3 | ☑ `unit/useInfiniteRows` |
+| `grouping` | `string[]` |  |  | same | 3 | ☑ `unit/useInfiniteRows` |
 
 **`GridTheme`** (4, `@gridwise/core`)
 
@@ -1425,14 +1425,14 @@ Same path and same name as React's, so a file can be compared with its twin at a
 | `src/components/ownElement.ts` | 16 | `src/components/ownElement.ts` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
 | `src/core/columns.ts` | 154 | `src/core/columns.ts` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
 | `src/core/features.ts` | 86 | `src/core/features.ts` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
-| `src/core/useDataGrid.ts` | 1266 | `src/core/useDataGrid.ts` | rewrite on signals, same exports and names | 3 | ☐ |
+| `src/core/useDataGrid.ts` | 1266 | `src/core/useDataGrid.ts` | rewrite on signals, same exports and names | 3 | ◐ `unit/createDataGrid`; React's tests in 4.1–4.16 |
 | `src/core/warnOnce.ts` | 10 | `src/core/warnOnce.ts` | rewrite on signals, same exports and names | 2 | ☑ `unit/useWarnOnce` |
 | `src/features/detail/DetailRow.tsx` | 58 | `src/features/detail/DetailRow.tsx` | rewrite as a Solid component | 4.11 | ☐ |
 | `src/features/detail/useMasterDetail.tsx` | 116 | `src/features/detail/useMasterDetail.tsx` | rewrite as a Solid component | 4.11 | ☐ |
 | `src/features/dnd/HeaderDndContext.tsx` | 146 | `src/features/dnd/HeaderDndContext.tsx` | rewrite as a Solid component | 4.2 | ☐ |
 | `src/features/editing/CellEditor.tsx` | 167 | `src/features/editing/CellEditor.tsx` | rewrite as a Solid component | 4.8 | ☐ |
 | `src/features/editing/editorKind.ts` | 6 | `src/features/editing/editorKind.ts` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
-| `src/features/editing/useCellEditing.ts` | 798 | `src/features/editing/useCellEditing.ts` | rewrite on signals, same exports and names | 3 | ☐ |
+| `src/features/editing/useCellEditing.ts` | 798 | `src/features/editing/useCellEditing.ts` | rewrite on signals, same exports and names | 3 | ◐ `unit/createDataGrid`; React's tests in 4.8 |
 | `src/features/export/ExportMenu.tsx` | 73 | `src/features/export/ExportMenu.tsx` | rewrite as a Solid component | 4.5 | ☐ |
 | `src/features/fill/useFillHandle.ts` | 116 | `src/features/fill/useFillHandle.ts` | rewrite on signals, same exports and names | 4.8 | ☐ |
 | `src/features/filter/ColumnFilter.tsx` | 172 | `src/features/filter/ColumnFilter.tsx` | rewrite as a Solid component | 4.3 | ☐ |
@@ -1450,15 +1450,15 @@ Same path and same name as React's, so a file can be compared with its twin at a
 | `src/features/grouping/GroupStatusRow.tsx` | 56 | `src/features/grouping/GroupStatusRow.tsx` | rewrite as a Solid component | 4.9 | ☐ |
 | `src/features/grouping/groupSelection.ts` | 18 | `src/features/grouping/groupSelection.ts` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
 | `src/features/grouping/toggleGroup.ts` | 49 | `src/features/grouping/toggleGroup.ts` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
-| `src/features/grouping/useRowGrouping.ts` | 19 | `src/features/grouping/useRowGrouping.ts` | rewrite on signals, same exports and names | 3 | ☐ |
-| `src/features/grouping/useServerGroups.ts` | 309 | `src/features/grouping/useServerGroups.ts` | rewrite on signals, same exports and names | 3 | ☐ |
+| `src/features/grouping/useRowGrouping.ts` | 19 | `src/features/grouping/useRowGrouping.ts` | rewrite on signals, same exports and names | 3 | ☑ `check:drift` |
+| `src/features/grouping/useServerGroups.ts` | 309 | `src/features/grouping/useServerGroups.ts` | rewrite on signals, same exports and names | 3 | ◐ `unit/createDataGrid`; React's tests in 4.9 |
 | `src/features/hotkeys/useGridHotkeys.ts` | 68 | `src/features/hotkeys/useGridHotkeys.ts` | rewrite on signals, same exports and names | 4.16 | ☐ |
 | `src/features/i18n/LocaleProvider.tsx` | 14 | `src/features/i18n/LocaleProvider.tsx` | rewrite as a Solid component | 4.15 | ☐ |
-| `src/features/infinite/useInfiniteRows.ts` | 181 | `src/features/infinite/useInfiniteRows.ts` | rewrite on signals, same exports and names | 3 | ☐ |
+| `src/features/infinite/useInfiniteRows.ts` | 181 | `src/features/infinite/useInfiniteRows.ts` | rewrite on signals, same exports and names | 3 | ☑ `unit/useInfiniteRows` |
 | `src/features/menu/CellMenu.tsx` | 113 | `src/features/menu/CellMenu.tsx` | rewrite as a Solid component | 4.5 | ☐ |
 | `src/features/pagination/Pager.tsx` | 75 | `src/features/pagination/Pager.tsx` | rewrite as a Solid component | 4.14 | ☐ |
-| `src/features/persistence/useGridConfig.ts` | 255 | `src/features/persistence/useGridConfig.ts` | rewrite on signals, same exports and names | 3 | ☐ |
-| `src/features/persistence/views.ts` | 111 | `src/features/persistence/views.ts` | rewrite on signals, same exports and names | 3 | ☐ |
+| `src/features/persistence/useGridConfig.ts` | 255 | `src/features/persistence/useGridConfig.ts` | rewrite on signals, same exports and names | 3 | ☑ `unit/useGridConfig` |
+| `src/features/persistence/views.ts` | 111 | `src/features/persistence/views.ts` | rewrite on signals, same exports and names | 3 | ☑ `unit/views` |
 | `src/features/pinnedRows/PinnedRows.tsx` | 82 | `src/features/pinnedRows/PinnedRows.tsx` | rewrite as a Solid component | 4.13 | ☐ |
 | `src/features/pinnedRows/useStickyStacks.ts` | 37 | `src/features/pinnedRows/useStickyStacks.ts` | rewrite on signals, same exports and names | 4.13 | ☐ |
 | `src/features/resize/ResizeHandle.tsx` | 42 | `src/features/resize/ResizeHandle.tsx` | rewrite as a Solid component | 4.2 | ☐ |
@@ -1467,15 +1467,15 @@ Same path and same name as React's, so a file can be compared with its twin at a
 | `src/features/rowDrag/useRowDrag.ts` | 313 | `src/features/rowDrag/useRowDrag.ts` | rewrite on signals, same exports and names | 4.12 | ☐ |
 | `src/features/selection/SelectionColumn.tsx` | 100 | `src/features/selection/SelectionColumn.tsx` | rewrite as a Solid component | 4.4 | ☐ |
 | `src/features/selection/SelectionSummary.tsx` | 30 | `src/features/selection/SelectionSummary.tsx` | rewrite as a Solid component | 4.4 | ☐ |
-| `src/features/selection/useRowSelection.ts` | 101 | `src/features/selection/useRowSelection.ts` | rewrite on signals, same exports and names | 3 | ☐ |
+| `src/features/selection/useRowSelection.ts` | 101 | `src/features/selection/useRowSelection.ts` | rewrite on signals, same exports and names | 3 | ☑ `unit/selection` |
 | `src/features/sort/SortIndicator.tsx` | 15 | `src/features/sort/SortIndicator.tsx` | rewrite as a Solid component | 4.2 | ☐ |
 | `src/features/tree/treeColumns.tsx` | 132 | `src/features/tree/treeColumns.tsx` | rewrite as a Solid component | 4.10 | ☐ |
-| `src/features/tree/useTreeData.ts` | 185 | `src/features/tree/useTreeData.ts` | rewrite on signals, same exports and names | 3 | ☐ |
+| `src/features/tree/useTreeData.ts` | 185 | `src/features/tree/useTreeData.ts` | rewrite on signals, same exports and names | 3 | ◐ `unit/createDataGrid`; React's tests in 4.10 |
 | `src/features/virtual/useGridVirtualizer.ts` | 85 | `src/features/virtual/useGridVirtualizer.ts` | rewrite on signals, same exports and names | 4.1 | ☐ |
-| `src/headless.ts` | 37 | `src/headless.ts` | copy, tracked by the drift check | 3 | ☐ |
+| `src/headless.ts` | 37 | `src/headless.ts` | copy, tracked by the drift check | 3 | ☑ `unit/entryExports` |
 | `src/index.ts` | 31 | `src/index.ts` | rewrite (drift `exempt`) | 2 | ◐ `unit/entryExports`; grows with each phase |
-| `src/publicTypes.ts` | 15 | `src/publicTypes.ts` | copy, tracked by the drift check | 3 | ☐ |
-| `src/reactQuery.ts` | 97 | `src/solidQuery.ts` | rewrite on signals, same exports and names | 3 | ☐ |
+| `src/publicTypes.ts` | 15 | `src/publicTypes.ts` | copy, tracked by the drift check | 3 | ☑ `types/exports` |
+| `src/reactQuery.ts` | 97 | `src/solidQuery.ts` | rewrite on signals, same exports and names | 3 | ☑ `components/SolidQueryAdapter` |
 | `src/styles.css` | 170 | `src/styles.css` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
 | `src/theme/ThemeProvider.tsx` | 30 | `src/theme/ThemeProvider.tsx` | rewrite as a Solid component | 4.15 | ☐ |
 | `src/types.ts` | 1117 | `src/types.ts` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
@@ -1510,7 +1510,7 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 | `tests/components/FilterConditions.test.tsx` | 22 | 4.3 | ☐ |
 | `tests/components/FilterDraft.test.tsx` | 13 | 4.3 | ☐ |
 | `tests/components/FitColumns.test.tsx` | 7 | 4.2 | ☐ |
-| `tests/components/HeadlessHistory.test.tsx` | 4 | 3 | ☐ |
+| `tests/components/HeadlessHistory.test.tsx` | 4 | 3 | ◐ the rest in 4.7 |
 | `tests/components/InfiniteCursor.test.tsx` | 1 | 4.14 | ☐ |
 | `tests/components/Locales.test.tsx` | 6 | 4.15 | ☐ |
 | `tests/components/MasterDetail.test.tsx` | 28 | 4.11 | ☐ |
@@ -1518,7 +1518,7 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 | `tests/components/Pagination.test.tsx` | 25 | 4.14 | ☐ |
 | `tests/components/PasteClear.test.tsx` | 8 | 4.8 | ☐ |
 | `tests/components/PinnedRows.test.tsx` | 7 | 4.13 | ☐ |
-| `tests/components/ReactQueryAdapter.test.tsx` | 1 | 3 | ☐ (the twin is `SolidQueryAdapter.test.tsx`; the name is the only change) |
+| `tests/components/ReactQueryAdapter.test.tsx` | 1 | 3 | ☑ (the twin is `SolidQueryAdapter.test.tsx`; the name is the only change) |
 | `tests/components/RowDrag.test.tsx` | 25 | 4.12 | ☐ |
 | `tests/components/RowEditing.test.tsx` | 11 | 4.8 | ☐ |
 | `tests/components/RowGrouping.test.tsx` | 26 | 4.9 | ☐ |
@@ -1528,17 +1528,17 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 | `tests/components/ToolbarControls.test.tsx` | 5 | 4.5 | ☐ |
 | `tests/components/TreeData.test.tsx` | 9 | 4.10 | ☐ |
 | `tests/components/ViewsPanel.test.tsx` | 8 | 4.7 | ☐ |
-| `tests/ssr/ssr.test.tsx` | 5 | 3, 4.1 | ☐ |
+| `tests/ssr/ssr.test.tsx` | 5 | 3, 4.1 | ◐ the rest in 4.1 |
 | `tests/unit/columns.test.ts` | 21 | 2 | ☑ `check:twins` |
 | `tests/unit/coreTypes.test.ts` | 1 | 2 | ☑ `check:twins` |
 | `tests/unit/describeFilter.test.ts` | 3 | 4.3 | ☐ |
 | `tests/unit/publicSurface.test.ts` | 3 | 2, 3 | ◐ the tests that wait are in `scripts/test-twins.json` |
 | `tests/unit/publicTypes.test.ts` | 9 | 2, 3 | ◐ the tests that wait are in `scripts/test-twins.json` |
-| `tests/unit/selection.test.ts` | 5 | 3 | ☐ |
-| `tests/unit/selectionPerf.test.ts` | 1 | 3 | ☐ |
-| `tests/unit/useGridConfig.test.ts` | 33 | 3 | ☐ |
-| `tests/unit/useInfiniteRows.test.ts` | 20 | 3 | ☐ |
-| `tests/unit/views.test.ts` | 4 | 3 | ☐ |
+| `tests/unit/selection.test.ts` | 5 | 3 | ☑ |
+| `tests/unit/selectionPerf.test.ts` | 1 | 3 | ☑ |
+| `tests/unit/useGridConfig.test.ts` | 33 | 3 | ☑ |
+| `tests/unit/useInfiniteRows.test.ts` | 20 | 3 | ☑ |
+| `tests/unit/views.test.ts` | 4 | 3 | ☑ |
 
 <details><summary><code>tests/components/ApiRenames.test.tsx</code> (11)</summary>
 
@@ -1891,9 +1891,9 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 
 <details><summary><code>tests/components/HeadlessHistory.test.tsx</code> (4)</summary>
 
-- ☐ headless filters › a filter set by an action or through the table keeps only its finished conditions
-- ☐ headless history › history undoes and redoes edits and layout changes on one timeline
-- ☐ headless history › configApi no longer exposes its internal timeline
+- ☑ headless filters › a filter set by an action or through the table keeps only its finished conditions
+- ☑ headless history › history undoes and redoes edits and layout changes on one timeline
+- ☑ headless history › configApi no longer exposes its internal timeline
 - ☐ ref undo state › canUndo and canRedo report the timeline
 
 </details>
@@ -2013,7 +2013,7 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 
 <details><summary><code>tests/components/ReactQueryAdapter.test.tsx</code> (1)</summary>
 
-- ☐ useGridInfiniteQuery › passes each page its pageIndex, also when React Query refetches every page
+- ☑ useGridInfiniteQuery › passes each page its pageIndex, also when React Query refetches every page
 
 </details>
 
@@ -2211,8 +2211,8 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 
 <details><summary><code>tests/ssr/ssr.test.tsx</code> (5)</summary>
 
-- ☐ server rendering › has no DOM globals in this environment
-- ☐ server rendering › renders a client-data grid
+- ☑ server rendering › has no DOM globals in this environment
+- ☑ server rendering › renders a client-data grid
 - ☐ server rendering › renders grouped columns, selection, theme and RTL
 - ☐ server rendering › renders a server-data grid without fetching
 - ☐ server rendering › does not touch storage while rendering on the server
@@ -2262,110 +2262,110 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 <details><summary><code>tests/unit/publicSurface.test.ts</code> (3)</summary>
 
 - ☐ the main entry exports the documented runtime API
-- ☐ the headless entry no longer exports the helpers deprecated in 0.5
-- ☐ the exported ServerGroupsApi type matches the instance (no internal tree)
+- ☑ the headless entry no longer exports the helpers deprecated in 0.5
+- ☑ the exported ServerGroupsApi type matches the instance (no internal tree)
 
 </details>
 
 <details><summary><code>tests/unit/publicTypes.test.ts</code> (9)</summary>
 
-- ☐ fetchPage accepts a function with a typed cursor
-- ☐ filter values are typed, so a bare string is a type error
-- ☐ useDataGrid options leave out props only the styled grid reads
-- ☐ configs from the grid have every field; configs you pass in may leave some out
-- ☐ defaultHotkeys and aggregations are read-only
-- ☐ 1.0 removed the deprecated prop names and filter ops
-- ☐ 1.0 no longer exports the internal helpers deprecated in 0.5
-- ☐ 1.2 pagination, pinned rows and cell menu types are public
-- ☐ 1.3 row drag and fill handle types are public
+- ☑ fetchPage accepts a function with a typed cursor
+- ☑ filter values are typed, so a bare string is a type error
+- ☑ useDataGrid options leave out props only the styled grid reads
+- ☑ configs from the grid have every field; configs you pass in may leave some out
+- ☑ defaultHotkeys and aggregations are read-only
+- ☑ 1.0 removed the deprecated prop names and filter ops
+- ☑ 1.0 no longer exports the internal helpers deprecated in 0.5
+- ☑ 1.2 pagination, pinned rows and cell menu types are public
+- ☑ 1.3 row drag and fill handle types are public
 
 </details>
 
 <details><summary><code>tests/unit/selection.test.ts</code> (5)</summary>
 
-- ☐ useRowSelection › plain click selects only that row; ctrl-click toggles; shift-click selects a range
-- ☐ useRowSelection › shift-range skips rows that are not selectable
-- ☐ useRowSelection › ignores clicks in "none" mode and on unselectable rows
-- ☐ useRowSelection › toggle with shift extends from the last anchor
-- ☐ useRowSelection › selectAllAcrossPages / setRows / clear
+- ☑ useRowSelection › plain click selects only that row; ctrl-click toggles; shift-click selects a range
+- ☑ useRowSelection › shift-range skips rows that are not selectable
+- ☑ useRowSelection › ignores clicks in "none" mode and on unselectable rows
+- ☑ useRowSelection › toggle with shift extends from the last anchor
+- ☑ useRowSelection › selectAllAcrossPages / setRows / clear
 
 </details>
 
 <details><summary><code>tests/unit/selectionPerf.test.ts</code> (1)</summary>
 
-- ☐ selection cost › checkState on an ungrouped grid does not scan the rows
+- ☑ selection cost › checkState on an ungrouped grid does not scan the rows
 
 </details>
 
 <details><summary><code>tests/unit/useGridConfig.test.ts</code> (33)</summary>
 
-- ☐ useGridConfig (uncontrolled) › starts from the default config, merged with initialConfig
-- ☐ useGridConfig (uncontrolled) › applies updates and reports each change
-- ☐ useGridConfig (uncontrolled) › ignores updaters that return the same object
-- ☐ useGridConfig (uncontrolled) › applies two updates in the same tick on top of each other
-- ☐ useGridConfig (uncontrolled) › sanitizes setConfig input
-- ☐ useGridConfig undo / redo › undoes and redoes updates
-- ☐ useGridConfig undo / redo › a new change after undo clears the redo stack
-- ☐ useGridConfig undo / redo › undo and redo are no-ops on empty stacks
-- ☐ useGridConfig undo / redo › keeps at most 50 undo steps by default
-- ☐ useGridConfig undo / redo › honours a custom historyLimit
-- ☐ useGridConfig undo / redo › updates with history: false are not undoable
-- ☐ useGridConfig undo / redo › setConfig and reset are undoable; reset keeps the sidebar state
-- ☐ useGridConfig undo / redo › setConfig from storage is not undoable
-- ☐ useGridConfig undo / redo > coalescing › merges same-key updates within 1s into one undo step
-- ☐ useGridConfig undo / redo > coalescing › the 1s window slides with each update
-- ☐ useGridConfig undo / redo > coalescing › starts a new step after 1s of inactivity
-- ☐ useGridConfig undo / redo > coalescing › does not coalesce different keys or un-keyed updates
-- ☐ useGridConfig undo / redo > coalescing › an edit in between (which clears layout redo) breaks the coalescing run
-- ☐ useGridConfig undo / redo > coalescing › undo breaks the coalescing run
-- ☐ useGridConfig persistence › debounces writes and stores only the latest config
-- ☐ useGridConfig persistence › honours persistWait and the default "config" key
-- ☐ useGridConfig persistence › stores a change still waiting to be saved when the grid unmounts
-- ☐ useGridConfig persistence › stores nothing on unmount when nothing changed
-- ☐ useGridConfig persistence › persists undo and redo too
-- ☐ useGridConfig persistence › loads, migrates and sanitizes a stored config from a sync adapter
-- ☐ useGridConfig persistence › is not hydrated until an async adapter resolves
-- ☐ useGridConfig persistence › hydrates with defaults when the adapter rejects or holds invalid JSON
-- ☐ useGridConfig (controlled) › renders the config prop and reports changes without applying them
-- ☐ useGridConfig (controlled) › sanitizes the controlled config
-- ☐ useGridConfig (controlled) › supports undo when the parent applies every change
-- ☐ useGridConfig (controlled) › reports a stored config to the parent instead of applying it
-- ☐ library schema migrations › imported, applied and API configs from an older schema are all upgraded (an app may pass back a saved config)
-- ☐ library schema migrations › the app's migrate receives a config already in the current library format
+- ☑ useGridConfig (uncontrolled) › starts from the default config, merged with initialConfig
+- ☑ useGridConfig (uncontrolled) › applies updates and reports each change
+- ☑ useGridConfig (uncontrolled) › ignores updaters that return the same object
+- ☑ useGridConfig (uncontrolled) › applies two updates in the same tick on top of each other
+- ☑ useGridConfig (uncontrolled) › sanitizes setConfig input
+- ☑ useGridConfig undo / redo › undoes and redoes updates
+- ☑ useGridConfig undo / redo › a new change after undo clears the redo stack
+- ☑ useGridConfig undo / redo › undo and redo are no-ops on empty stacks
+- ☑ useGridConfig undo / redo › keeps at most 50 undo steps by default
+- ☑ useGridConfig undo / redo › honours a custom historyLimit
+- ☑ useGridConfig undo / redo › updates with history: false are not undoable
+- ☑ useGridConfig undo / redo › setConfig and reset are undoable; reset keeps the sidebar state
+- ☑ useGridConfig undo / redo › setConfig from storage is not undoable
+- ☑ useGridConfig undo / redo > coalescing › merges same-key updates within 1s into one undo step
+- ☑ useGridConfig undo / redo > coalescing › the 1s window slides with each update
+- ☑ useGridConfig undo / redo > coalescing › starts a new step after 1s of inactivity
+- ☑ useGridConfig undo / redo > coalescing › does not coalesce different keys or un-keyed updates
+- ☑ useGridConfig undo / redo > coalescing › an edit in between (which clears layout redo) breaks the coalescing run
+- ☑ useGridConfig undo / redo > coalescing › undo breaks the coalescing run
+- ☑ useGridConfig persistence › debounces writes and stores only the latest config
+- ☑ useGridConfig persistence › honours persistWait and the default "config" key
+- ☑ useGridConfig persistence › stores a change still waiting to be saved when the grid unmounts
+- ☑ useGridConfig persistence › stores nothing on unmount when nothing changed
+- ☑ useGridConfig persistence › persists undo and redo too
+- ☑ useGridConfig persistence › loads, migrates and sanitizes a stored config from a sync adapter
+- ☑ useGridConfig persistence › is not hydrated until an async adapter resolves
+- ☑ useGridConfig persistence › hydrates with defaults when the adapter rejects or holds invalid JSON
+- ☑ useGridConfig (controlled) › renders the config prop and reports changes without applying them
+- ☑ useGridConfig (controlled) › sanitizes the controlled config
+- ☑ useGridConfig (controlled) › supports undo when the parent applies every change
+- ☑ useGridConfig (controlled) › reports a stored config to the parent instead of applying it
+- ☑ library schema migrations › imported, applied and API configs from an older schema are all upgraded (an app may pass back a saved config)
+- ☑ library schema migrations › the app's migrate receives a config already in the current library format
 
 </details>
 
 <details><summary><code>tests/unit/useInfiniteRows.test.ts</code> (20)</summary>
 
-- ☐ useInfiniteRows › passes groupKeys: [] to fetchPage by default
-- ☐ useInfiniteRows › does not fetch when enabled is false
-- ☐ useInfiniteRows › is idle and never fetches without fetchPage
-- ☐ useInfiniteRows › loads the first page with the query, page size and an abort signal
-- ☐ useInfiniteRows › loads the next page from the previous cursor and appends rows
-- ☐ useInfiniteRows › does not send a second request while one is in flight
-- ☐ useInfiniteRows › stops at the end of the data
-- ☐ useInfiniteRows › treats an undefined nextCursor as the end too
-- ☐ useInfiniteRows › aborts the in-flight request and restarts from the first page when the query changes
-- ☐ useInfiniteRows › drops a stale page even when the fetcher ignores the abort signal and resolves first
-- ☐ useInfiniteRows › aborts a "load more" request when the query changes and resets the cursor
-- ☐ useInfiniteRows › does not refetch for an equal query with a new identity
-- ☐ useInfiniteRows › aborts the in-flight request on unmount
-- ☐ useInfiniteRows › reports errors, blocks fetchNextPage and retries the first page
-- ☐ useInfiniteRows › retries the failed next page, keeping loaded rows
-- ☐ useInfiniteRows › ignores an error from an aborted request
-- ☐ useInfiniteRows › refresh reloads from the first page
-- ☐ useInfiniteRows › keeps the previous totalCount when a page omits it
-- ☐ useInfiniteRows: pageIndex › infinite scroll passes how many pages have loaded as pageIndex
-- ☐ useInfiniteRows: pageIndex › paged mode replaces the rows with the page asked for and passes its known cursor
+- ☑ useInfiniteRows › passes groupKeys: [] to fetchPage by default
+- ☑ useInfiniteRows › does not fetch when enabled is false
+- ☑ useInfiniteRows › is idle and never fetches without fetchPage
+- ☑ useInfiniteRows › loads the first page with the query, page size and an abort signal
+- ☑ useInfiniteRows › loads the next page from the previous cursor and appends rows
+- ☑ useInfiniteRows › does not send a second request while one is in flight
+- ☑ useInfiniteRows › stops at the end of the data
+- ☑ useInfiniteRows › treats an undefined nextCursor as the end too
+- ☑ useInfiniteRows › aborts the in-flight request and restarts from the first page when the query changes
+- ☑ useInfiniteRows › drops a stale page even when the fetcher ignores the abort signal and resolves first
+- ☑ useInfiniteRows › aborts a "load more" request when the query changes and resets the cursor
+- ☑ useInfiniteRows › does not refetch for an equal query with a new identity
+- ☑ useInfiniteRows › aborts the in-flight request on unmount
+- ☑ useInfiniteRows › reports errors, blocks fetchNextPage and retries the first page
+- ☑ useInfiniteRows › retries the failed next page, keeping loaded rows
+- ☑ useInfiniteRows › ignores an error from an aborted request
+- ☑ useInfiniteRows › refresh reloads from the first page
+- ☑ useInfiniteRows › keeps the previous totalCount when a page omits it
+- ☑ useInfiniteRows: pageIndex › infinite scroll passes how many pages have loaded as pageIndex
+- ☑ useInfiniteRows: pageIndex › paged mode replaces the rows with the page asked for and passes its known cursor
 
 </details>
 
 <details><summary><code>tests/unit/views.test.ts</code> (4)</summary>
 
-- ☐ useViews › lists built-in views as read-only and persists only user views
-- ☐ useViews › applies a view and reports modifications against the current config
-- ☐ useViews › loads stored user views
-- ☐ useViews › cannot remove a built-in view through the hook
+- ☑ useViews › lists built-in views as read-only and persists only user views
+- ☑ useViews › applies a view and reports modifications against the current config
+- ☑ useViews › loads stored user views
+- ☑ useViews › cannot remove a built-in view through the hook
 
 </details>
 

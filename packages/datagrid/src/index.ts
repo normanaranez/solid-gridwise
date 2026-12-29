@@ -5,6 +5,8 @@
  * every public type. Import `@gridwise/solid/styles.css` once in your app.
  */
 export { DataGrid } from './DataGrid';
+export { createDataGrid } from './core/useDataGrid';
+export type { DataGridInstance, GridActions, DataState, UseDataGridOptions } from './core/useDataGrid';
 export type * from './publicTypes';
 
 export { themes, defaultTheme, materialTheme, antdTheme, bootstrapTheme, chakraTheme, shadcnTheme } from '@gridwise/core';
