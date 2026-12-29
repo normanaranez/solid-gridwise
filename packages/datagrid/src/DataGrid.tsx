@@ -1,33 +1,48 @@
 import { createComputed, createEffect, createMemo, createSignal, For, Match, mergeProps, on, onCleanup, onMount, Show, Switch, children, untrack, type JSX, type Ref } from 'solid-js';
 import { isServer } from 'solid-js/web';
 import type { RowData } from '@tanstack/solid-table';
-import type { Align, DataGridProps, DataGridRef, GridColumn, GridColumnDef, GridLocale } from './types';
+import { createFormatForDisplay } from '@tanstack/solid-hotkeys';
+import type { Align, DataGridProps, DataGridRef, ExportOptions, GridColumn, GridColumnDef, GridLocale, SidebarTab } from './types';
 import type { TreeState } from './features/tree/useTreeData';
 import { action } from './core/action';
 import { createDataGrid } from './core/useDataGrid';
 import { isSystemColumn } from './core/columns';
 import {
+  buildExportHeaderRows,
   countVisible,
   defaultTheme,
+  exportCsv,
+  filterSelected,
   fitWidths,
   getCopyValue,
+  getExportValue,
   innerWidth,
   isServerNode,
   mergeBounds,
+  mergeExportOptions,
   parseConfig,
+  pickExportColumns,
   rangeToMatrix,
+  resolveHotkeys,
+  resolveSidebarTabs,
   resolveTheme,
   themeToCssVars,
   toTsv,
   TREE_COLUMN_ID,
   writeClipboard,
+  type ExportTable,
   type NavigationKey,
 } from '@gridwise/core';
 import { ownElement } from './components/ownElement';
 import { GridUiContext, type ElementRef, type GridUiContextValue } from './components/GridContext';
 import type { ColumnLayout } from './components/layout';
 import { px } from './components/px';
+import { useWarnOnce } from './core/warnOnce';
 import { Header } from './components/Header/Header';
+import { Toolbar } from './components/Toolbar/Toolbar';
+import { ColumnsSidebar } from './components/Sidebar/ColumnsSidebar';
+import { ShortcutsDialog } from './components/Overlay/ShortcutsDialog';
+import { CellMenu, type CellMenuTarget } from './features/menu/CellMenu';
 import { FilterChips } from './features/filter/FilterChips';
 import { LOADING_MORE_ROWS, VirtualBody } from './components/Body/VirtualBody';
 import { Empty, ErrorState, Loading } from './components/Overlay/Overlays';
@@ -40,6 +55,15 @@ import { ColumnDndContext } from './features/dnd/HeaderDndContext';
 import { useStickyStacks } from './features/pinnedRows/useStickyStacks';
 import { LocaleProvider } from './features/i18n/LocaleProvider';
 import { useThemeContext } from './theme/ThemeProvider';
+
+const INTERACTIVE =
+  '[data-dg-detail], .dg-editor-wrap, input, select, textarea, button, a[href], [contenteditable="true"], [tabindex]:not([role="gridcell"]):not([role="grid"]):not([role="treegrid"])';
+/** Whether an event is about the grid's cells, not about a control or header inside the grid. */
+function isGridTarget(target: EventTarget | null, grid: HTMLElement): boolean {
+  if (!(target instanceof HTMLElement) || !grid.contains(target)) return false;
+  const hit = target.closest(INTERACTIVE);
+  return !hit || !grid.contains(hit);
+}
 
 function sumSizes<TData extends RowData>(cols: GridColumn<TData>[]): number {
   let s = 0;
@@ -98,6 +122,25 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
   const { table } = grid;
   const rows = () => grid.rows;
   const data = () => grid.data;
+
+  /* ------------------------------- sidebar ------------------------------- */
+
+  const sidebarTabs = createMemo(() => resolveSidebarTabs(props.sidebar));
+  // With every tab off there is nothing to show, so there is no sidebar.
+  const sidebarEnabled = createMemo(() => (props.sidebar?.enabled ?? true) && sidebarTabs().length > 0);
+  // The panel shown lives here, not in the sidebar, so `ref.openSidebar(tab)` can choose it.
+  const [chosenTab, setSidebarTab] = createSignal<SidebarTab | undefined>(untrack(() => props.sidebar?.defaultTab));
+  // A chosen tab that is off falls back to the first one shown.
+  const sidebarTab = createMemo((): SidebarTab => {
+    const chosen = chosenTab();
+    return chosen && sidebarTabs().includes(chosen) ? chosen : (sidebarTabs()[0] ?? 'columns');
+  });
+  // The app's control that opened the sidebar gets focus back when there is no button strip.
+  let sidebarOpener: HTMLElement | null = null;
+  useWarnOnce(
+    () => props.toolbarControls?.sidebarToggle !== undefined,
+    () => '[DataGrid] toolbarControls.sidebarToggle is deprecated and does nothing: the sidebar has its own buttons. Use ref.openSidebar() for your own control.',
+  );
 
   /* -------------------------------- theme -------------------------------- */
 
@@ -405,6 +448,82 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
     return text;
   });
 
+  /* -------------------------------- export ------------------------------- */
+
+  const [exportProgress, setExportProgress] = createSignal<{ loaded: number; total?: number } | null>(null);
+  const [exportMenuOpen, setExportMenuOpen] = createSignal(false);
+  let exportAbort: AbortController | null = null;
+
+  const exportData = action(async (given: ExportOptions): Promise<void> => {
+    // Read before the first `await`: the export is of the grid as it is now.
+    const { getRowId, fetchAllForExport, isRowSelectable } = props;
+    const { config } = grid;
+    const exportOptions = mergeExportOptions(given, props.exportDefaults);
+    const { isServer: serverData } = data();
+    const scope = exportOptions.scope ?? (serverData ? 'loaded' : 'all');
+    const cols = pickExportColumns(navColumns(), table.getAllLeafColumns().filter((c) => !isSystemColumn(c.id)), exportOptions.columns);
+    const leaves = cols.map((c) => {
+      const path: { id: string; label: string }[] = [];
+      let node = grid.columnIndex.get(c.id);
+      while (node) {
+        path.unshift({ id: node.id, label: grid.getLabel(node.id) });
+        node = node.parentId ? grid.columnIndex.get(node.parentId) : undefined;
+      }
+      return { id: c.id, path };
+    });
+    const headerRows = buildExportHeaderRows(leaves);
+    const columns = cols.map((c) => ({ id: c.id, label: grid.getLabel(c.id), width: c.getSize() }));
+
+    let originals: TData[];
+    // "Select all" across pages: the selected rows include ones that are not loaded. A group's or a tree's are not
+    // fetched: the selection can't tell which of them were unticked with their group or parent.
+    const selection = grid.selection.state;
+    const allSelected = scope === 'selected' && selection.mode === 'all';
+    const fetchSelected = allSelected && !grid.serverGroups && !grid.tree;
+    if ((scope === 'all' || fetchSelected) && serverData && fetchAllForExport) {
+      const controller = new AbortController();
+      exportAbort = controller;
+      setExportProgress({ loaded: 0 });
+      try {
+        originals = await fetchAllForExport({
+          sorting: config.sorting,
+          columnFilters: config.columnFilters,
+          globalFilter: config.globalFilter ?? '',
+          signal: controller.signal,
+          onProgress: (loaded, total) => void setExportProgress(total === undefined ? { loaded } : { loaded, total }),
+        });
+      } finally {
+        setExportProgress(null);
+        exportAbort = null;
+      }
+      if (controller.signal.aborted) return;
+      if (allSelected) originals = filterSelected(originals, selection, getRowId);
+    } else if (grid.serverGroups) {
+      // Server grouping: loaded rows, whether their group is open or not.
+      originals = scope === 'selected' ? grid.selection.selectedRows() : grid.serverGroups.loadedRows();
+    } else if (scope === 'selected') {
+      originals = dataRowsInOrder().filter((r) => grid.selection.isSelected(r.id)).map((r) => r.original);
+    } else {
+      originals = dataRowsInOrder().map((r) => r.original);
+    }
+    if (allSelected && isRowSelectable) originals = originals.filter((o) => isRowSelectable(o));
+
+    const exportTable: ExportTable = {
+      headerRows,
+      columns,
+      rows: originals.map((o, i) => cols.map((c) => getExportValue(c.accessorFn ? c.accessorFn(o, i) : undefined, o, c.columnDef.meta))),
+    };
+    const fileName = exportOptions.fileName ?? 'export';
+    const includeHeaders = exportOptions.includeHeaders ?? true;
+    if (exportOptions.format === 'xlsx') {
+      const { exportExcel } = await import('@gridwise/core/export-excel');
+      await exportExcel(exportTable, fileName, includeHeaders, exportOptions.sheetName);
+    } else {
+      exportCsv(exportTable, fileName, includeHeaders, { delimiter: exportOptions.csvDelimiter, decimal: exportOptions.csvDecimal });
+    }
+    untrack(() => props.onExport)?.({ ...exportOptions, scope });
+  });
+
   /* ------------------------------- autosize ------------------------------ */
 
   const autosize = action((columnIds?: string[]) => {
@@ -490,12 +609,47 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
       grid.actions.setAlign(id, focusedHeader() && isGroup ? 'header' : 'cell', align);
     });
 
-  // Each later group adds its own: search, sidebar and help (4.5), export (4.6), clear and fill
-  // (4.8).
+  const searchRef: { current: HTMLInputElement | null } = { current: null };
+  const [shortcutsOpen, setShortcutsOpen] = createSignal(false);
+  const [cellMenu, setCellMenu] = createSignal<CellMenuTarget | null>(null);
+  const cellContextMenu = createMemo(() => !!props.cellContextMenu);
+  // The ContextMenu key and Shift+F10 open the cell menu on the focused cell, as a right-click would.
+  createEffect(() => {
+    const el = scrollRef.current;
+    if (!el || !cellContextMenu()) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!(e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey))) return;
+      if (!isGridTarget(e.target, el) || grid.editing.active) return;
+      const f = table.getFocusedCell();
+      const anchor = f
+        ? ownElement(el, `[data-row-id="${CSS.escape(f.row.id)}"] [role="gridcell"][data-col-id="${CSS.escape(f.column.id)}"]`)
+        : null;
+      if (!f || !anchor) return;
+      e.preventDefault();
+      setCellMenu({ rowId: f.row.id, columnId: f.column.id, anchor });
+    };
+    el.addEventListener('keydown', onKeyDown);
+    onCleanup(() => el.removeEventListener('keydown', onKeyDown));
+  });
+
+  const format = createFormatForDisplay();
+  const bindings = createMemo(() => resolveHotkeys(props.hotkeys));
+  const formatHotkey = (name: string) => {
+    const k = bindings()[name as keyof ReturnType<typeof bindings>];
+    return k && props.hotkeys?.enabled !== false ? format(k as Parameters<typeof format>[0]) : undefined;
+  };
+
+  // Clear and fill arrive with editing (4.8).
   useGridHotkeys(rootRef, scrollRef, () => props.hotkeys, {
     navigate,
     actions: {
       copy: () => void copySelection(),
+      focusSearch: () => searchRef.current?.focus(),
+      toggleSidebar: action(() => {
+        if (sidebarEnabled()) grid.actions.toggleSidebar();
+      }),
+      export: () => void setExportMenuOpen(true),
+      help: () => void setShortcutsOpen(true),
       selectAll: action(() => table.selectAllCells()),
       toggleRowSelection: action(() => {
         const cell = table.getFocusedCell();
@@ -526,8 +680,8 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
   /* ------------------------------ ref API -------------------------------- */
 
   // Handed over while the grid is created, as Solid does with elements, so it is there in the app's `onMount` and
-  // effects (docs/DECISIONS.md S8). Still to come, each with its group: openSidebar and
-  // openShortcuts (4.5), exportData (4.6), and the detail panels' setDetailExpanded, expandAll and collapseAll (4.11).
+  // effects (docs/DECISIONS.md S8). Still to come with the detail panels (4.11):
+  // setDetailExpanded, and their expandAll and collapseAll.
   const handOver = () => {
     const api: Partial<DataGridRef<TData>> = {
       getConfig: action(() => grid.config),
@@ -552,6 +706,14 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
       setSearch: action((text) => grid.actions.setGlobalFilter(text)),
       autosizeColumns: autosize,
       sizeColumnsToFit: () => fitToWidth(true),
+      exportData,
+      openSidebar: action((tab) => {
+        if (!sidebarEnabled()) return;
+        sidebarOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        if (tab) setSidebarTab(tab);
+        grid.actions.toggleSidebar(true);
+      }),
+      openShortcuts: () => void setShortcutsOpen(true),
       closeSidebar: action(() => grid.actions.toggleSidebar(false)),
       views: grid.views,
       setPagination: action((next) => grid.pagination?.setPagination(next)),
@@ -589,10 +751,25 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
     props,
     rootRef,
     scrollRef,
+    searchRef,
     rowVirtualizer,
     columnVirtualizer,
     focusCell,
     autosize,
+    sizeColumnsToFit: () => fitToWidth(true),
+    openCellMenu: (target) => void setCellMenu(target),
+    copyRange: (withHeaders) => void copySelection(withHeaders),
+    exportData,
+    get exportProgress() {
+      return exportProgress();
+    },
+    cancelExport: () => exportAbort?.abort(),
+    get exportMenuOpen() {
+      return exportMenuOpen();
+    },
+    setExportMenuOpen: (open) => void setExportMenuOpen(open),
+    openShortcuts: () => void setShortcutsOpen(true),
+    formatHotkey,
     get portal() {
       return portalRef.current;
     },
@@ -641,6 +818,25 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
   const dataRowCount = () =>
     grid.pagination?.rowCount ?? (grid.tree || grid.serverGroups ? rows().length : (data().totalCount ?? rows().length));
 
+  // A function, which JSX takes too: the built-in toolbar is made where the app puts it, inside the grid's context, and
+  // not at all when the app leaves it out.
+  const BuiltInToolbar = () => (
+    <Toolbar controls={props.toolbarControls} viewsEnabled={!!props.storage || !!props.views?.length || sidebarTabs().includes('views')} />
+  );
+  const defaultToolbar = createMemo(() => ((props.showToolbar ?? true) ? (BuiltInToolbar as unknown as JSX.Element) : null));
+
+  const sidebarLeft = () => props.sidebar?.position === 'left';
+  const Sidebar = () => (
+    <ColumnsSidebar
+      options={props.sidebar}
+      tabs={sidebarTabs()}
+      open={!!grid.config.sidebarOpen}
+      tab={sidebarTab()}
+      onTabChange={(tab) => void setSidebarTab(tab)}
+      returnFocus={() => (sidebarOpener?.isConnected ? sidebarOpener : scrollElement)}
+    />
+  );
+
   /** The app's loading state, or skeleton rows. */
   const InitialLoading = () => {
     const custom = children(() => props.loadingState);
@@ -673,6 +869,7 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
           // border-box: the root has a border, and an app without a CSS reset would make '100%' overflow by 2px.
           style={{ ...(cssVars() as JSX.CSSProperties), height: px(props.height ?? 480), width: px(props.width ?? '100%'), 'box-sizing': 'border-box' }}
         >
+          {props.toolbar ? props.toolbar(defaultToolbar()) : defaultToolbar()}
           <ColumnDndContext axis="horizontal" onMove={(activeId, overId) => grid.actions.moveColumn(activeId, overId)} getLabel={grid.getLabel}>
           <FilterChips />
           <Show when={offerAllPages()}>
@@ -692,6 +889,9 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
             </div>
           </Show>
           <div class="flex min-h-0 flex-1">
+            <Show when={sidebarEnabled() && sidebarLeft()}>
+              <Sidebar />
+            </Show>
             <div
               ref={scrollElement}
               role={grid.tree || grid.grouped ? 'treegrid' : 'grid'}
@@ -731,6 +931,9 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
                 <ErrorState error={data().error} retry={() => data().retry()} render={props.errorState} />
               </Show>
             </div>
+            <Show when={sidebarEnabled() && !sidebarLeft()}>
+              <Sidebar />
+            </Show>
           </div>
           </ColumnDndContext>
           <div class="flex items-center justify-between border-t border-dg-border px-2 py-1 text-xs text-dg-muted" aria-live="polite">
@@ -748,6 +951,8 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
             </span>
           </div>
           <div ref={portalElement} />
+          <ShortcutsDialog open={shortcutsOpen()} onClose={() => setShortcutsOpen(false)} />
+          <Show when={cellMenu()} keyed>{(target) => <CellMenu target={target} onClose={() => setCellMenu(null)} />}</Show>
         </div>
       </GridUiContext.Provider>
     </LocaleProvider>

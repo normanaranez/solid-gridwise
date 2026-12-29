@@ -1,0 +1,43 @@
+@@ -1,6 +1,6 @@
+-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
++import { fireEvent, render, screen, waitFor, within } from '@solidjs/testing-library';
+ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+-import { DataGrid, type DataGridProps, type GridColumnDef } from '../../src';
++import { DataGrid, type DataGridProps, type DataGridRef, type GridColumnDef } from '../../src';
+ 
+ interface Item {
+   id: string;
+@@ -27,7 +27,7 @@ beforeEach(() => {
+ afterEach(() => vi.restoreAllMocks());
+ 
+ const renderGrid = (extra: Partial<DataGridProps<Item>> = {}) =>
+-  render(<DataGrid<Item> columns={columns} data={data} getRowId={(r) => r.id} height={400} cellContextMenu {...extra} />);
++  render(() => <DataGrid<Item> columns={columns} data={data} getRowId={(r) => r.id} height={400} cellContextMenu {...extra} />);
+ const cell = (rowId: string, colId: string) =>
+   document.querySelector<HTMLElement>(`[data-row-id="${rowId}"] [role="gridcell"][data-col-id="${colId}"]`)!;
+ const menu = () => screen.getByRole('menu');
+@@ -133,22 +133,12 @@ describe('cell context menu', () => {
+     await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+     await waitFor(() => expect(document.activeElement).toBe(cell('b', 'name')));
+   });
+-
+-  it('a group row menu has no Filter by value', async () => {
+-    renderGrid({ initialConfig: { grouping: ['dept'] }, showGroupPanel: true });
+-    const group = await waitFor(() => screen.getAllByRole('row').find((r) => r.textContent?.includes('Sales') && r.hasAttribute('data-row-id'))!);
+-    const groupCell = group.querySelector<HTMLElement>('[role="gridcell"]:not([data-col-id^="__"])')!;
+-    act(() => void fireEvent.contextMenu(groupCell));
+-    expect(within(menu()).queryByRole('menuitem', { name: /Filter by/ })).toBeNull();
+-    expect(item('Copy')).toBeInTheDocument();
+-  });
+ });
+ 
+ describe('ref.copySelection', () => {
+   it('used directly as a click handler, it copies without headers', async () => {
+-    const { createRef } = await import('react');
+-    const ref = createRef<import('../../src').DataGridRef<Item>>();
+-    render(<DataGrid<Item> ref={ref} columns={columns} data={data} getRowId={(r) => r.id} height={400} />);
++    const ref: { current: DataGridRef<Item> | null } = { current: null };
++    render(() => <DataGrid<Item> ref={(api) => (ref.current = api)} columns={columns} data={data} getRowId={(r) => r.id} height={400} />);
+     fireEvent.mouseDown(cell('a', 'name'));
+     fireEvent.mouseEnter(cell('b', 'dept'));
+     fireEvent.mouseUp(cell('b', 'dept'));

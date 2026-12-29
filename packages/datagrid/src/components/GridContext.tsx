@@ -2,7 +2,8 @@ import { createContext, useContext } from 'solid-js';
 import type { RowData } from '@tanstack/solid-table';
 import type { Virtualizer } from '@tanstack/solid-virtual';
 import type { DataGridInstance } from '../core/useDataGrid';
-import type { ClassNameSlot, DataGridProps } from '../types';
+import type { CellMenuTarget } from '../features/menu/CellMenu';
+import type { ClassNameSlot, DataGridProps, ExportOptions } from '../types';
 import type { ColumnLayout } from './layout';
 
 /** An element of the grid, null until it is in the page. Reading it in an effect follows it. */
@@ -17,6 +18,8 @@ export interface GridUiContextValue<TData extends RowData = RowData> {
   props: DataGridProps<TData>;
   rootRef: ElementRef<HTMLDivElement>;
   scrollRef: ElementRef<HTMLDivElement>;
+  /** The quick search box, for its shortcut. */
+  searchRef: { current: HTMLInputElement | null };
   /** Where popovers and live regions go, inside the grid so its theme applies. Null until the grid is in the page. */
   portal: HTMLElement | null;
   layout: ColumnLayout<TData>;
@@ -35,6 +38,20 @@ export interface GridUiContextValue<TData extends RowData = RowData> {
   focusCell: (rowId: string, columnId: string) => void;
   /** Sizes columns to their content; every column without ids. */
   autosize: (columnIds?: string[]) => void;
+  sizeColumnsToFit: () => void;
+  /** Opens the grid's menu on a cell (`cellContextMenu`). */
+  openCellMenu: (target: CellMenuTarget) => void;
+  /** Copies the selected cells. */
+  copyRange: (withHeaders: boolean) => void;
+  exportData: (options: ExportOptions) => Promise<void>;
+  /** How far a server-wide export is; null when none runs. */
+  exportProgress: { loaded: number; total?: number } | null;
+  cancelExport: () => void;
+  exportMenuOpen: boolean;
+  setExportMenuOpen: (open: boolean) => void;
+  openShortcuts: () => void;
+  /** A shortcut as the user's platform writes it, e.g. `⌘⇧L`. Undefined when it is off. */
+  formatHotkey: (action: string) => string | undefined;
 }
 
 export const GridUiContext = createContext<GridUiContextValue>();

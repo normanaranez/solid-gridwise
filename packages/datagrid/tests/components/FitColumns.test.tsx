@@ -1,4 +1,4 @@
-import { render, waitFor } from '@solidjs/testing-library';
+import { fireEvent, render, screen, waitFor, within } from '@solidjs/testing-library';
 import { describe, expect, it } from 'vitest';
 import { DataGrid, type DataGridProps, type DataGridRef, type GridColumnDef } from '../../src';
 import { act } from '../helpers/hooks';
@@ -85,5 +85,14 @@ describe('size columns to fit', () => {
     await waitFor(() => expect(width('age')).toBe(300));
     act(() => ref.current!.setConfig({ columnVisibility: { age: false } }));
     await waitFor(() => expect(width('name') + width('email')).toBe(WIDTH));
+  });
+
+  it('the header menu’s "Size columns to fit" fits the columns, and undo restores the widths', async () => {
+    const ref = renderGrid();
+    fireEvent.click(screen.getByRole('button', { name: 'Name column menu' }));
+    fireEvent.click(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Size columns to fit' }));
+    expect(width('name') + width('email') + width('age')).toBe(WIDTH);
+    act(() => ref.current!.undo());
+    expect([width('name'), width('email'), width('age')]).toEqual([100, 200, 100]);
   });
 });

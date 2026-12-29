@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { drag, header, leafOrder, openExample } from './helpers';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { drag, exampleSection, header, leafOrder, openExample } from './helpers';
 
 // Solid-only: what React gets from the older dnd-kit and this grid rebuilds on the newer one (docs/DECISIONS.md S12).
 
@@ -124,4 +124,51 @@ test('a cell keeps focus when undo moves its row and its column', async ({ page 
   await page.keyboard.press('Control+z');
   await expect.poll(async () => (await leafOrder(grid))[0]).toBe('firstName');
   expect(await focused()).toBe(`${id} firstName`);
+});
+
+/** The columns and groups at the top level of the sidebar's tree. */
+const sidebarOrder = (section: Locator) =>
+  section.locator('[data-dg-sidebar] [role="tabpanel"] ul').first().evaluate((ul) => [...ul.children].map((li) => li.getAttribute('aria-label')));
+
+// Email is one line high; the groups Name and Work beside it are several. As in React, what counts is which centre is
+// nearest to the dragged title, not what the pointer is over and not the height of the dragged group.
+for (const [name, dy, expected] of [
+  ['Email', 30, ['Name', 'Email', 'Work']],
+  ['Email', 60, ['Name', 'Work', 'Email']],
+  ['Name', 40, ['Name', 'Email', 'Work']],
+  ['Name', 105, ['Email', 'Name', 'Work']],
+  ['Work', -20, ['Name', 'Work', 'Email']],
+] as const) {
+  test(`dragging ${name} ${dy}px in the sidebar gives ${expected.join(', ')}`, async ({ page }) => {
+    await openExample(page, '/features/sidebar', 'Sidebar');
+    const section = exampleSection(page, 'Sidebar');
+    const said = await recordAnnouncements(page);
+    const grip = section.getByRole('button', { name: `Move ${name}`, exact: true });
+    await grip.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    const box = (await grip.boundingBox())!;
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x, y + Math.sign(dy) * 8, { steps: 2 });
+    await page.mouse.move(x, y + dy, { steps: 6 });
+    await page.waitForTimeout(100);
+    await page.mouse.up();
+    await expect.poll(async () => (await said()).at(-1)).toMatch(/dropped/i);
+    await page.waitForTimeout(100);
+    expect((await sidebarOrder(section)).slice(0, 3)).toEqual(expected);
+  });
+}
+
+test('the sidebar moves a column with the keyboard', async ({ page }) => {
+  await openExample(page, '/features/sidebar', 'Sidebar');
+  const section = exampleSection(page, 'Sidebar');
+  const said = await recordAnnouncements(page);
+  const grip = section.getByRole('button', { name: 'Move Email', exact: true });
+  await grip.focus();
+  await page.keyboard.press('Space');
+  await expect.poll(async () => (await said()).length).toBe(1);
+  await page.keyboard.press('ArrowDown');
+  await expect.poll(async () => (await said()).at(-1)).toContain('Work');
+  await page.keyboard.press('Space');
+  await expect.poll(async () => (await sidebarOrder(section)).slice(0, 3)).toEqual(['Name', 'Work', 'Email']);
 });

@@ -51,9 +51,16 @@ export function Cell<TData extends RowData>(props: { cell: GridCell<TData> }) {
       }}
       onClick={(e) => ui.props.onCellClick?.({ row: props.cell.row, columnId, value: value(), event: e })}
       onContextMenu={(e) => {
-        if (!ui.props.onCellContextMenu) return;
-        e.preventDefault();
-        ui.props.onCellContextMenu({ row: props.cell.row, columnId, value: value(), event: e });
+        if (ui.props.onCellContextMenu) {
+          e.preventDefault();
+          ui.props.onCellContextMenu({ row: props.cell.row, columnId, value: value(), event: e });
+        }
+        if (ui.props.cellContextMenu && !isSystemColumn(columnId)) {
+          e.preventDefault();
+          // Outside the selected range, the menu is about this cell: make it the focused one.
+          if (!selected()) ui.grid.table.setFocusedCell(props.cell.row.id, columnId);
+          ui.openCellMenu({ rowId: props.cell.row.id, columnId, anchor: e.currentTarget });
+        }
       }}
       class={`dg-cell flex shrink-0 items-center overflow-hidden border-e border-b border-dg-border ${justify[align()]} ${ui.classNames.cell ?? ''}`}
       // A variable, not background-color, so the stylesheet can still paint hover, selection and ranges over it.

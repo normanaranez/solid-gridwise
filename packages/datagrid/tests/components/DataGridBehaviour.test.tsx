@@ -1,8 +1,9 @@
 import { createSignal } from 'solid-js';
-import { fireEvent, render, screen, within } from '@solidjs/testing-library';
+import { fireEvent, render, screen, waitFor, within } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
-import { DataGrid, type GridColumnDef } from '../../src';
+import { DataGrid, type GridColumnDef, type GridConfig, type ConfigChangeMeta } from '../../src';
 import { CellErrorBoundary } from '../../src/components/Body/CellErrorBoundary';
+import { act } from '../helpers/hooks';
 import { flatColumns, groupedColumns, makePeople, type Person } from '../fixtures';
 
 /* --------------------------------- helpers -------------------------------- */
@@ -31,6 +32,13 @@ const columnText = (id: string) =>
     .sort((a, b) => Number(a.getAttribute('aria-rowindex')) - Number(b.getAttribute('aria-rowindex')))
     .map((row) => row.querySelector(`[role="gridcell"][data-col-id="${id}"]`)?.textContent ?? '');
 
+const openColumnMenu = async (label: string) => {
+  await userEvent.click(screen.getByRole('button', { name: `${label} column menu` }));
+  return screen.findByRole('menu');
+};
+
+const bodyRowCount = () => document.querySelectorAll('[data-row-id]').length;
+
 /* -------------------------------- alignment ------------------------------- */
 
 describe('alignment independence', () => {
@@ -40,6 +48,29 @@ describe('alignment independence', () => {
     expect(cellAligns('age')).toEqual(['end']);
     expect(headerAlign('firstName')).toBe('start');
     expect(cellAligns('firstName')).toEqual(['start']);
+  });
+
+  it('changing cell alignment from the header menu does not move the header label', async () => {
+    const changes: ConfigChangeMeta[] = [];
+    let last: GridConfig | undefined;
+    render(() => (
+      <DataGrid
+        columns={flatColumns}
+        data={makePeople(5)}
+        getRowId={(r) => r.id}
+        onConfigChange={(c, change) => {
+          last = c;
+          changes.push(change);
+        }}
+      />
+    ));
+    const menu = await openColumnMenu('Age');
+    await userEvent.click(within(menu).getByRole('menuitemcheckbox', { name: /Align left/ }));
+
+    expect(cellAligns('age')).toEqual(['start']);
+    expect(headerAlign('age')).toBe('end');
+    expect(changes.find((c) => c.type === 'align')).toEqual({ type: 'align', columnId: 'age', target: 'cell', from: 'right', to: 'left' });
+    expect(last?.alignment).toEqual({ age: { align: 'left' } });
   });
 
   it('a header alignment in config does not change the cells, and vice versa', () => {
@@ -65,9 +96,45 @@ describe('alignment independence', () => {
     expect(headerAlign('firstName')).toBe('center');
     expect(cellAligns('firstName')).toEqual(['end']);
   });
+
+  it('aligning a group header from its menu changes only that group header', async () => {
+    render(() => <DataGrid columns={groupedColumns} data={makePeople(5)} getRowId={(r) => r.id} />);
+    expect(headerAlign('name')).toBe('center');
+    const menu = await openColumnMenu('Name');
+    // Group menus have no sort/filter entries and align the header itself.
+    expect(within(menu).queryByRole('menuitemcheckbox', { name: /Sort ascending/ })).toBeNull();
+    await userEvent.click(within(menu).getByRole('menuitemcheckbox', { name: /Align right/ }));
+
+    expect(headerAlign('name')).toBe('end');
+    expect(headerAlign('firstName')).toBe('start');
+    expect(headerAlign('lastName')).toBe('start');
+    expect(cellAligns('firstName')).toEqual(['start']);
+    expect(cellAligns('lastName')).toEqual(['start']);
+  });
+
+  it('undo restores the previous alignment', async () => {
+    // sortable: false isolates this from the menu-click-sorts bug below.
+    const columns: GridColumnDef<Person>[] = [{ accessorKey: 'firstName', header: 'First name', meta: { sortable: false } }];
+    render(() => <DataGrid columns={columns} data={makePeople(5)} getRowId={(r) => r.id} toolbarControls={{ undoRedo: true }} />);
+    const menu = await openColumnMenu('First name');
+    await userEvent.click(within(menu).getByRole('menuitemcheckbox', { name: /Align center/ }));
+    expect(cellAligns('firstName')).toEqual(['center']);
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(cellAligns('firstName')).toEqual(['start']);
+    expect(headerAlign('firstName')).toBe('start');
+  });
 });
 
 describe('header popovers', () => {
+  it('choosing a header menu item does not sort the column', async () => {
+    const onSortChange = vi.fn();
+    render(() => <DataGrid columns={flatColumns} data={makePeople(5)} getRowId={(r) => r.id} onSortChange={onSortChange} />);
+    const menu = await openColumnMenu('First name');
+    await userEvent.click(within(menu).getByRole('menuitemcheckbox', { name: /Align center/ }));
+    expect(onSortChange).not.toHaveBeenCalled();
+    expect(headerOf('firstName')).toHaveAttribute('aria-sort', 'none');
+  });
+
   it('clicking inside the column filter popover does not sort the column', async () => {
     const onSortChange = vi.fn();
     render(() => <DataGrid columns={flatColumns} data={makePeople(5)} getRowId={(r) => r.id} onSortChange={onSortChange} />);
@@ -75,6 +142,16 @@ describe('header popovers', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Filter First name' });
     await userEvent.click(dialog);
     expect(onSortChange).not.toHaveBeenCalled();
+  });
+
+  it('the menu sort items sort as labelled', async () => {
+    const onSortChange = vi.fn();
+    const columns: GridColumnDef<Person>[] = [{ accessorKey: 'lastName', header: 'Last name' }];
+    render(() => <DataGrid columns={columns} data={makePeople(3)} getRowId={(r) => r.id} onSortChange={onSortChange} />);
+    const menu = await openColumnMenu('Last name');
+    await userEvent.click(within(menu).getByRole('menuitemcheckbox', { name: /Sort descending/ }));
+    // The first call is the menu action; see the click-through bug above for any extra call.
+    expect(onSortChange.mock.calls[0]?.[0]).toEqual([{ id: 'lastName', desc: true }]);
   });
 });
 
@@ -250,5 +327,67 @@ describe('sorting from the header', () => {
     fireEvent.click(headerOf('name'));
     expect(onSortChange).not.toHaveBeenCalled();
     expect(headerOf('age')).not.toHaveAttribute('aria-sort');
+  });
+});
+
+/* ------------------------------ global search ----------------------------- */
+
+describe('global search', () => {
+  it('filters rows across columns after the debounce, and Escape clears it', async () => {
+    const onFilterChange = vi.fn();
+    render(() => <DataGrid columns={flatColumns} data={makePeople(8)} getRowId={(r) => r.id} onFilterChange={onFilterChange} />);
+    expect(bodyRowCount()).toBe(8);
+    const search = screen.getByRole('searchbox', { name: 'Search' });
+
+    await userEvent.type(search, 'berlin');
+    await waitFor(() => expect(bodyRowCount()).toBe(2));
+    expect(columnText('city')).toEqual(['Berlin', 'Berlin']);
+    expect(screen.getByText('2 of 8 rows')).toBeInTheDocument();
+    expect(onFilterChange).toHaveBeenLastCalledWith([], 'berlin');
+
+    await userEvent.type(search, '{Escape}');
+    expect(search).toHaveValue('');
+    await waitFor(() => expect(bodyRowCount()).toBe(8));
+  });
+
+  it('matches any column, e.g. a number', async () => {
+    render(() => <DataGrid columns={flatColumns} data={makePeople(8)} getRowId={(r) => r.id} />);
+    await userEvent.type(screen.getByRole('searchbox'), '27');
+    await waitFor(() => expect(bodyRowCount()).toBe(1));
+    expect(columnText('firstName')).toEqual(['First8']);
+  });
+
+  it('shows the empty state when nothing matches', async () => {
+    render(() => <DataGrid columns={flatColumns} data={makePeople(8)} getRowId={(r) => r.id} emptyState={<span>nothing here</span>} />);
+    await userEvent.type(screen.getByRole('searchbox'), 'zzz');
+    expect(await screen.findByText('nothing here')).toBeInTheDocument();
+    expect(bodyRowCount()).toBe(0);
+  });
+
+  it('the clear button resets the search', async () => {
+    render(() => <DataGrid columns={flatColumns} data={makePeople(8)} getRowId={(r) => r.id} initialConfig={{ globalFilter: 'tokyo' }} />);
+    expect(bodyRowCount()).toBe(2);
+    expect(screen.getByRole('searchbox')).toHaveValue('tokyo');
+    await userEvent.click(within(screen.getByRole('toolbar')).getByRole('button', { name: 'Clear search' }));
+    expect(bodyRowCount()).toBe(8);
+    expect(screen.getByRole('searchbox')).toHaveValue('');
+  });
+
+  // Regression (fixed): GlobalSearch commits through a 250ms debounce, but Escape (and the
+  // clear button) set the filter to '' immediately without cancelling the
+  // pending debounced commit. Typing and pressing Escape within 250ms clears
+  // the box, then the stale commit fires and re-applies the typed text: the
+  // search box fills back up with "berlin" and the rows are filtered again.
+  it('Escape right after typing is not undone by the pending debounced commit', async () => {
+    render(() => <DataGrid columns={flatColumns} data={makePeople(8)} getRowId={(r) => r.id} />);
+    const search = screen.getByRole('searchbox');
+    fireEvent.input(search, { target: { value: 'berlin' } });
+    fireEvent.keyDown(search, { key: 'Escape' });
+    expect(search).toHaveValue('');
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 400));
+    });
+    expect(search).toHaveValue('');
+    expect(bodyRowCount()).toBe(8);
   });
 });

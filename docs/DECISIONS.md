@@ -18,7 +18,7 @@ React decides **what** the grid does. An entry here says **how** Solid does it, 
 | [S8](#s8) | The ref is Solid's `ref` prop, set while the grid is created | Proven: `components/GridShell`, `e2e/spikes/table` |
 | [S9](#s9) | Native listeners where order matters | Proven for headers: `components/ColumnMoveResize`, `e2e/column-drag` |
 | [S10](#s10) | Element props are read once | Proven: `components/GridShell` |
-| [S11](#s11) | Portals mount inside the grid root | Proven for the drag live region: `components/ColumnMoveResize`; menus in 4.5 |
+| [S11](#s11) | Portals mount inside the grid root | Proven: `components/ColumnMoveResize`, `components/MenuTexts` |
 | [S12](#s12) | Drag and drop on `@dnd-kit/solid`; siblings don't slide | Proven: `e2e/column-drag`, `e2e/spikes/dnd` |
 | [S13](#s13) | Hotkeys on 0.25.3 with contract tests | Proven: `contracts/hotkeys` |
 | [S14](#s14) | Pacer flushes the config save on unmount | Proven: `contracts/pacer` |
@@ -64,6 +64,8 @@ React's ref actions use `flushSync` so their effect is visible at once. Solid ap
 ### S10. Element props are read once
 
 In Solid a prop such as `emptyState={<Empty />}` is a getter that creates new DOM each time it is read. `emptyState` and `loadingState` go through `children()`, and presence checks never read the element a second time. Render props (`toolbar`, `renderDetail`, `errorState`) are functions, as in React.
+
+`toolbar` gets the built-in toolbar as an element that is made where the app places it: place it once. With `showToolbar={false}` it gets `null`.
 
 <a id="s24"></a>
 ### S24. React's oddities are kept
@@ -200,6 +202,10 @@ Open until Phase 6: Solid wraps a thrown value that isn't an `Error` in one, wit
 
 **Difference:** neighbouring headers don't slide aside during a drag. The drop place is marked instead. Vue and Svelte do the same.
 
+**What a dragged column is measured by.** The nearest centre among the siblings, from the centre of the small title under the pointer, as React does. dnd-kit's own `closestCenter` prefers whatever the pointer is over and uses the whole dragged item, so beside a taller or wider sibling a column changed places up to 45 px sooner or later. Compared with React's docs in steps of 15 to 80 px, in the sidebar and the header.
+
+**Difference:** in the sidebar, one press of an arrow key moves a column one place. In React, a column can't pass a taller group that way (Email never gets past Work), and a group needs two presses for its first place.
+
 **Difference:** a screen reader hears "Picked up column …". React writes it, then replaces it at once with "… is over" the same column.
 
 The spike runs in a real browser, by mouse and by keyboard. Passing `sensors` to the provider is enough: Enter never lifted, on a header there from the start or one added later. Svelte needed its own manager for that; Solid doesn't.
@@ -242,7 +248,7 @@ Vite, `@solidjs/router` 1.0.3 and MDX through `@mdx-js/rollup` with JSX kept, co
 <a id="s26"></a>
 ### S26. Size budgets
 
-React's rule: measure, round up to a whole kB, add 1 kB. React's own budgets are 134 kB, 48 kB and 4.5 kB. Set in Phase 6, with a temporary budget by the same rule until then. Each phase raises it with what it adds.
+React's rule: measure, round up to a whole kB, add 1 kB. React's own budgets are 134 kB, 48 kB and 4.5 kB. Set in Phase 6, with a temporary budget by the same rule until then. Each phase raises it with what it adds. After group 4.5: 144 kB, 48 kB and 4.5 kB. The Excel writer is not in them: it loads on the first export, and `test:pack` checks that.
 
 <a id="s27"></a>
 ### S27. First release version

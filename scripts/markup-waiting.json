@@ -1,18 +1,5 @@
 {
   "waiting": {
-    "4.5": [
-      "components/Header/HeaderMenu.tsx",
-      "components/Menu/Menu.tsx",
-      "components/Overlay/ShortcutsDialog.tsx",
-      "components/Sidebar/ColumnsSidebar.tsx",
-      "components/Sidebar/FiltersPanel.tsx",
-      "components/Sidebar/SidebarTree.tsx",
-      "components/Toolbar/Toolbar.tsx",
-      "features/export/ExportMenu.tsx",
-      "features/menu/CellMenu.tsx",
-      "components/Header/HeaderCell.tsx",
-      "features/filter/GlobalSearch.tsx"
-    ],
     "4.7": [
       "components/Sidebar/ViewsPanel.tsx"
     ],

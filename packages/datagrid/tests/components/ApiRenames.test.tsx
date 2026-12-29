@@ -128,3 +128,31 @@ describe('getFilterOptions context', () => {
     await waitFor(() => expect(seen.signal?.aborted).toBe(true));
   });
 });
+
+describe('getFilterOptions context stays current', () => {
+  test('an open set filter asks again when another filter or the search changes', async () => {
+    const getFilterOptions = vi.fn((_id: string, _ctx: { columnFilters: unknown; globalFilter: string }) => ['A1', 'A2']);
+    const ref: { current: DataGridRef<Item> | null } = { current: null };
+    render(() => (
+      <DataGrid
+        ref={(api) => (ref.current = api)}
+        columns={[
+          { accessorKey: 'a', header: 'A', meta: { filterType: 'set' } },
+          { accessorKey: 'b', header: 'B' },
+        ]}
+        // A data source that keeps its rows while it refetches (React Query's placeholderData): the row count never changes.
+        dataSource={{ rows: data, hasNextPage: false, isFetching: false, isLoading: false, error: null, fetchNextPage: () => undefined, retry: () => undefined }}
+        getRowId={(r) => r.id}
+        getFilterOptions={getFilterOptions}
+        sidebar={{ filters: true, defaultTab: 'filters' }}
+        initialConfig={{ sidebarOpen: true }}
+      />
+    ));
+    await waitFor(() => expect(getFilterOptions).toHaveBeenCalled());
+    const bFilter = { id: 'b', value: { kind: 'text' as const, op: 'contains' as const, value: 'B' } };
+    act(() => ref.current!.setConfig({ columnFilters: [bFilter], globalFilter: 'q' }));
+    await waitFor(() =>
+      expect(getFilterOptions).toHaveBeenLastCalledWith('a', expect.objectContaining({ columnFilters: [bFilter], globalFilter: 'q' })),
+    );
+  });
+});

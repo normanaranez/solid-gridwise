@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library';
+import { fireEvent, render, screen, waitFor, within } from '@solidjs/testing-library';
 import { buildColumnTree, createDefaultConfig } from '@gridwise/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DataGrid, type DataGridProps, type DataGridRef, type GridColumnDef, type GridConfig } from '../../src';
@@ -30,6 +30,8 @@ beforeEach(() => {
 });
 const renderGrid = (props: Partial<DataGridProps<Item>> = {}) =>
   render(() => <DataGrid<Item> ref={(api) => (ref.current = api)} columns={columns} data={data} getRowId={(r) => r.id} height={300} onFilterChange={onFilterChange} {...props} />);
+const renderSidebar = (props: Partial<DataGridProps<Item>> = {}) =>
+  renderGrid({ sidebar: { columns: false, filters: true }, initialConfig: { sidebarOpen: true }, ...props });
 
 const rows = () => [...document.querySelectorAll('[role="row"][data-row-id]')].map((r) => r.getAttribute('data-row-id'));
 const openPopup = async (label: string) => {
@@ -40,6 +42,18 @@ const condition = (label: string) => screen.getByLabelText(`${label} Condition`)
 const choose = (label: string, op: string) => fireEvent.change(condition(label), { target: { value: op } });
 const type = (label: string, value: string) => fireEvent.input(screen.getByLabelText(`${label} Value`), { target: { value } });
 const setFilters = (columnFilters: GridConfig['columnFilters']) => act(() => ref.current!.setConfig({ columnFilters }));
+
+const section = (label: string) =>
+  within(screen.getByRole('complementary')).getByText(label, { selector: 'summary' }).closest('details') as HTMLDetailsElement;
+/** The user opens or closes a section: the browser flips `open`, then fires `toggle`. */
+const toggle = async (label: string) => {
+  const open = !section(label).open;
+  fireEvent.click(section(label).querySelector('summary')!);
+  await waitFor(() => expect(section(label).open).toBe(open));
+  // `toggle` is fired in a later task.
+  await act(() => new Promise((r) => setTimeout(r, 20)));
+  expect(section(label).open).toBe(open);
+};
 
 describe('the filter editor keeps what is not finished', () => {
   it.each([
@@ -149,5 +163,50 @@ describe('the filter editor keeps what is not finished', () => {
     await waitFor(() => expect(screen.queryByLabelText('Age Condition')).not.toBeInTheDocument());
     await openPopup('Age');
     expect(condition('Age')).toHaveValue('equals');
+  });
+});
+
+describe('sidebar filter sections', () => {
+  const ageFilter: GridConfig['columnFilters'] = [{ id: 'age', value: { kind: 'number', op: 'greaterThan', value: 20 } }];
+
+  it('a section stays open when its value is emptied', async () => {
+    renderSidebar({ initialConfig: { sidebarOpen: true, columnFilters: ageFilter } });
+    expect(section('Age').open).toBe(true);
+    expect(section('Name').open).toBe(false);
+    type('Age', '');
+    expect(rows()).toEqual(['a', 'b', 'c']);
+    expect(section('Age').open).toBe(true);
+    expect(condition('Age')).toHaveValue('greaterThan');
+  });
+
+  it('collapsing a section drops its unfinished condition', async () => {
+    renderSidebar();
+    await toggle('Age');
+    choose('Age', 'greaterThan');
+    expect(condition('Age')).toHaveValue('greaterThan');
+    await toggle('Age');
+    await toggle('Age');
+    expect(condition('Age')).toHaveValue('equals');
+  });
+
+  it('leaving the Filters tab drops an unfinished condition', async () => {
+    renderSidebar({ sidebar: { columns: true, filters: true, defaultTab: 'filters' } });
+    await toggle('Age');
+    choose('Age', 'greaterThan');
+    fireEvent.click(screen.getByRole('tab', { name: 'Columns' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Filters' }));
+    expect(condition('Age')).toHaveValue('equals');
+  });
+
+  it('a section opens when a filter arrives, and then only the user closes it', async () => {
+    renderSidebar();
+    setFilters(ageFilter);
+    expect(section('Age').open).toBe(true);
+    await toggle('Age');
+    setFilters([...ageFilter, { id: 'name', value: { kind: 'text', op: 'contains', value: 'b' } }]);
+    expect(section('Age').open).toBe(false);
+    expect(section('Name').open).toBe(true);
+    setFilters([]);
+    expect(section('Name').open).toBe(true);
   });
 });

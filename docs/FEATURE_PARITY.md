@@ -248,7 +248,7 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `data?` | `ReadonlyArray<TData>` |  | Client-side rows. Mutually exclusive with `fetchPage` and `dataSource`. | same | 4.1 | ☑ `components/DataGrid` |
 | `fetchPage?` | `FetchPage<TData>` |  | Server-side infinite loading. | same | 4.14 | ☐ |
 | `dataSource?` | `ExternalDataSource<TData>` |  | Rows loaded by an external loader such as React Query. | same | 4.14 | ☐ |
-| `fetchAllForExport?` | `(params: FetchAllParams) => Promise<TData[]>` |  | Server data: loads every row matching the current sort and filters for an `'all'` export, and for a `'selected'` one after "select all" across pages (not with row grouping or tree data). Without it, those exports include only the loaded rows. | same | 4.6 | ☐ |
+| `fetchAllForExport?` | `(params: FetchAllParams) => Promise<TData[]>` |  | Server data: loads every row matching the current sort and filters for an `'all'` export, and for a `'selected'` one after "select all" across pages (not with row grouping or tree data). Without it, those exports include only the loaded rows. | same | 4.6 | ☑ `components/ExportOptions` |
 | `getFilterOptions?` | `( columnId: string, context: { signal: AbortSignal; columnFilters: FilterItem[]; globalFilter: string }, ) => Promise<string[]> \| string[]` |  | Server data: the distinct values a set filter offers for a column. Called when the filter opens. `signal` aborts when it closes; `columnFilters` are the *other* columns' filters (so a user can still re-pick values this column's own filter hides) and `globalFilter` is the quick search. One-argument functions still work. | same | 4.3 | ☑ `components/ApiRenames` |
 | `pageSize?` | `number` | `100 (25 with pagination)` | Rows per `fetchPage` request and groups per `fetchGroups` request; with `pagination`, rows per page. | same | 4.14 | ☐ |
 | `pagination?` | `boolean` |  | Shows rows one page at a time, with a pager under the grid, instead of scrolling through them all. Works with `data` and `fetchPage`; ignored (with a development warning) with `fetchGroups` or `dataSource`. | same | 4.14 | ☐ |
@@ -256,7 +256,7 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `onPaginationChange?` | `(state: PaginationState) => void` |  | Called when the page or the page size changes. | same | 4.14 | ☐ |
 | `pinnedTopRows?` | `TData[]` |  | Rows kept above the scrolling rows. Rendered with the columns' renderers; not sorted, filtered, paged, selected, edited or exported. | same | 4.13 | ☐ |
 | `pinnedBottomRows?` | `TData[]` |  | Rows kept below the scrolling rows (above the footer totals). Same rules as `pinnedTopRows`. | same | 4.13 | ☐ |
-| `cellContextMenu?` | `boolean` |  | Right-clicking a cell (or the ContextMenu key / Shift+F10 on the focused cell) opens the grid's cell menu. Extend it with `getContextMenuItems` (`kind: 'cell'`). Default false: the browser's menu. | same | 4.5 | ☐ |
+| `cellContextMenu?` | `boolean` |  | Right-clicking a cell (or the ContextMenu key / Shift+F10 on the focused cell) opens the grid's cell menu. Extend it with `getContextMenuItems` (`kind: 'cell'`). Default false: the browser's menu. | same | 4.5 | ☑ `components/CellMenu` |
 | `rowDrag?` | `boolean` | `false` | Adds a grip to each row for dragging it to a new place (pointer, or Space and the arrow keys on the grip). The grid doesn't move the row: it calls `onRowDrop` and you update `data`. Disabled while sorted or grouped. | same | 4.12 | ☐ |
 | `onRowDrop?` | `(event: RowDropEvent<TData>) => void` |  | Called when a dragged row is dropped. Move the row in your data (with tree data, `'inside'` makes it a child). | same | 4.12 | ☐ |
 | `canDropRow?` | `BivariantFn<[event: RowDropEvent<TData>], boolean>` |  | Return `false` to refuse a drop position. A tree row can never be dropped on itself or its descendants. Default: every drop allowed. | same | 4.12 | ☐ |
@@ -282,15 +282,15 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `floatingFilters?` | `boolean` | `false` | Shows a row of filters under the column headers. | same | 4.3 | ☑ `components/Filters` |
 | `filterConditions?` | `1 \| 2` | `1` | How many conditions a column's text, number or date filter can hold, joined by "and" or "or". On a server grid, use `2` only when the server handles `join` and `more`; one that ignores them applies the first condition only. | same | 4.3 | ☑ `components/FilterConditions` |
 | `dateFilterPresets?` | `DateFilterPreset[]` | `['today', 'last7Days', 'thisMonth']` | The presets a date filter offers, in this order. On a server grid, offer only the ones the server knows. A filter that already uses another preset still works. | same | 4.3 | ☑ `components/DatePresets` |
-| `exportDefaults?` | `Partial<ExportOptions>` |  | Options for every export: from the toolbar, the cell menu and `exportData`, whose own options win. `format` and `scope` only choose what the export menu starts with. | same | 4.6 | ☐ |
-| `showToolbar?` | `boolean` | `true` | Shows the toolbar above the grid. Choose its controls with `toolbarControls`. | same | 4.5 | ☐ |
-| `toolbarControls?` | `ToolbarControls` | `{ search: true }` | Which built-in toolbar controls show. Only search is on by default; the saved-views button follows `views`, `storage` and the sidebar's Views tab. | same | 4.5 | ☐ |
+| `exportDefaults?` | `Partial<ExportOptions>` |  | Options for every export: from the toolbar, the cell menu and `exportData`, whose own options win. `format` and `scope` only choose what the export menu starts with. | same | 4.6 | ☑ `components/ExportOptions` |
+| `showToolbar?` | `boolean` | `true` | Shows the toolbar above the grid. Choose its controls with `toolbarControls`. | same | 4.5 | ☑ `components/ToolbarSidebarMenus` |
+| `toolbarControls?` | `ToolbarControls` | `{ search: true }` | Which built-in toolbar controls show. Only search is on by default; the saved-views button follows `views`, `storage` and the sidebar's Views tab. | same | 4.5 | ☑ `components/ToolbarControls` |
 | `theme?` | `ThemeInput` |  | Theme overrides for this grid. Takes precedence over a surrounding `ThemeProvider`. | same | 4.15 | ☐ |
 | `colorMode?` | `ColorMode` |  | Light or dark colors. Default: the surrounding `ThemeProvider`'s mode, otherwise `'light'`. | same | 4.15 | ☐ |
 | `locale?` | `Partial<GridLocale>` |  | Replaces some or all of the built-in English UI text. | same | 4.15 | ☐ |
 | `dir?` | `'ltr' \| 'rtl'` |  | Text direction. `'rtl'` mirrors the layout and the arrow keys. | same | 4.15 | ☐ |
 | `classNames?` | `Partial<Record<ClassNameSlot, string>>` |  | Extra CSS classes for parts of the grid. | same | 4.15 | ☐ |
-| `sidebar?` | `SidebarOptions` |  | Sidebar settings: whether it's available, its side and its tabs. | same | 4.5 | ☐ |
+| `sidebar?` | `SidebarOptions` |  | Sidebar settings: whether it's available, its side and its tabs. | same | 4.5 | ☑ `components/SidebarTabs` |
 | `initialConfig?` | `Partial<GridConfig>` |  | Starting layout when the grid manages its own config. A config loaded from `storage` replaces it. | same | 4.7 | ☐ |
 | `config?` | `GridConfigInput` |  | Controlled layout. The grid shows this config and reports every change through `onConfigChange`; update it there. | same | 4.7 | ☐ |
 | `onConfigChange?` | `(config: GridConfig, change: ConfigChangeMeta) => void` |  | Called after every layout change (and when a stored config loads), with the new config and what changed. | same | 4.7 | ☐ |
@@ -303,7 +303,7 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `onRowClick?` | `(row: GridRow<TData>, event: React.MouseEvent<HTMLElement>) => void` |  | Called when a row is clicked. | `(row: GridRow<TData>, event: MouseEvent) => void` | 4.1 | ☑ `components/GridShell` |
 | `onRowDoubleClick?` | `(row: GridRow<TData>, event: React.MouseEvent<HTMLElement>) => void` |  | Called when a row is double-clicked. | `(row: GridRow<TData>, event: MouseEvent) => void` | 4.1 | ☑ `components/GridShell` |
 | `onCellClick?` | `(params: CellEventParams<TData>) => void` |  | Called when a cell is clicked. | same | 4.1 | ☑ `components/GridShell` |
-| `onCellContextMenu?` | `(params: CellEventParams<TData>) => void` |  | Called when a cell is right-clicked. When set, the browser's own context menu is suppressed. | same | 4.5 | ☐ |
+| `onCellContextMenu?` | `(params: CellEventParams<TData>) => void` |  | Called when a cell is right-clicked. When set, the browser's own context menu is suppressed. | same | 4.5 | ☑ `components/CellMenu` |
 | `onSortChange?` | `(sorting: SortItem[]) => void` |  | Called when the sorting changes, with the sorted columns in priority order. | same | 4.2 | ☑ `components/ColumnMoveResize` |
 | `onFilterChange?` | `(filters: FilterItem[], globalFilter: string) => void` |  | Called when a column filter or the quick search changes, with all column filters and the search text. | same | 4.3 | ☑ `components/FilterDraft` |
 | `onColumnOrderChange?` | `(columnOrder: string[], meta: { columnId: string }) => void` |  | Called after a column is moved, with the new order of every leaf column id. | same | 4.1 | ☑ `components/ApiRenames` |
@@ -312,13 +312,13 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `onColumnVisibilityChange?` | `(visibility: Record<string, boolean>) => void` |  | Called when columns are shown or hidden, with every column's visibility. | same | 4.1 | ☐ |
 | `onSelectionChange?` | `(selection: SelectionState, selectedRows: TData[]) => void` |  | Called when the selection changes, with the selection state and the selected rows. With `mode: 'all'` on the server, `selectedRows` holds only the loaded ones. | same | 4.4 | ☑ `components/RowSelection` |
 | `onScrollEnd?` | `() => void` |  | Called once when the user scrolls to the last row and there are no more pages to load. | same | 4.14 | ☑ `components/GridShell` |
-| `onExport?` | `(options: ExportOptions) => void` |  | Called after an export file is written, with the options used (including the resolved `scope`). | same | 4.6 | ☐ |
+| `onExport?` | `(options: ExportOptions) => void` |  | Called after an export file is written, with the options used (including the resolved `scope`). | same | 4.6 | ☑ `components/ExportOptions` |
 | `onRenderError?` | `(error: unknown, info: { rowId: string; columnId: string }) => void` |  | Called when a custom cell renderer throws. The cell shows an error mark instead; the rest of the grid keeps working. | same | 4.1 | ☑ `components/DataGridBehaviour` |
-| `getContextMenuItems?` | `(params: ContextMenuParams<TData>) => ContextMenuItem[]` |  | Changes the items of a column's header menu. Gets the built-in items and returns the items to show. | same | 4.5 | ☐ |
+| `getContextMenuItems?` | `(params: ContextMenuParams<TData>) => ContextMenuItem[]` |  | Changes the items of a column's header menu. Gets the built-in items and returns the items to show. | same | 4.5 | ☑ `components/CellMenu` |
 | `emptyState?` | `ReactNode` |  | Shown when there are no rows to display. | `JSX.Element` | 4.1 | ☑ `components/GridShell` |
 | `loadingState?` | `ReactNode` |  | Shown instead of the built-in loading state while the first rows load. | `JSX.Element` | 4.1 | ☑ `components/GridShell` |
 | `errorState?` | `(error: unknown, retry: () => void) => ReactNode` |  | Renders the error state when loading fails. `retry` loads again. | `(error: unknown, retry: () => void) => JSX.Element` | 4.1 | ☑ `components/GridShell` |
-| `toolbar?` | `(defaultToolbar: ReactNode) => ReactNode` |  | Renders the toolbar. Gets the built-in toolbar, so you can wrap it, add to it or replace it. | `(defaultToolbar: JSX.Element) => JSX.Element` | 4.5 | ☐ |
+| `toolbar?` | `(defaultToolbar: ReactNode) => ReactNode` |  | Renders the toolbar. Gets the built-in toolbar, so you can wrap it, add to it or replace it. | `(defaultToolbar: JSX.Element) => JSX.Element` | 4.5 | ☑ `components/ToolbarSidebarMenus` |
 | `onCellEdit?` | `(params: CellEditParams<TData>) => Promise<void> \| void` |  | Called once per changed cell. Return a Promise to show a saving state; reject to undo the change in the grid and show an error (the Error's message, or the locale's `editSaveFailed`). | same | 4.8 | ☐ |
 | `onCellsEdit?` | `(edits: CellEditParams<TData>[]) => Promise<void> \| void` |  | Called once for a batch: a paste, a range clear, an undo/redo, or a saved row. When omitted, batches call `onCellEdit` once per cell. Rejecting fails the whole batch. | same | 4.8 | ☐ |
 | `editMode?` | `'cell' \| 'row'` | `'cell'` | 'cell' edits one cell at a time; 'row' edits every editable cell of a row together and saves them as one batch. | same | 4.8 | ☐ |
@@ -354,14 +354,14 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `getSelectionState` | `() => SelectionState` |  | Returns the selection by row id; `mode: 'all'` means every row except `excludedIds`. | same | 4.4 | ☑ `components/RowSelection` |
 | `clearSelection` | `() => void` |  | Deselects every row. | same | 4.4 | ☑ `components/RowSelection` |
 | `selectAll` | `(options?: { acrossPages?: boolean }) => void` |  | Selects every row. `acrossPages` (server data) selects rows that aren't loaded yet too. | same | 4.4 | ☑ `components/RowSelection` |
-| `exportData` | `(options: ExportOptions) => Promise<void>` |  | Downloads a CSV or Excel file. Resolves when the file is written. | same | 4.6 | ☐ |
+| `exportData` | `(options: ExportOptions) => Promise<void>` |  | Downloads a CSV or Excel file. Resolves when the file is written. | same | 4.6 | ☑ `components/ExportOptions` |
 | `copySelection` | `() => Promise<string>` |  | Copies the selected cell range, or else the selected rows, or else the focused cell, as tab-separated text. Resolves with the copied text (empty when there was nothing to copy). | same | 4.4 | ☑ `components/RowSelection` |
 | `autosizeColumns` | `(columnIds?: string[]) => void` |  | Fits columns to their content. Default: every resizable column. | same | 4.2 | ☑ `components/ColumnMoveResize` |
 | `sizeColumnsToFit` | `() => void` |  | Sizes the visible columns to fill the grid's width, as `fitColumns` does (records an undo step). | same | 4.2 | ☑ `components/FitColumns` |
 | `setSearch` | `(text: string) => void` |  | Searches all columns, like the toolbar's search box (which shows the same text). An empty string clears it. | same | 4.3 | ☑ `components/Filters` |
-| `openSidebar` | `(tab?: SidebarTab) => void` |  | Opens the sidebar on a panel. Without `tab`, it opens on the last panel shown; a tab the sidebar doesn't show opens the first one. Does nothing when the sidebar is turned off (`sidebar.enabled`). | same | 4.5 | ☐ |
-| `closeSidebar` | `() => void` |  | Closes the sidebar. | same | 4.5 | ☐ |
-| `openShortcuts` | `() => void` |  | Opens the keyboard shortcuts dialog. | same | 4.5 | ☐ |
+| `openSidebar` | `(tab?: SidebarTab) => void` |  | Opens the sidebar on a panel. Without `tab`, it opens on the last panel shown; a tab the sidebar doesn't show opens the first one. Does nothing when the sidebar is turned off (`sidebar.enabled`). | same | 4.5 | ☑ `components/ExternalControls` |
+| `closeSidebar` | `() => void` |  | Closes the sidebar. | same | 4.5 | ☑ `components/ExternalControls` |
+| `openShortcuts` | `() => void` |  | Opens the keyboard shortcuts dialog. | same | 4.5 | ☑ `components/ExternalControls` |
 | `views` | `ViewsApi` |  | Saved views: the list and the current view (`state`, `activeView`, `modified`) and actions (`apply`, `saveAsNew`, `saveActive`, `rename`, `duplicate`, `remove`, `setDefault`, `clearActive`). Read it again after a change; it reflects the latest render. | same | 4.7 | ☐ |
 | `setPagination` | `(next: Partial<PaginationState>) => void` |  | Pagination: goes to a page and/or changes the page size. | same | 4.14 | ☐ |
 | `scrollToRow` | `(index: number) => void` |  | Scrolls so the row at this display index is at the top. | same | 4.1 | ☑ `components/GridShell` |
@@ -387,12 +387,12 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `filterable?` | `boolean` | `true` | Set to `false` to hide the column's filter. | same | 4.3 | ☑ `components/Filters` |
 | `filterType?` | `FilterType` |  | Which filter the column shows. Default: `'number'` or `'date'` from `dataType`, otherwise `'text'`. | same | 4.3 | ☑ `components/Filters` |
 | `filterOptions?` | `ReadonlyArray<string>` |  | Static options for the set filter. Client grids derive them from data when omitted. | same | 4.3 | ☑ `components/Filters` |
-| `hideable?` | `boolean` | `true` | Set to `false` to stop users hiding the column. | same | 4.5 | ☐ |
+| `hideable?` | `boolean` | `true` | Set to `false` to stop users hiding the column. | same | 4.5 | ☑ `components/MenuTexts` |
 | `renamable?` | `boolean` |  | With `columnRenaming`, whether users can rename the column. Default: `true` when `header` is a string, `false` when it is your own component, whose content a new name replaces. | same | 4.2 | ☑ `components/ColumnRename` |
 | `lockPosition?` | `boolean` |  | Keeps the column at its position: it cannot be dragged and others cannot be dropped past it. | same | 4.2 | ☑ `e2e/grid`, `components/ColumnMoveResize` |
-| `exportable?` | `boolean` | `true` | Set to `false` to leave the column out of CSV/Excel exports and copied rows. | same | 4.6 | ☐ |
+| `exportable?` | `boolean` | `true` | Set to `false` to leave the column out of CSV/Excel exports and copied rows. | same | 4.6 | ☑ `components/ExportOptions` |
 | `valueFormatter?` | `BivariantFn<[value: unknown, row: unknown], string>` |  | Formats the value for display, copy and export. | same | 4.1 | ☑ `components/KeyboardNavigation` |
-| `exportValue?` | `BivariantFn<[value: unknown, row: unknown], ExportCellValue>` |  | Overrides the value written to CSV/Excel and copied. | same | 4.6 | ☐ |
+| `exportValue?` | `BivariantFn<[value: unknown, row: unknown], ExportCellValue>` |  | Overrides the value written to CSV/Excel and copied. | same | 4.6 | ☑ `components/DatesAndSearch` |
 | `dataType?` | `'text' \| 'number' \| 'date' \| 'boolean'` |  | Marks the value as numeric for default alignment, filters and Excel output. | same | 4.1 | ☑ `components/DataGridBehaviour` |
 | `editable?` | `boolean \| BivariantFn<[row: unknown], boolean>` |  | Lets users edit this column's cells. A function decides per row (it gets the app's source row). Group rows, auto-created tree parents and server group rows are never editable. | same | 4.8 | ☐ |
 | `editor?` | `'text' \| 'number' \| 'select' \| 'date' \| 'checkbox' \| ComponentType<CellEditorProps>` |  | Built-in editor, or your own component. Default: from `dataType` (number → 'number', date → 'date', boolean → 'checkbox', otherwise 'text'). | `'text' \| 'number' \| 'select' \| 'date' \| 'checkbox' \| Component<CellEditorProps>` | 4.8 | ☐ |
@@ -601,25 +601,25 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `enabled?` | `boolean` | `true` | Whether the sidebar (its button strip and its toolbar toggle) is available. It starts closed unless `initialConfig.sidebarOpen` is true. | same | 4.5 | ☐ |
-| `position?` | `'left' \| 'right'` | `'right'` | Which side of the grid the sidebar opens on. | same | 4.5 | ☐ |
-| `buttons?` | `boolean` | `true` | Shows the strip of panel buttons on the grid's edge. Set to `false` to open the panels only from your own controls, with `ref.openSidebar()` and `ref.closeSidebar()`. | same | 4.5 | ☐ |
-| `columns?` | `boolean` |  | Shows the Columns tab. Default: on, unless `tabs` is given and leaves it out. | same | 4.5 | ☐ |
-| `filters?` | `boolean` |  | Shows the Filters tab. Default: off, unless `tabs` lists it. | same | 4.5 | ☐ |
-| `views?` | `boolean` |  | Shows the Views tab (saved views). Default: off, unless `tabs` lists it. | same | 4.5 | ☐ |
-| `tabs?` | `SidebarTab[]` | `['columns', 'filters', 'views']` | The order of the tabs. A tab listed here is on unless its flag is `false`; tabs turned on by a flag but not listed come after. Each tab gets a button in the sidebar's strip; with none, there is no sidebar. | same | 4.5 | ☐ |
-| `defaultTab?` | `SidebarTab` |  | The tab shown first. Default: the first tab shown. | same | 4.5 | ☐ |
+| `enabled?` | `boolean` | `true` | Whether the sidebar (its button strip and its toolbar toggle) is available. It starts closed unless `initialConfig.sidebarOpen` is true. | same | 4.5 | ☑ `components/ExternalControls` |
+| `position?` | `'left' \| 'right'` | `'right'` | Which side of the grid the sidebar opens on. | same | 4.5 | ☑ `components/ToolbarSidebarMenus` |
+| `buttons?` | `boolean` | `true` | Shows the strip of panel buttons on the grid's edge. Set to `false` to open the panels only from your own controls, with `ref.openSidebar()` and `ref.closeSidebar()`. | same | 4.5 | ☑ `components/ExternalControls` |
+| `columns?` | `boolean` |  | Shows the Columns tab. Default: on, unless `tabs` is given and leaves it out. | same | 4.5 | ☑ `components/SidebarTabs` |
+| `filters?` | `boolean` |  | Shows the Filters tab. Default: off, unless `tabs` lists it. | same | 4.5 | ☑ `components/SidebarTabs` |
+| `views?` | `boolean` |  | Shows the Views tab (saved views). Default: off, unless `tabs` lists it. | same | 4.5 | ☑ `components/SidebarTabs` |
+| `tabs?` | `SidebarTab[]` | `['columns', 'filters', 'views']` | The order of the tabs. A tab listed here is on unless its flag is `false`; tabs turned on by a flag but not listed come after. Each tab gets a button in the sidebar's strip; with none, there is no sidebar. | same | 4.5 | ☑ `components/SidebarTabs` |
+| `defaultTab?` | `SidebarTab` |  | The tab shown first. Default: the first tab shown. | same | 4.5 | ☑ `components/SidebarTabs` |
 
 **`ToolbarControls`** (6, `src/types.ts`)
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `search?` | `boolean` | `true` | The quick search box. | same | 4.5 | ☐ |
-| `undoRedo?` | `boolean` | `false` | The undo and redo buttons. Their shortcuts work either way. | same | 4.5 | ☐ |
-| `density?` | `boolean` | `false` | The density picker (compact, standard, comfortable). | same | 4.5 | ☐ |
-| `export?` | `boolean` | `false` | The export button and menu. Its shortcut works either way. | same | 4.5 | ☐ |
-| `shortcuts?` | `boolean` | `false` | The keyboard shortcuts button. Its shortcut works either way. | same | 4.5 | ☐ |
-| `sidebarToggle?` | `boolean` |  | **Deprecated.** Does nothing since 4.6: the sidebar has its own button strip, one button per panel. Open it from your own controls with `ref.openSidebar()`. Ctrl/⌘+B still toggles it. Removed in the next major version.  | same | 4.5 | ☐ |
+| `search?` | `boolean` | `true` | The quick search box. | same | 4.5 | ☑ `components/ToolbarControls` |
+| `undoRedo?` | `boolean` | `false` | The undo and redo buttons. Their shortcuts work either way. | same | 4.5 | ☑ `components/ToolbarControls` |
+| `density?` | `boolean` | `false` | The density picker (compact, standard, comfortable). | same | 4.5 | ☑ `components/ToolbarControls` |
+| `export?` | `boolean` | `false` | The export button and menu. Its shortcut works either way. | same | 4.5 | ☑ `components/ToolbarControls` |
+| `shortcuts?` | `boolean` | `false` | The keyboard shortcuts button. Its shortcut works either way. | same | 4.5 | ☑ `components/ToolbarControls` |
+| `sidebarToggle?` | `boolean` |  | **Deprecated.** Does nothing since 4.6: the sidebar has its own button strip, one button per panel. Open it from your own controls with `ref.openSidebar()`. Ctrl/⌘+B still toggles it. Removed in the next major version.  | same | 4.5 | ☑ `components/ToolbarControls` |
 
 **`TreeDataCommonOptions`** (5, `src/types.ts`)
 
@@ -635,14 +635,14 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `format` | `ExportFormat` |  | File format. | same | 4.6 | ☐ |
-| `scope?` | `ExportScope` |  | Which rows to export. Default: `'all'` for client data, `'loaded'` for server data. | same | 4.6 | ☐ |
-| `fileName?` | `string` | `'export'` | File name without the extension. | same | 4.6 | ☐ |
-| `includeHeaders?` | `boolean` | `true` | Whether the file starts with the column headers. | same | 4.6 | ☐ |
-| `columns?` | `string[]` |  | Ids of the columns to export, in this order, hidden ones too. Default: the columns on screen. | same | 4.6 | ☐ |
-| `csvDelimiter?` | `',' \| ';' \| '\t'` | `','` | What separates the fields of a CSV file. Excel expects `';'` where the decimal separator is a comma. | same | 4.6 | ☐ |
-| `csvDecimal?` | `'.' \| ','` | `'.'` | Decimal separator of the numbers in a CSV file. | same | 4.6 | ☐ |
-| `sheetName?` | `string` | `'Sheet1'` | Name of the sheet in an Excel file. Characters Excel doesn't accept become spaces, and it is cut at 31. | same | 4.6 | ☐ |
+| `format` | `ExportFormat` |  | File format. | same | 4.6 | ☑ `components/ExportOptions` |
+| `scope?` | `ExportScope` |  | Which rows to export. Default: `'all'` for client data, `'loaded'` for server data. | same | 4.6 | ☑ `components/ExportOptions` |
+| `fileName?` | `string` | `'export'` | File name without the extension. | same | 4.6 | ☑ `components/ExportOptions` |
+| `includeHeaders?` | `boolean` | `true` | Whether the file starts with the column headers. | same | 4.6 | ☑ `components/MenuTexts` |
+| `columns?` | `string[]` |  | Ids of the columns to export, in this order, hidden ones too. Default: the columns on screen. | same | 4.6 | ☑ `components/ExportOptions` |
+| `csvDelimiter?` | `',' \| ';' \| '\t'` | `','` | What separates the fields of a CSV file. Excel expects `';'` where the decimal separator is a comma. | same | 4.6 | ☑ `components/ExportOptions` |
+| `csvDecimal?` | `'.' \| ','` | `'.'` | Decimal separator of the numbers in a CSV file. | same | 4.6 | ☑ `components/ExportOptions` |
+| `sheetName?` | `string` | `'Sheet1'` | Name of the sheet in an Excel file. Characters Excel doesn't accept become spaces, and it is cut at 31. | same | 4.6 | ☑ `components/ExportOptions` |
 
 **`FetchPageParams`** (9, `src/types.ts`)
 
@@ -753,22 +753,22 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `id` | `string` |  | Unique id. Built-in items keep their icon and checked state when you return them with the same id. | same | 4.5 | ☐ |
-| `label` | `string` |  | Text shown in the menu. | same | 4.5 | ☐ |
-| `onSelect` | `() => void` |  | Runs when the user chooses the item. | same | 4.5 | ☐ |
-| `disabled?` | `boolean` |  | Shows the item but stops it being chosen. | same | 4.5 | ☐ |
-| `shortcut?` | `string` |  | Keyboard shortcut text shown next to the label (display only). | same | 4.5 | ☐ |
-| `separatorBefore?` | `boolean` |  | Draws a separator line above the item. | same | 4.5 | ☐ |
+| `id` | `string` |  | Unique id. Built-in items keep their icon and checked state when you return them with the same id. | same | 4.5 | ☑ `components/ToolbarSidebarMenus` |
+| `label` | `string` |  | Text shown in the menu. | same | 4.5 | ☑ `components/CellMenu` |
+| `onSelect` | `() => void` |  | Runs when the user chooses the item. | same | 4.5 | ☑ `components/CellMenu` |
+| `disabled?` | `boolean` |  | Shows the item but stops it being chosen. | same | 4.5 | ☑ `components/MenuTexts` |
+| `shortcut?` | `string` |  | Keyboard shortcut text shown next to the label (display only). | same | 4.5 | ☑ `components/MenuTexts` |
+| `separatorBefore?` | `boolean` |  | Draws a separator line above the item. | same | 4.5 | ☑ `components/MenuTexts` |
 
 **`ContextMenuParams`** (5, `src/types.ts`)
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `kind` | `'header' \| 'cell'` |  | Which menu is opening: the column header menu (`'header'`) or the cell menu (`'cell'`, with `cellContextMenu`). | same | 4.5 | ☐ |
-| `columnId` | `string` |  | The column the menu belongs to. | same | 4.5 | ☐ |
-| `row?` | `GridRow<TData>` |  | The row, for a cell menu. | same | 4.5 | ☐ |
-| `value?` | `unknown` |  | The cell's value, for a cell menu. | same | 4.5 | ☐ |
-| `defaultItems` | `ContextMenuItem[]` |  | The grid's own items. Return them (filtered, reordered or extended) to keep them. | same | 4.5 | ☐ |
+| `kind` | `'header' \| 'cell'` |  | Which menu is opening: the column header menu (`'header'`) or the cell menu (`'cell'`, with `cellContextMenu`). | same | 4.5 | ☑ `components/CellMenu` |
+| `columnId` | `string` |  | The column the menu belongs to. | same | 4.5 | ☑ `components/CellMenu` |
+| `row?` | `GridRow<TData>` |  | The row, for a cell menu. | same | 4.5 | ☑ `components/CellMenu` |
+| `value?` | `unknown` |  | The cell's value, for a cell menu. | same | 4.5 | ☑ `components/CellMenu` |
+| `defaultItems` | `ContextMenuItem[]` |  | The grid's own items. Return them (filtered, reordered or extended) to keep them. | same | 4.5 | ☑ `components/CellMenu` |
 
 **`PaginationState`** (2, `src/types.ts`)
 
@@ -1005,51 +1005,51 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | `rowsCount` | *function of 2 arguments* | 4.1 | ☑ `components/GridShell` |
 | `renderError` | Error | 4.1 | ☑ `components/DataGridBehaviour` |
 | `search` | Search | 4.3 | ☑ `components/Filters` |
-| `searchPlaceholder` | Search all columns… | 4.5 | ☐ |
+| `searchPlaceholder` | Search all columns… | 4.5 | ☑ `components/MenuTexts` |
 | `clearSearch` | Clear search | 4.3 | ☑ `components/Filters` |
-| `export` | Export | 4.6 | ☐ |
-| `exportCsv` | Export CSV | 4.6 | ☐ |
-| `exportExcel` | Export Excel (.xlsx) | 4.6 | ☐ |
-| `exportScope` | Rows to export | 4.6 | ☐ |
-| `exportScopeSelected` | Selected rows | 4.6 | ☐ |
-| `exportScopeLoaded` | Loaded rows | 4.6 | ☐ |
-| `exportScopeAll` | All rows | 4.6 | ☐ |
-| `exportProgress` | *function of 2 arguments* | 4.6 | ☐ |
+| `export` | Export | 4.6 | ☑ `components/MenuTexts` |
+| `exportCsv` | Export CSV | 4.6 | ☑ `components/MenuTexts` |
+| `exportExcel` | Export Excel (.xlsx) | 4.6 | ☑ `components/MenuTexts` |
+| `exportScope` | Rows to export | 4.6 | ☑ `components/MenuTexts` |
+| `exportScopeSelected` | Selected rows | 4.6 | ☑ `components/MenuTexts` |
+| `exportScopeLoaded` | Loaded rows | 4.6 | ☑ `components/MenuTexts` |
+| `exportScopeAll` | All rows | 4.6 | ☑ `components/MenuTexts` |
+| `exportProgress` | *function of 2 arguments* | 4.6 | ☑ `components/MenuTexts` |
 | `cancel` | Cancel | 4.1 | ☐ |
-| `density` | Density | 4.5 | ☐ |
-| `densityCompact` | Compact | 4.5 | ☐ |
-| `densityStandard` | Standard | 4.5 | ☐ |
-| `densityComfortable` | Comfortable | 4.5 | ☐ |
-| `toggleSidebar` | Toggle sidebar | 4.5 | ☐ |
-| `shortcuts` | Keyboard shortcuts | 4.5 | ☐ |
-| `undo` | Undo | 4.5 | ☐ |
-| `redo` | Redo | 4.5 | ☐ |
-| `sortAscending` | Sort ascending | 4.5 | ☐ |
-| `sortDescending` | Sort descending | 4.5 | ☐ |
-| `clearSort` | Clear sort | 4.5 | ☐ |
+| `density` | Density | 4.5 | ☑ `components/MenuTexts` |
+| `densityCompact` | Compact | 4.5 | ☑ `components/MenuTexts` |
+| `densityStandard` | Standard | 4.5 | ☑ `components/MenuTexts` |
+| `densityComfortable` | Comfortable | 4.5 | ☑ `components/MenuTexts` |
+| `toggleSidebar` | Toggle sidebar | 4.5 | ☑ `components/ToolbarControls` |
+| `shortcuts` | Keyboard shortcuts | 4.5 | ☑ `components/MenuTexts` |
+| `undo` | Undo | 4.5 | ☑ `components/MenuTexts` |
+| `redo` | Redo | 4.5 | ☑ `components/MenuTexts` |
+| `sortAscending` | Sort ascending | 4.5 | ☑ `components/MenuTexts` |
+| `sortDescending` | Sort descending | 4.5 | ☑ `components/MenuTexts` |
+| `clearSort` | Clear sort | 4.5 | ☑ `components/MenuTexts` |
 | `filter` | Filter | 4.3 | ☑ `components/Filters` |
 | `clearFilter` | Clear filter | 4.3 | ☑ `components/Filters` |
 | `clearAllFilters` | Clear all filters | 4.3 | ☑ `components/Filters` |
 | `activeFilters` | Active filters | 4.3 | ☑ `components/Filters` |
-| `pinLeft` | Pin left | 4.5 | ☐ |
-| `pinRight` | Pin right | 4.5 | ☐ |
-| `unpin` | Unpin | 4.5 | ☐ |
-| `alignLeft` | Align left | 4.5 | ☐ |
-| `alignCenter` | Align center | 4.5 | ☐ |
-| `alignRight` | Align right | 4.5 | ☐ |
-| `cellAlignment` | Cell alignment | 4.5 | ☐ |
-| `headerAlignment` | Header alignment | 4.5 | ☐ |
-| `autosizeColumn` | Autosize this column | 4.5 | ☐ |
-| `autosizeAll` | Autosize all columns | 4.5 | ☐ |
-| `sizeColumnsToFit` | Size columns to fit | 4.5 | ☐ |
-| `hideColumn` | Hide column | 4.5 | ☐ |
-| `renameColumn` | Rename column | 4.5 | ☐ |
+| `pinLeft` | Pin left | 4.5 | ☑ `components/MenuTexts` |
+| `pinRight` | Pin right | 4.5 | ☑ `components/MenuTexts` |
+| `unpin` | Unpin | 4.5 | ☑ `components/MenuTexts` |
+| `alignLeft` | Align left | 4.5 | ☑ `components/MenuTexts` |
+| `alignCenter` | Align center | 4.5 | ☑ `components/MenuTexts` |
+| `alignRight` | Align right | 4.5 | ☑ `components/MenuTexts` |
+| `cellAlignment` | Cell alignment | 4.5 | ☑ `components/MenuTexts` |
+| `headerAlignment` | Header alignment | 4.5 | ☑ `components/MenuTexts` |
+| `autosizeColumn` | Autosize this column | 4.5 | ☑ `components/MenuTexts` |
+| `autosizeAll` | Autosize all columns | 4.5 | ☑ `components/MenuTexts` |
+| `sizeColumnsToFit` | Size columns to fit | 4.5 | ☑ `components/MenuTexts` |
+| `hideColumn` | Hide column | 4.5 | ☑ `components/MenuTexts` |
+| `renameColumn` | Rename column | 4.5 | ☑ `components/MenuTexts` |
 | `columnName` | *function of 1 argument* | 4.5 | ☑ `components/ColumnRename` |
-| `resetColumn` | Reset this column | 4.5 | ☐ |
-| `resetColumns` | Reset columns | 4.5 | ☐ |
-| `columnMenu` | *function of 1 argument* | 4.5 | ☐ |
+| `resetColumn` | Reset this column | 4.5 | ☑ `components/MenuTexts` |
+| `resetColumns` | Reset columns | 4.5 | ☑ `components/MenuTexts` |
+| `columnMenu` | *function of 1 argument* | 4.5 | ☑ `components/MenuTexts` |
 | `resizeColumn` | *function of 1 argument* | 4.5 | ☑ `components/ColumnMoveResize` |
-| `dragColumn` | *function of 1 argument* | 4.5 | ☐ |
+| `dragColumn` | *function of 1 argument* | 4.5 | ☑ `components/MenuTexts` |
 | `groupBy` | Group by this column | 4.9 | ☐ |
 | `ungroup` | Ungroup | 4.9 | ☐ |
 | `filterContains` | Contains | 4.3 | ☑ `components/FilterDraft` |
@@ -1096,14 +1096,14 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | `allRowsSelected` | *function of 1 argument* | 4.4 | ☑ `components/RowSelection` |
 | `rowsSelected` | *function of 1 argument* | 4.4 | ☑ `components/RowSelection` |
 | `clearSelection` | Clear selection | 4.4 | ☑ `components/RowSelection` |
-| `columns` | Columns | 4.5 | ☐ |
-| `filters` | Filters | 4.5 | ☐ |
+| `columns` | Columns | 4.5 | ☑ `components/MenuTexts` |
+| `filters` | Filters | 4.5 | ☑ `components/MenuTexts` |
 | `views` | Views | 4.7 | ☐ |
-| `searchColumns` | Search columns… | 4.5 | ☐ |
-| `noFilterableColumns` | No filterable columns | 4.5 | ☐ |
-| `showColumn` | *function of 1 argument* | 4.5 | ☐ |
-| `pin` | Pin | 4.5 | ☐ |
-| `alignment` | Alignment | 4.5 | ☐ |
+| `searchColumns` | Search columns… | 4.5 | ☑ `components/MenuTexts` |
+| `noFilterableColumns` | No filterable columns | 4.5 | ☑ `components/MenuTexts` |
+| `showColumn` | *function of 1 argument* | 4.5 | ☑ `components/MenuTexts` |
+| `pin` | Pin | 4.5 | ☑ `components/MenuTexts` |
+| `alignment` | Alignment | 4.5 | ☑ `components/MenuTexts` |
 | `viewName` | View name | 4.7 | ☐ |
 | `saveView` | Save | 4.7 | ☐ |
 | `saveAsNewView` | Save as new view | 4.7 | ☐ |
@@ -1117,9 +1117,9 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | `builtIn` | Built-in | 4.1 | ☐ |
 | `copySuffix` | copy | 4.7 | ☐ |
 | `newViewName` | My view | 4.7 | ☐ |
-| `shortcutsTitle` | Keyboard shortcuts | 4.5 | ☐ |
-| `close` | Close | 4.5 | ☐ |
-| `shortcutLabels` | *object, 25 entries* | 4.5 | ☐ |
+| `shortcutsTitle` | Keyboard shortcuts | 4.5 | ☑ `components/MenuTexts` |
+| `close` | Close | 4.5 | ☑ `components/MenuTexts` |
+| `shortcutLabels` | *object, 25 entries* | 4.5 | ☑ `components/MenuTexts` |
 | `edit` | Edit | 4.8 | ☐ |
 | `invalidValue` | Invalid value | 4.8 | ☐ |
 | `editCell` | *function of 1 argument* | 4.8 | ☐ |
@@ -1151,9 +1151,9 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | `selectionSum` | *function of 1 argument* | 4.4 | ☑ `components/SelectionSummary` |
 | `groupBlank` | (Blank) | 4.9 | ☐ |
 | `groupLoadError` | Couldn't load this group. | 4.9 | ☐ |
-| `copy` | Copy | 4.5 | ☐ |
-| `copyWithHeaders` | Copy with headers | 4.5 | ☐ |
-| `filterByValue` | *function of 1 argument* | 4.5 | ☐ |
+| `copy` | Copy | 4.5 | ☑ `components/MenuTexts` |
+| `copyWithHeaders` | Copy with headers | 4.5 | ☑ `components/MenuTexts` |
+| `filterByValue` | *function of 1 argument* | 4.5 | ☑ `components/MenuTexts` |
 | `pagination` | Pagination | 4.14 | ☐ |
 | `rowsPerPage` | Rows per page | 4.14 | ☐ |
 | `firstPage` | First page | 4.14 | ☐ |
@@ -1177,16 +1177,16 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | `groupChipRemoved` | *function of 1 argument* | 4.9 | ☐ |
 | `groupChipCancelled` | *function of 1 argument* | 4.9 | ☐ |
 | `columnHeaderRoleDescription` | sortable column header | 4.5 | ☑ `e2e/column-drag` |
-| `columnItemRoleDescription` | sortable | 4.5 | ☐ |
+| `columnItemRoleDescription` | sortable | 4.5 | ☑ `components/MenuTexts` |
 | `columnDragInstructions` | To pick up a column, press Space. Use the arrow keys to move it within its group, then press Space or Enter to drop it, or Escape to cancel. | 4.5 | ☑ `components/ColumnMoveResize` |
 | `columnDragPickedUp` | *function of 1 argument* | 4.5 | ☑ `e2e/column-drag` |
 | `columnDragOver` | *function of 2 arguments* | 4.5 | ☑ `e2e/column-drag` |
 | `columnDragOverGroupPanel` | *function of 1 argument* | 4.9 | ☐ |
 | `columnDragOutsideGroup` | *function of 1 argument* | 4.9 | ☐ |
-| `columnDragNoTarget` | *function of 1 argument* | 4.5 | ☐ |
+| `columnDragNoTarget` | *function of 1 argument* | 4.9 | ☐ |
 | `columnDropped` | *function of 2 arguments* | 4.5 | ☑ `e2e/column-drag` |
 | `columnDroppedOnGroupPanel` | *function of 1 argument* | 4.9 | ☐ |
-| `columnDropCancelled` | Drop cancelled. | 4.5 | ☐ |
+| `columnDropCancelled` | Drop cancelled. | 4.9 | ☐ |
 | `columnDragCancelled` | *function of 1 argument* | 4.5 | ☑ `e2e/column-drag` |
 
 ---
@@ -1234,15 +1234,15 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | Slot | Phase | Status |
 | --- | --- | --- |
 | `root` | 4.1 | ☑ `components/KeyboardNavigation` |
-| `toolbar` | 4.5 | ☐ |
+| `toolbar` | 4.5 | ☑ `components/ClassNames` |
 | `header` | 4.1 | ☑ `components/KeyboardNavigation` |
 | `headerCell` | 4.1 | ☑ `components/KeyboardNavigation` |
 | `filterCell` | 4.3 | ☑ `components/ClassNames` |
 | `body` | 4.1 | ☑ `components/KeyboardNavigation` |
 | `row` | 4.1 | ☑ `components/KeyboardNavigation` |
 | `cell` | 4.1 | ☑ `contracts/cells` |
-| `sidebar` | 4.5 | ☐ |
-| `menu` | 4.5 | ☐ |
+| `sidebar` | 4.5 | ☑ `components/ClassNames` |
+| `menu` | 4.5 | ☑ `components/ClassNames` |
 | `overlay` | 4.1 | ☑ `components/KeyboardNavigation` |
 | `editor` | 4.8 | ☐ |
 | `pager` | 4.14 | ☐ |
@@ -1275,16 +1275,16 @@ Registered with `@tanstack/solid-hotkeys` 0.25.3, with the grid's own element as
 | `paste` | `Mod+V` | 4.8 | ☐ |
 | `selectAll` | `Mod+A` | 4.4 | ☑ `components/RowSelection` |
 | `toggleRowSelection` | `Space` | 4.4 | ☑ `components/KeyboardNavigation` |
-| `focusSearch` | `Mod+F` | 4.5 | ☐ |
+| `focusSearch` | `Mod+F` | 4.5 | ☑ `components/MenuTexts` |
 | `openFilter` | `Alt+ArrowDown` | 4.3 | ☑ `components/Filters` |
 | `alignLeft` | `Mod+Shift+L` | 4.16 | ☑ `components/KeyboardNavigation` |
 | `alignCenter` | `Mod+Shift+C` | 4.16 | ☑ `components/KeyboardNavigation` |
 | `alignRight` | `Mod+Shift+R` | 4.16 | ☑ `components/KeyboardNavigation` |
 | `cyclePin` | `Mod+Shift+P` | 4.16 | ☑ `components/KeyboardNavigation` |
-| `toggleSidebar` | `Mod+B` | 4.5 | ☐ |
+| `toggleSidebar` | `Mod+B` | 4.5 | ☑ `components/SidebarTabs` |
 | `undo` | `Mod+Z` | 4.7 | ☐ |
 | `redo` | `Mod+Shift+Z` | 4.7 | ☐ |
-| `export` | `Mod+E` | 4.6 | ☐ |
+| `export` | `Mod+E` | 4.6 | ☑ `components/ToolbarControls` |
 | `help` | `Shift+/` | 4.16 | ☐ |
 | `toggleExpand` | `Alt+Enter` | 4.9 | ☐ |
 | `clearCells` | `Delete` | 4.8 | ☐ |
@@ -1323,8 +1323,8 @@ Registered with `@tanstack/solid-hotkeys` 0.25.3, with the grid's own element as
 | `Enter` and `Shift+Enter` on a header | sort; add to a multi-sort. Never lifts the header | 4.2 | ☑ `components/ColumnMoveResize`, `e2e/column-drag` |
 | `F2` on a header with `columnRenaming` | starts renaming; `Enter` saves, `Escape` cancels | 4.2 | ☑ `components/ColumnRename` |
 | `Space`, arrows, `Space` or `Escape` on a header, group chip or row grip | lift, move, drop or cancel | 4.2, 4.9, 4.12 | ☐ |
-| `ContextMenu`, `Shift+F10` | open the cell menu | 4.5 | ☐ |
-| Arrows, `Home`, `End`, `Escape`, typing in a menu | move, close | 4.5 | ☐ |
+| `ContextMenu`, `Shift+F10` | open the cell menu | 4.5 | ☑ `components/CellMenu` |
+| Arrows, `Home`, `End`, `Escape` in a menu | move, close | 4.5 | ☑ `components/ToolbarSidebarMenus`, `components/MenuTexts` |
 | `Tab` into a detail panel, `Escape` out of it | moves focus in and back | 4.11 | ☐ |
 | Left and right arrows on group and tree rows | collapse and expand; swapped in RTL | 4.9, 4.10 | ☐ |
 
@@ -1357,13 +1357,13 @@ What the user sees, and the details that are easy to lose in a port. The tests i
 | **Row selection** | None, single, multiple; checkbox column; `isRowSelectable`; Shift ranges; select all across pages with its banner; three-state for trees and groups; `onSelectionChange(state, rows)`; O(1) per row | `features/selection` | 3, 4.4 | ◐ `components/RowSelection`; groups in 4.9, trees in 4.10 |
 | **Cell range and clipboard** | Drag, Shift+click, Shift+arrows; copies as TSV: range, else selected rows, else the focused cell; `copyHeaders`; `exportValue` used; dates are local | `DataGrid.tsx` | 4.4 | ☑ `components/RowSelection`, `components/DatesAndSearch`, `e2e/grid` |
 | **Selection summary** | `showSelectionSummary`: average, count, minimum, maximum and sum of more than one selected cell; not a live region | `features/selection/SelectionSummary.tsx` | 4.4 | ☑ `components/SelectionSummary`, `e2e/grid` |
-| **Toolbar** | `showToolbar`, `toolbar` render prop gets the default toolbar, `toolbarControls` (only search by default); a hidden control's shortcut still works; `sidebarToggle` warns once | `components/Toolbar` | 4.5 | ☐ |
-| **Sidebar** | Button strip, one panel at a time; Columns, Filters and Views; column tree with reorder, visibility, pin; `position`, `tabs`, `defaultTab`; landmark only while open; focus returns to the opener | `components/Sidebar` | 4.5 | ☐ |
-| **Header menu** | Sort, pin, align, hide, rename, group, autosize, fit, reset; `getContextMenuItems` with `kind: 'header'`; full keyboard use | `Header/HeaderMenu.tsx`, `components/Menu` | 4.5 | ☐ |
-| **Cell menu** | `cellContextMenu`: right-click, ContextMenu key or Shift+F10; copy, copy with headers, filter by value, export; `onCellContextMenu` | `features/menu/CellMenu.tsx` | 4.5 | ☐ |
-| **External controls** | `setSearch`, `openSidebar(tab)`, `closeSidebar`, `openShortcuts` and a live `views` object on the ref; actions take effect at once | `DataGrid.tsx` | 4.5 | ☐ |
-| **Export** | CSV and Excel (writer loaded on demand); scope selected, loaded or all; `fetchAllForExport` with progress and cancel; `exportable`, `exportValue`, `valueFormatter`; header groups; collapsed groups export their leaves; `onExport` | `features/export`, `DataGrid.tsx` | 4.6 | ☐ |
-| **Export options** | `columns` in your order with hidden ones, `csvDelimiter`, `csvDecimal`, `sheetName`, `exportDefaults`; "selected" after select-all on a server grid fetches every row and skips the ones `isRowSelectable` rejects | `DataGrid.tsx` | 4.6 | ☐ |
+| **Toolbar** | `showToolbar`, `toolbar` render prop gets the default toolbar, `toolbarControls` (only search by default); a hidden control's shortcut still works; `sidebarToggle` warns once | `components/Toolbar` | 4.5 | ☑ `components/ToolbarControls`, `components/ToolbarSidebarMenus` |
+| **Sidebar** | Button strip, one panel at a time; Columns, Filters and Views; column tree with reorder, visibility, pin; `position`, `tabs`, `defaultTab`; landmark only while open; focus returns to the opener | `components/Sidebar` | 4.5 | ◐ `components/SidebarTabs`, `e2e/column-drag`; the Views panel in 4.7, row groups in 4.9 |
+| **Header menu** | Sort, pin, align, hide, rename, group, autosize, fit, reset; `getContextMenuItems` with `kind: 'header'`; full keyboard use | `Header/HeaderMenu.tsx`, `components/Menu` | 4.5 | ☑ `components/ToolbarSidebarMenus`, `components/MenuTexts`; grouping items in 4.9, tree items in 4.10 |
+| **Cell menu** | `cellContextMenu`: right-click, ContextMenu key or Shift+F10; copy, copy with headers, filter by value, export; `onCellContextMenu` | `features/menu/CellMenu.tsx` | 4.5 | ☑ `components/CellMenu`, `e2e/cell-menu` |
+| **External controls** | `setSearch`, `openSidebar(tab)`, `closeSidebar`, `openShortcuts` and a live `views` object on the ref; actions take effect at once | `DataGrid.tsx` | 4.5 | ☑ `components/ExternalControls`, `e2e/external-controls` |
+| **Export** | CSV and Excel (writer loaded on demand); scope selected, loaded or all; `fetchAllForExport` with progress and cancel; `exportable`, `exportValue`, `valueFormatter`; header groups; collapsed groups export their leaves; `onExport` | `features/export`, `DataGrid.tsx` | 4.6 | ◐ `components/ExportOptions`; grouped rows in 4.9 |
+| **Export options** | `columns` in your order with hidden ones, `csvDelimiter`, `csvDecimal`, `sheetName`, `exportDefaults`; "selected" after select-all on a server grid fetches every row and skips the ones `isRowSelectable` rejects | `DataGrid.tsx` | 4.6 | ☑ `components/ExportOptions`, `e2e/export-options` |
 | **Persistence** | `storage` sync or async, `storageKey`, `configVersion` with `migrate`, schema upgrades; writes debounced and flushed on unmount; a layout saved by the React grid loads unchanged; no storage on the server | `features/persistence/useGridConfig.ts` | 3 | ☐ |
 | **Views** | Built-in read-only views, save, rename, duplicate, delete in two clicks, default view after loading, "modified" mark | `features/persistence/views.ts`, `Sidebar/ViewsPanel.tsx` | 3, 4.7 | ☐ |
 | **Undo and redo** | One timeline for edits and layout; toolbar, shortcuts and ref; search text coalesces; an edit to a row that is gone is skipped | `features/editing`, `features/persistence` | 3, 4.7 | ☐ |
@@ -1383,7 +1383,7 @@ What the user sees, and the details that are easy to lose in a port. The tests i
 | **Shortcuts stay in their grid** | Two grids, or a grid in a detail panel, never answer each other's keys. Keys typed in inputs are left alone. `stopPropagation` is never used | `features/hotkeys/useGridHotkeys.ts` | 4.16 | ☐ |
 | **Overlays and states** | Skeleton of 8 rows and at most 12 columns, `loadingState`, empty and error states, error below loaded rows, footer counts | `components/Overlay`, `DataGrid.tsx` | 4.1 | ☐ |
 | **Render errors** | A cell that throws shows a mark; the rest of the grid keeps working; `onRenderError(error, { rowId, columnId })` | `Body/CellErrorBoundary.tsx` | 4.1 | ☐ |
-| **Portals** | Menus, popovers, the dialog and drag previews render inside the grid root, so theme variables apply | `Menu/Popover.tsx`, `DataGrid.tsx` | 4.3, 4.5 | ◐ `components/Filters`; menus and the dialog in 4.5 |
+| **Portals** | Menus, popovers, the dialog and drag previews render inside the grid root, so theme variables apply | `Menu/Popover.tsx`, `DataGrid.tsx` | 4.3, 4.5 | ☑ `components/Filters`, `components/MenuTexts` |
 | **Server rendering** | No DOM, storage or requests; client, server-data, grouped, RTL and themed grids render; hydrates without a mismatch | `tests/ssr` | 1, 3, 4.1 | ☐ |
 | **Performance** | Throttled scroll and pointer work, debounced saves, O(1) row checks; React's benchmark budgets | `bench/run.ts` | 6 | ☐ |
 | **Development warnings** | Once each, never in production, prefix `[solid-gridwise]` | `core/warnOnce.ts` | 2 | ◐ `unit/useWarnOnce`; each feature adds its messages |
@@ -1408,19 +1408,19 @@ Same path and same name as React's, so a file can be compared with its twin at a
 | `src/components/Header/Header.tsx` | 38 | `src/components/Header/Header.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/DataGrid`, `components/Filters` |
 | `src/components/Header/HeaderCell.tsx` | 212 | `src/components/Header/HeaderCell.tsx` | rewrite as a Solid component | 4.1 | ◐ `components/ColumnMoveResize`; menu in 4.5 |
 | `src/components/Header/HeaderGroupRow.tsx` | 108 | `src/components/Header/HeaderGroupRow.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/DataGrid` |
-| `src/components/Header/HeaderMenu.tsx` | 145 | `src/components/Header/HeaderMenu.tsx` | rewrite as a Solid component | 4.5 | ☐ |
+| `src/components/Header/HeaderMenu.tsx` | 145 | `src/components/Header/HeaderMenu.tsx` | rewrite as a Solid component | 4.5 | ☑ `components/ToolbarSidebarMenus` |
 | `src/components/Header/RenameInput.tsx` | 53 | `src/components/Header/RenameInput.tsx` | rewrite as a Solid component | 4.2 | ☑ `components/ColumnRename` |
 | `src/components/Icons.tsx` | 91 | `src/components/Icons.tsx` | rewrite as a Solid component | 4.1 | ☐ |
-| `src/components/Menu/Menu.tsx` | 82 | `src/components/Menu/Menu.tsx` | rewrite as a Solid component | 4.5 | ☐ |
+| `src/components/Menu/Menu.tsx` | 82 | `src/components/Menu/Menu.tsx` | rewrite as a Solid component | 4.5 | ☑ `components/ToolbarSidebarMenus` |
 | `src/components/Menu/Popover.tsx` | 159 | `src/components/Menu/Popover.tsx` | rewrite as a Solid component | 4.3 | ☑ `components/Filters` |
 | `src/components/Overlay/Overlays.tsx` | 66 | `src/components/Overlay/Overlays.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/GridShell` |
-| `src/components/Overlay/ShortcutsDialog.tsx` | 90 | `src/components/Overlay/ShortcutsDialog.tsx` | rewrite as a Solid component | 4.5 | ☐ |
-| `src/components/Sidebar/ColumnsSidebar.tsx` | 175 | `src/components/Sidebar/ColumnsSidebar.tsx` | rewrite as a Solid component | 4.5 | ☐ |
-| `src/components/Sidebar/FiltersPanel.tsx` | 41 | `src/components/Sidebar/FiltersPanel.tsx` | rewrite as a Solid component | 4.5 | ☐ |
+| `src/components/Overlay/ShortcutsDialog.tsx` | 90 | `src/components/Overlay/ShortcutsDialog.tsx` | rewrite as a Solid component | 4.5 | ☑ `components/ToolbarSidebarMenus` |
+| `src/components/Sidebar/ColumnsSidebar.tsx` | 175 | `src/components/Sidebar/ColumnsSidebar.tsx` | rewrite as a Solid component | 4.5 | ◐ `components/SidebarTabs`; the Views panel in 4.7, row groups in 4.9 |
+| `src/components/Sidebar/FiltersPanel.tsx` | 41 | `src/components/Sidebar/FiltersPanel.tsx` | rewrite as a Solid component | 4.5 | ☑ `components/SidebarTabs` |
 | `src/components/Sidebar/RowGroupsSection.tsx` | 52 | `src/components/Sidebar/RowGroupsSection.tsx` | rewrite as a Solid component | 4.9 | ☐ |
-| `src/components/Sidebar/SidebarTree.tsx` | 167 | `src/components/Sidebar/SidebarTree.tsx` | rewrite as a Solid component | 4.5 | ☐ |
+| `src/components/Sidebar/SidebarTree.tsx` | 167 | `src/components/Sidebar/SidebarTree.tsx` | rewrite as a Solid component | 4.5 | ☑ `components/ToolbarSidebarMenus` |
 | `src/components/Sidebar/ViewsPanel.tsx` | 159 | `src/components/Sidebar/ViewsPanel.tsx` | rewrite as a Solid component | 4.7 | ☐ |
-| `src/components/Toolbar/Toolbar.tsx` | 117 | `src/components/Toolbar/Toolbar.tsx` | rewrite as a Solid component | 4.5 | ☐ |
+| `src/components/Toolbar/Toolbar.tsx` | 117 | `src/components/Toolbar/Toolbar.tsx` | rewrite as a Solid component | 4.5 | ◐ `components/ToolbarControls`; the views menu in 4.7 |
 | `src/components/layout.ts` | 23 | `src/components/layout.ts` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
 | `src/components/ownElement.ts` | 16 | `src/components/ownElement.ts` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
 | `src/core/columns.ts` | 154 | `src/core/columns.ts` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
@@ -1433,11 +1433,11 @@ Same path and same name as React's, so a file can be compared with its twin at a
 | `src/features/editing/CellEditor.tsx` | 167 | `src/features/editing/CellEditor.tsx` | rewrite as a Solid component | 4.8 | ☐ |
 | `src/features/editing/editorKind.ts` | 6 | `src/features/editing/editorKind.ts` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
 | `src/features/editing/useCellEditing.ts` | 798 | `src/features/editing/useCellEditing.ts` | rewrite on signals, same exports and names | 3 | ◐ `unit/createDataGrid`; React's tests in 4.8 |
-| `src/features/export/ExportMenu.tsx` | 73 | `src/features/export/ExportMenu.tsx` | rewrite as a Solid component | 4.5 | ☐ |
+| `src/features/export/ExportMenu.tsx` | 73 | `src/features/export/ExportMenu.tsx` | rewrite as a Solid component | 4.5 | ☑ `components/ExportOptions` |
 | `src/features/fill/useFillHandle.ts` | 116 | `src/features/fill/useFillHandle.ts` | rewrite on signals, same exports and names | 4.8 | ☐ |
 | `src/features/filter/ColumnFilter.tsx` | 172 | `src/features/filter/ColumnFilter.tsx` | rewrite as a Solid component | 4.3 | ☑ `components/FilterConditions` |
 | `src/features/filter/FilterChips.tsx` | 72 | `src/features/filter/FilterChips.tsx` | rewrite as a Solid component | 4.3 | ☑ `components/Filters` |
-| `src/features/filter/GlobalSearch.tsx` | 66 | `src/features/filter/GlobalSearch.tsx` | rewrite as a Solid component | 4.5 | ☐ |
+| `src/features/filter/GlobalSearch.tsx` | 66 | `src/features/filter/GlobalSearch.tsx` | rewrite as a Solid component | 4.5 | ☑ `components/ToolbarSidebarMenus` |
 | `src/features/filter/conditions.ts` | 15 | `src/features/filter/conditions.ts` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
 | `src/features/filter/filters/DateFilter.tsx` | 69 | `src/features/filter/filters/DateFilter.tsx` | rewrite as a Solid component | 4.3 | ☑ `components/DatePresets` |
 | `src/features/filter/filters/NumberFilter.tsx` | 66 | `src/features/filter/filters/NumberFilter.tsx` | rewrite as a Solid component | 4.3 | ☑ `components/NumberDateFilters` |
@@ -1455,7 +1455,7 @@ Same path and same name as React's, so a file can be compared with its twin at a
 | `src/features/hotkeys/useGridHotkeys.ts` | 68 | `src/features/hotkeys/useGridHotkeys.ts` | rewrite on signals, same exports and names | 4.16 | ◐ `components/KeyboardNavigation`; detail panels in 4.11 |
 | `src/features/i18n/LocaleProvider.tsx` | 14 | `src/features/i18n/LocaleProvider.tsx` | rewrite as a Solid component | 4.15 | ☐ |
 | `src/features/infinite/useInfiniteRows.ts` | 181 | `src/features/infinite/useInfiniteRows.ts` | rewrite on signals, same exports and names | 3 | ☑ `unit/useInfiniteRows` |
-| `src/features/menu/CellMenu.tsx` | 113 | `src/features/menu/CellMenu.tsx` | rewrite as a Solid component | 4.5 | ☐ |
+| `src/features/menu/CellMenu.tsx` | 113 | `src/features/menu/CellMenu.tsx` | rewrite as a Solid component | 4.5 | ☑ `components/CellMenu` |
 | `src/features/pagination/Pager.tsx` | 75 | `src/features/pagination/Pager.tsx` | rewrite as a Solid component | 4.14 | ☐ |
 | `src/features/persistence/useGridConfig.ts` | 255 | `src/features/persistence/useGridConfig.ts` | rewrite on signals, same exports and names | 3 | ☑ `unit/useGridConfig` |
 | `src/features/persistence/views.ts` | 111 | `src/features/persistence/views.ts` | rewrite on signals, same exports and names | 3 | ☑ `unit/views` |
@@ -1492,24 +1492,24 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 | --- | --- | --- | --- |
 | `tests/components/ApiRenames.test.tsx` | 11 | 4.1 | ◐ the rest with their groups |
 | `tests/components/CellEditing.test.tsx` | 25 | 4.8 | ☐ |
-| `tests/components/CellMenu.test.tsx` | 11 | 4.5 | ☐ |
-| `tests/components/ClassNames.test.tsx` | 2 | 4.3, 4.5 | ◐ one test waits for 4.5 |
+| `tests/components/CellMenu.test.tsx` | 11 | 4.5 | ◐ one test waits for 4.9 |
+| `tests/components/ClassNames.test.tsx` | 2 | 4.3, 4.5 | ☑ |
 | `tests/components/ColumnColors.test.tsx` | 5 | 4.2 | ◐ one test waits for 4.9 |
 | `tests/components/ColumnRename.test.tsx` | 16 | 4.2 | ◐ six tests wait for 4.5, 4.6 and 4.8 |
 | `tests/components/DataGrid.test.tsx` | 5 | 4.1 | ☑ |
-| `tests/components/DataGridBehaviour.test.tsx` | 25 | 4.1–4.5 | ◐ the rest with their groups |
+| `tests/components/DataGridBehaviour.test.tsx` | 25 | 4.1–4.5 | ☑ |
 | `tests/components/DatePresets.test.tsx` | 7 | 4.3 | ☑ |
 | `tests/components/DatesAndSearch.test.tsx` | 7 | 4.3 | ◐ two tests wait for 4.5 and 4.9 |
 | `tests/components/EditUndo.test.tsx` | 11 | 4.8 | ☐ |
 | `tests/components/EditingCore.test.tsx` | 19 | 4.8 | ☐ |
 | `tests/components/EditingDataModes.test.tsx` | 6 | 4.8 | ☐ |
 | `tests/components/EditingReviewFixes.test.tsx` | 9 | 4.8 | ☐ |
-| `tests/components/ExportOptions.test.tsx` | 15 | 4.6 | ☐ |
-| `tests/components/ExternalControls.test.tsx` | 8 | 4.5 | ☐ |
+| `tests/components/ExportOptions.test.tsx` | 15 | 4.6 | ◐ one test waits for 4.9 |
+| `tests/components/ExternalControls.test.tsx` | 8 | 4.5 | ☑ |
 | `tests/components/FillHandle.test.tsx` | 25 | 4.8 | ☐ |
-| `tests/components/FilterConditions.test.tsx` | 22 | 4.3 | ◐ one test waits for 4.5 |
-| `tests/components/FilterDraft.test.tsx` | 13 | 4.3 | ◐ the sidebar tests wait for 4.5 |
-| `tests/components/FitColumns.test.tsx` | 7 | 4.2 | ◐ one test waits for 4.5 |
+| `tests/components/FilterConditions.test.tsx` | 22 | 4.3 | ☑ |
+| `tests/components/FilterDraft.test.tsx` | 13 | 4.3 | ☑ |
+| `tests/components/FitColumns.test.tsx` | 7 | 4.2 | ☑ |
 | `tests/components/HeadlessHistory.test.tsx` | 4 | 3 | ◐ the rest in 4.7 |
 | `tests/components/InfiniteCursor.test.tsx` | 1 | 4.14 | ☐ |
 | `tests/components/Locales.test.tsx` | 6 | 4.15 | ☐ |
@@ -1524,16 +1524,16 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 | `tests/components/RowGrouping.test.tsx` | 26 | 4.9 | ☐ |
 | `tests/components/SelectionSummary.test.tsx` | 9 | 4.4 | ◐ one test waits for 4.14 |
 | `tests/components/ServerGrouping.test.tsx` | 36 | 4.9 | ☐ |
-| `tests/components/SidebarTabs.test.tsx` | 18 | 4.5 | ☐ |
-| `tests/components/ToolbarControls.test.tsx` | 5 | 4.5 | ☐ |
+| `tests/components/SidebarTabs.test.tsx` | 18 | 4.5 | ☑ |
+| `tests/components/ToolbarControls.test.tsx` | 5 | 4.5 | ☑ |
 | `tests/components/TreeData.test.tsx` | 9 | 4.10 | ☐ |
 | `tests/components/ViewsPanel.test.tsx` | 8 | 4.7 | ☐ |
 | `tests/ssr/ssr.test.tsx` | 5 | 3, 4.1 | ☑ |
 | `tests/unit/columns.test.ts` | 21 | 2 | ☑ `check:twins` |
 | `tests/unit/coreTypes.test.ts` | 1 | 2 | ☑ `check:twins` |
 | `tests/unit/describeFilter.test.ts` | 3 | 4.3 | ☑ |
-| `tests/unit/publicSurface.test.ts` | 3 | 2, 3 | ◐ the tests that wait are in `scripts/test-twins.json` |
-| `tests/unit/publicTypes.test.ts` | 9 | 2, 3 | ◐ the tests that wait are in `scripts/test-twins.json` |
+| `tests/unit/publicSurface.test.ts` | 3 | 2, 3 | ☑ |
+| `tests/unit/publicTypes.test.ts` | 9 | 2, 3 | ☑ |
 | `tests/unit/selection.test.ts` | 5 | 3 | ☑ |
 | `tests/unit/selectionPerf.test.ts` | 1 | 3 | ☑ |
 | `tests/unit/useGridConfig.test.ts` | 33 | 3 | ☑ |
@@ -1552,7 +1552,7 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 - ☑ ref selectAll and expandAll › expandAll and collapseAll open and close row groups
 - ☑ default hotkeys › a grid shortcut cancels the browser action (Ctrl+Shift+R aligns, it does not reload)
 - ☑ getFilterOptions context › gets an abort signal and the other columns' filters; closing the filter aborts the request
-- ☐ getFilterOptions context stays current › an open set filter asks again when another filter or the search changes
+- ☑ getFilterOptions context stays current › an open set filter asks again when another filter or the search changes
 
 </details>
 
@@ -1588,23 +1588,23 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 
 <details><summary><code>tests/components/CellMenu.test.tsx</code> (11)</summary>
 
-- ☐ cell context menu › without cellContextMenu, right-click opens no grid menu
-- ☐ cell context menu › right-clicking a cell opens the cell menu with the default items
-- ☐ cell context menu › the menu takes focus as soon as it opens, so an immediate Escape closes it
-- ☐ cell context menu › Copy copies the cell, and Copy with headers adds the column name
-- ☐ cell context menu › Copy inside a selected range copies the range
-- ☐ cell context menu › Filter by value sets an equals filter on that column
-- ☐ cell context menu › getContextMenuItems receives kind cell with row and value and can add items
-- ☐ cell context menu › onCellContextMenu still fires
-- ☐ cell context menu › Shift+F10 on the focused cell opens the menu and Escape returns focus to the cell
+- ☑ cell context menu › without cellContextMenu, right-click opens no grid menu
+- ☑ cell context menu › right-clicking a cell opens the cell menu with the default items
+- ☑ cell context menu › the menu takes focus as soon as it opens, so an immediate Escape closes it
+- ☑ cell context menu › Copy copies the cell, and Copy with headers adds the column name
+- ☑ cell context menu › Copy inside a selected range copies the range
+- ☑ cell context menu › Filter by value sets an equals filter on that column
+- ☑ cell context menu › getContextMenuItems receives kind cell with row and value and can add items
+- ☑ cell context menu › onCellContextMenu still fires
+- ☑ cell context menu › Shift+F10 on the focused cell opens the menu and Escape returns focus to the cell
 - ☐ cell context menu › a group row menu has no Filter by value
-- ☐ ref.copySelection › used directly as a click handler, it copies without headers
+- ☑ ref.copySelection › used directly as a click handler, it copies without headers
 
 </details>
 
 <details><summary><code>tests/components/ClassNames.test.tsx</code> (2)</summary>
 
-- ☐ classNames.menu styles the grid menus
+- ☑ classNames.menu styles the grid menus
 - ☑ classNames.filterCell styles each floating filter cell (filterRow still works until 1.0)
 
 </details>
@@ -1621,8 +1621,8 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 
 <details><summary><code>tests/components/ColumnRename.test.tsx</code> (16)</summary>
 
-- ☐ renaming a column › is off by default: no menu item, and F2 does nothing
-- ☐ renaming a column › from the header menu: the title becomes a focused text box, and Enter saves it
+- ☑ renaming a column › is off by default: no menu item, and F2 does nothing
+- ☑ renaming a column › from the header menu: the title becomes a focused text box, and Enter saves it
 - ☑ renaming a column › F2 on a header opens it, and Escape keeps the old title
 - ☐ renaming a column › F2 on a header does not open the editor of the cell focused before
 - ☑ renaming a column › leaving the text box saves
@@ -1631,12 +1631,12 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 - ☑ renaming a column › clicks and keys in the text box do not sort or reach the grid
 - ☑ renaming a column › column groups can be renamed
 - ☑ renaming a column › renamable: false locks a column, and a component header needs renamable: true
-- ☐ a renamed column › keeps its id, and the new title is used across the grid
+- ☑ a renamed column › keeps its id, and the new title is used across the grid
 - ☑ a renamed column › shows without columnRenaming too, so a saved name survives turning the option off
 - ☑ a renamed column › is one undo step
-- ☐ a renamed column › "Reset this column" restores it, and only it
+- ☑ a renamed column › "Reset this column" restores it, and only it
 - ☑ a renamed column › a view without renamed titles restores them
-- ☐ a renamed column › is exported with the new title
+- ☑ a renamed column › is exported with the new title
 
 </details>
 
@@ -1653,14 +1653,14 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 <details><summary><code>tests/components/DataGridBehaviour.test.tsx</code> (25)</summary>
 
 - ☑ alignment independence › defaults: numbers right (header follows), text left
-- ☐ alignment independence › changing cell alignment from the header menu does not move the header label
+- ☑ alignment independence › changing cell alignment from the header menu does not move the header label
 - ☑ alignment independence › a header alignment in config does not change the cells, and vice versa
 - ☑ alignment independence › meta.headerAlign and meta.align are independent
-- ☐ alignment independence › aligning a group header from its menu changes only that group header
-- ☐ alignment independence › undo restores the previous alignment
-- ☐ header popovers › choosing a header menu item does not sort the column
+- ☑ alignment independence › aligning a group header from its menu changes only that group header
+- ☑ alignment independence › undo restores the previous alignment
+- ☑ header popovers › choosing a header menu item does not sort the column
 - ☑ header popovers › clicking inside the column filter popover does not sort the column
-- ☐ header popovers › the menu sort items sort as labelled
+- ☑ header popovers › the menu sort items sort as labelled
 - ☑ CellErrorBoundary › renders the fallback for a throwing cell while the rest of the grid renders
 - ☑ CellErrorBoundary › retries rendering when resetKey changes
 - ☑ CellErrorBoundary › catches non-Error throws (e.g. a thrown null)
@@ -1672,11 +1672,11 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 - ☑ sorting from the header › Enter on a focused header sorts it
 - ☑ sorting from the header › Shift+Enter adds a column to a multi-sort
 - ☑ sorting from the header › does not sort a column with sortable: false, or a group header
-- ☐ global search › filters rows across columns after the debounce, and Escape clears it
-- ☐ global search › matches any column, e.g. a number
-- ☐ global search › shows the empty state when nothing matches
-- ☐ global search › the clear button resets the search
-- ☐ global search › Escape right after typing is not undone by the pending debounced commit
+- ☑ global search › filters rows across columns after the debounce, and Escape clears it
+- ☑ global search › matches any column, e.g. a number
+- ☑ global search › shows the empty state when nothing matches
+- ☑ global search › the clear button resets the search
+- ☑ global search › Escape right after typing is not undone by the pending debounced commit
 
 </details>
 
@@ -1700,7 +1700,7 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 - ☐ min and max of dates › group rows show the earliest and latest date, from Dates and ISO strings
 - ☑ searches ignore accents › the quick search
 - ☑ searches ignore accents › a set filter's list
-- ☐ searches ignore accents › the column list in the sidebar
+- ☑ searches ignore accents › the column list in the sidebar
 
 </details>
 
@@ -1771,34 +1771,34 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 
 <details><summary><code>tests/components/ExportOptions.test.tsx</code> (15)</summary>
 
-- ☐ exportData options › writes the chosen columns in their order, hidden ones too
-- ☐ exportData options › skips unknown columns and never writes one with exportable: false
-- ☐ exportData options › writes a CSV with semicolons and decimal commas
-- ☐ exportData options › names the Excel sheet
-- ☐ exportDefaults › apply to exportData, where the options given win
-- ☐ exportDefaults › apply to the cell menu, which keeps its own format and rows
-- ☐ exportDefaults › preselect the format and the rows in the export menu, which can still be changed
-- ☐ exportDefaults › preselect the usual rows when the menu does not offer the default ones
-- ☐ exporting the selected rows after selecting all across pages › fetches every row and leaves out the unticked ones
-- ☐ exporting the selected rows after selecting all across pages › writes the loaded ones without fetchAllForExport
-- ☐ exporting the selected rows after selecting all across pages › does not fetch when only some rows are selected
-- ☐ exporting the selected rows after selecting all across pages › leaves out rows that cannot be selected, fetched or loaded
-- ☐ exporting the selected rows after selecting all across pages › leaves out loaded rows that cannot be selected without fetchAllForExport too
+- ☑ exportData options › writes the chosen columns in their order, hidden ones too
+- ☑ exportData options › skips unknown columns and never writes one with exportable: false
+- ☑ exportData options › writes a CSV with semicolons and decimal commas
+- ☑ exportData options › names the Excel sheet
+- ☑ exportDefaults › apply to exportData, where the options given win
+- ☑ exportDefaults › apply to the cell menu, which keeps its own format and rows
+- ☑ exportDefaults › preselect the format and the rows in the export menu, which can still be changed
+- ☑ exportDefaults › preselect the usual rows when the menu does not offer the default ones
+- ☑ exporting the selected rows after selecting all across pages › fetches every row and leaves out the unticked ones
+- ☑ exporting the selected rows after selecting all across pages › writes the loaded ones without fetchAllForExport
+- ☑ exporting the selected rows after selecting all across pages › does not fetch when only some rows are selected
+- ☑ exporting the selected rows after selecting all across pages › leaves out rows that cannot be selected, fetched or loaded
+- ☑ exporting the selected rows after selecting all across pages › leaves out loaded rows that cannot be selected without fetchAllForExport too
 - ☐ exporting the selected rows after selecting all across pages › writes the loaded rows of a grouped server grid
-- ☐ exporting the selected rows after selecting all across pages › writes the loaded rows of a tree, children included
+- ☑ exporting the selected rows after selecting all across pages › writes the loaded rows of a tree, children included
 
 </details>
 
 <details><summary><code>tests/components/ExternalControls.test.tsx</code> (8)</summary>
 
-- ☐ external controls › ref.setSearch filters the rows, and the toolbar search box shows the text
-- ☐ external controls › ref.openSidebar opens the given panel, and ref.closeSidebar closes it
-- ☐ external controls › openSidebar() without a tab opens the last panel shown, and a tab the sidebar does not show opens the first
-- ☐ external controls › openSidebar does nothing when the sidebar is turned off
-- ☐ external controls › sidebar.buttons false hides the button strip; the panel still opens and its close button returns focus
-- ☐ external controls › ref.openShortcuts opens the keyboard shortcuts dialog without a toolbar
-- ☐ external controls › ref.views saves the layout as a view, lists it and applies it
-- ☐ external controls › ref.views is live: a held views object shows a change as soon as the action returns
+- ☑ external controls › ref.setSearch filters the rows, and the toolbar search box shows the text
+- ☑ external controls › ref.openSidebar opens the given panel, and ref.closeSidebar closes it
+- ☑ external controls › openSidebar() without a tab opens the last panel shown, and a tab the sidebar does not show opens the first
+- ☑ external controls › openSidebar does nothing when the sidebar is turned off
+- ☑ external controls › sidebar.buttons false hides the button strip; the panel still opens and its close button returns focus
+- ☑ external controls › ref.openShortcuts opens the keyboard shortcuts dialog without a toolbar
+- ☑ external controls › ref.views saves the layout as a view, lists it and applies it
+- ☑ external controls › ref.views is live: a held views object shows a change as soon as the action returns
 
 </details>
 
@@ -1844,7 +1844,7 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 - ☑ filterConditions › a date preset changes the first condition and keeps the second, which has its presets in the menu only
 - ☑ filterConditions › Clear filter removes both conditions
 - ☑ filterConditions › shows the filter set from elsewhere while the popup is open
-- ☐ filterConditions › works in the sidebar, which shares the editor
+- ☑ filterConditions › works in the sidebar, which shares the editor
 - ☑ filterConditions › set filters have no second condition
 - ☑ a filter with several conditions, without filterConditions › is applied, described and editable
 - ☑ a filter with several conditions, without filterConditions › shows a block for each of three conditions
@@ -1870,10 +1870,10 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 - ☑ the filter editor keeps what is not finished › between without an end value filters from its start, and the end value completes it
 - ☑ the filter editor keeps what is not finished › sends a value typed back before the app has applied its config
 - ☑ the filter editor keeps what is not finished › closing the popup drops an unfinished condition
-- ☐ sidebar filter sections › a section stays open when its value is emptied
-- ☐ sidebar filter sections › collapsing a section drops its unfinished condition
-- ☐ sidebar filter sections › leaving the Filters tab drops an unfinished condition
-- ☐ sidebar filter sections › a section opens when a filter arrives, and then only the user closes it
+- ☑ sidebar filter sections › a section stays open when its value is emptied
+- ☑ sidebar filter sections › collapsing a section drops its unfinished condition
+- ☑ sidebar filter sections › leaving the Filters tab drops an unfinished condition
+- ☑ sidebar filter sections › a section opens when a filter arrives, and then only the user closes it
 
 </details>
 
@@ -1885,7 +1885,7 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 - ☑ size columns to fit › hidden columns take no part
 - ☑ size columns to fit › fitColumns fits on first render without adding an undo step
 - ☑ size columns to fit › fitColumns fits again when a column is hidden
-- ☐ size columns to fit › the header menu’s "Size columns to fit" fits the columns, and undo restores the widths
+- ☑ size columns to fit › the header menu’s "Size columns to fit" fits the columns, and undo restores the widths
 
 </details>
 
@@ -2151,34 +2151,34 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 
 <details><summary><code>tests/components/SidebarTabs.test.tsx</code> (18)</summary>
 
-- ☐ sidebar tabs › shows only the Columns button and panel by default
-- ☐ sidebar tabs › shows a tab for each tab that is turned on
-- ☐ sidebar tabs › turns tabs on one at a time
-- ☐ sidebar tabs › a single tab other than columns shows its button and panel
-- ☐ sidebar tabs › tabs sets the order, and a tab listed there is on unless its flag is false
-- ☐ sidebar tabs › a flag turns on a tab that tabs leaves out, after the listed ones
-- ☐ sidebar tabs › defaultTab falls back to the first shown tab when it is off
-- ☐ sidebar tabs › with every tab off there is no sidebar
-- ☐ sidebar tabs › the views tab also shows the toolbar Views button
-- ☐ sidebar tabs › no toolbar Views button by default
-- ☐ sidebar tabs › arrow keys still move between tabs
-- ☐ sidebar panels (AG Grid style) › the side buttons show while the sidebar is closed
-- ☐ sidebar panels (AG Grid style) › a side button opens its panel, and clicking it again closes it
-- ☐ sidebar panels (AG Grid style) › another side button switches the open panel
-- ☐ sidebar panels (AG Grid style) › the panel header shows its title and its close button closes it
-- ☐ sidebar panels (AG Grid style) › closing with the close button moves focus to the panel button
-- ☐ sidebar panels (AG Grid style) › the sidebar shortcut reopens the last panel used
-- ☐ sidebar panels (AG Grid style) › arrow keys move between side buttons without opening a closed panel
+- ☑ sidebar tabs › shows only the Columns button and panel by default
+- ☑ sidebar tabs › shows a tab for each tab that is turned on
+- ☑ sidebar tabs › turns tabs on one at a time
+- ☑ sidebar tabs › a single tab other than columns shows its button and panel
+- ☑ sidebar tabs › tabs sets the order, and a tab listed there is on unless its flag is false
+- ☑ sidebar tabs › a flag turns on a tab that tabs leaves out, after the listed ones
+- ☑ sidebar tabs › defaultTab falls back to the first shown tab when it is off
+- ☑ sidebar tabs › with every tab off there is no sidebar
+- ☑ sidebar tabs › the views tab also shows the toolbar Views button
+- ☑ sidebar tabs › no toolbar Views button by default
+- ☑ sidebar tabs › arrow keys still move between tabs
+- ☑ sidebar panels (AG Grid style) › the side buttons show while the sidebar is closed
+- ☑ sidebar panels (AG Grid style) › a side button opens its panel, and clicking it again closes it
+- ☑ sidebar panels (AG Grid style) › another side button switches the open panel
+- ☑ sidebar panels (AG Grid style) › the panel header shows its title and its close button closes it
+- ☑ sidebar panels (AG Grid style) › closing with the close button moves focus to the panel button
+- ☑ sidebar panels (AG Grid style) › the sidebar shortcut reopens the last panel used
+- ☑ sidebar panels (AG Grid style) › arrow keys move between side buttons without opening a closed panel
 
 </details>
 
 <details><summary><code>tests/components/ToolbarControls.test.tsx</code> (5)</summary>
 
-- ☐ toolbarControls › shows only the search box by default
-- ☐ toolbarControls › shows each control that is turned on
-- ☐ toolbarControls › hides the search box when search is off
-- ☐ toolbarControls › the deprecated sidebarToggle adds no button: the sidebar has its own buttons
-- ☐ toolbarControls › the export shortcut still opens the export menu when its button is hidden
+- ☑ toolbarControls › shows only the search box by default
+- ☑ toolbarControls › shows each control that is turned on
+- ☑ toolbarControls › hides the search box when search is off
+- ☑ toolbarControls › the deprecated sidebarToggle adds no button: the sidebar has its own buttons
+- ☑ toolbarControls › the export shortcut still opens the export menu when its button is hidden
 
 </details>
 
@@ -2381,17 +2381,17 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 | --- | --- | --- | --- |
 | `e2e/a11y.spec.ts` | 2 | 5 | ☐ |
 | `e2e/brand.spec.ts` | 8 | 5 | ☐ |
-| `e2e/cell-menu.spec.ts` | 2 | 4.5 | ☐ |
-| `e2e/column-colors.spec.ts` | 2 | 4.2 | ◐ one test waits for 4.4 |
-| `e2e/column-renaming.spec.ts` | 3 | 4.2 | ◐ two tests wait for 4.5 |
+| `e2e/cell-menu.spec.ts` | 2 | 4.5 | ☑ |
+| `e2e/column-colors.spec.ts` | 2 | 4.2 | ☑ |
+| `e2e/column-renaming.spec.ts` | 3 | 4.2 | ☑ |
 | `e2e/date-presets.spec.ts` | 1 | 4.3 | ☑ |
 | `e2e/editing.spec.ts` | 5 | 4.8 | ☐ |
-| `e2e/export-options.spec.ts` | 2 | 4.6 | ☐ |
-| `e2e/external-controls.spec.ts` | 3 | 4.5 | ☐ |
+| `e2e/export-options.spec.ts` | 2 | 4.6 | ☑ |
+| `e2e/external-controls.spec.ts` | 3 | 4.5 | ☑ |
 | `e2e/fill-handle.spec.ts` | 3 | 4.8 | ☐ |
 | `e2e/filter-conditions.spec.ts` | 1 | 4.3 | ☑ |
 | `e2e/fit-columns.spec.ts` | 1 | 4.2 | ☑ |
-| `e2e/fit-scrollbars.spec.ts` | 3 | 4.2 | ◐ two tests wait for 4.5 |
+| `e2e/fit-scrollbars.spec.ts` | 3 | 4.2 | ☑ |
 | `e2e/frameworks.spec.ts` | 4 | 5 | ☐ |
 | `e2e/getting-started.spec.ts` | 1 | 5 | ☐ |
 | `e2e/grid-size.spec.ts` | 1 | 4.2 | ☑ |
@@ -2406,7 +2406,7 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 | `e2e/pinned-rows.spec.ts` | 3 | 4.13 | ☐ |
 | `e2e/row-drag.spec.ts` | 4 | 4.12 | ☐ |
 | `e2e/seo.spec.ts` | 6 | 5 | ☐ |
-| `e2e/sidebar-strip.spec.ts` | 3 | 4.5 | ☐ |
+| `e2e/sidebar-strip.spec.ts` | 3 | 4.5 | ☑ |
 | `e2e/tree.spec.ts` | 3 | 4.10 | ☐ |
 | `e2e/views.spec.ts` | 1 | 4.7 | ☐ |
 | `e2e/visual.spec.ts` | 1 | 6 | ☐ |
@@ -2433,8 +2433,8 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 
 <details><summary><code>e2e/cell-menu.spec.ts</code> (2)</summary>
 
-- ☐ right-click opens the cell menu, Copy writes the clipboard, Escape closes it
-- ☐ Shift+F10 opens the menu on the focused cell
+- ☑ right-click opens the cell menu, Copy writes the clipboard, Escape closes it
+- ☑ Shift+F10 opens the menu on the focused cell
 
 </details>
 
@@ -2447,9 +2447,9 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 
 <details><summary><code>e2e/column-renaming.spec.ts</code> (3)</summary>
 
-- ☐ rename from the header menu, then restore the title with F2 and an empty name
+- ☑ rename from the header menu, then restore the title with F2 and an empty name
 - ☑ selecting text in the box with the mouse neither drags nor sorts the column
-- ☐ clicking a cell saves the name, and a locked column has no menu item
+- ☑ clicking a cell saves the name, and a locked column has no menu item
 
 </details>
 
@@ -2471,16 +2471,16 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 
 <details><summary><code>e2e/export-options.spec.ts</code> (2)</summary>
 
-- ☐ a button exports chosen columns with semicolons
-- ☐ the export menu uses the grid-wide options
+- ☑ a button exports chosen columns with semicolons
+- ☑ the export menu uses the grid-wide options
 
 </details>
 
 <details><summary><code>e2e/external-controls.spec.ts</code> (3)</summary>
 
-- ☐ app buttons open sidebar panels with no strip, and closing returns focus to the button
-- ☐ the app search box filters the grid, and Save view adds a view to the app’s list
-- ☐ sorting the grid enables the app’s Undo button, and Undo puts the sort back
+- ☑ app buttons open sidebar panels with no strip, and closing returns focus to the button
+- ☑ the app search box filters the grid, and Save view adds a view to the app’s list
+- ☑ sorting the grid enables the app’s Undo button, and Undo puts the sort back
 
 </details>
 
@@ -2506,8 +2506,8 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 
 <details><summary><code>e2e/fit-scrollbars.spec.ts</code> (3)</summary>
 
-- ☐ fitColumns keeps the vertical scrollbar’s room, so the fit doesn’t change when rows stop overflowing
-- ☐ a grid without fitColumns keeps no empty scrollbar room when its rows fit
+- ☑ fitColumns keeps the vertical scrollbar’s room, so the fit doesn’t change when rows stop overflowing
+- ☑ a grid without fitColumns keeps no empty scrollbar room when its rows fit
 - ☑ at 150% display scale › fitColumns fits the true width, so a rounded-up clientWidth never makes the columns overflow
 
 </details>
@@ -2542,16 +2542,16 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 - ☑ locked column cannot be moved or passed
 - ☑ keyboard drag and drop
 - ☑ resizes a column by dragging its edge
-- ☐ pins a column from the header menu and it stays put on horizontal scroll
-- ☐ global search filters rows
+- ☑ pins a column from the header menu and it stays put on horizontal scroll
+- ☑ global search filters rows
 - ☑ sums up the selected cells
 - ☑ copies a cell range as TSV
-- ☐ exports CSV with grouped header rows
+- ☑ exports CSV with grouped header rows
 - ☐ persists layout across reloads
 - ☐ undo restores the previous layout
 - ☐ RTL puts start-pinned columns on the right
 - ☑ infinite scroll loads more rows
-- ☐ sidebar hides a column
+- ☑ sidebar hides a column
 - ☑ a column outside any header group spans both header rows with its label centred
 - ☐ a ready-made language covers the toolbar, menus and row count
 
@@ -2657,9 +2657,9 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 
 <details><summary><code>e2e/sidebar-strip.spec.ts</code> (3)</summary>
 
-- ☐ the sidebar strip labels are readable on the default header
-- ☐ the sidebar strip labels stay readable when the theme makes the header dark
-- ☐ a filter section keeps its condition while its value is empty, and closes only when the user closes it
+- ☑ the sidebar strip labels are readable on the default header
+- ☑ the sidebar strip labels stay readable when the theme makes the header dark
+- ☑ a filter section keeps its condition while its value is empty, and closes only when the user closes it
 
 </details>
 

@@ -1,0 +1,12 @@
+@@ -1,9 +1,9 @@
+-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
++import { fireEvent, render, screen, waitFor, within } from '@solidjs/testing-library';
+ import { DataGrid, type DataGridProps } from '../../src';
+ import { flatColumns, makePeople, type Person } from '../fixtures';
+ 
+ const renderGrid = (props: Partial<DataGridProps<Person>> = {}) =>
+-  render(<DataGrid columns={flatColumns} data={makePeople(5)} getRowId={(r) => r.id} {...props} />);
++  render(() => <DataGrid columns={flatColumns} data={makePeople(5)} getRowId={(r) => r.id} {...props} />);
+ 
+ const toolbar = () => screen.getByRole('toolbar');
+ 

@@ -134,3 +134,51 @@ test('copies a cell range as TSV', async ({ page, context }) => {
   const text = await page.evaluate(() => navigator.clipboard.readText());
   expect(text.trim().split(/\r?\n/)).toEqual(['First name\tLast name', 'Katherine\tLovelace', 'Hedy\tLiskov']);
 });
+
+test('pins a column from the header menu and it stays put on horizontal scroll', async ({ page }) => {
+  const grid = await openExample(page, '/features/virtualization', '100,000 rows × 49 columns');
+  const email = header(grid, 'email');
+  await email.hover();
+  await email.getByRole('button', { name: /menu/i }).click();
+  await page.getByRole('menuitemcheckbox', { name: /pin left/i }).click();
+  const x0 = (await email.boundingBox())!.x;
+  await grid.evaluate((el) => (el.scrollLeft = 2000));
+  await page.waitForTimeout(150);
+  expect(Math.abs((await email.boundingBox())!.x - x0)).toBeLessThan(2);
+  // Center columns are virtualized: columns scrolled into view are rendered, far ones are not.
+  await expect(grid.locator('[data-col-id="m8"]').first()).toBeAttached();
+  await expect(grid.locator('[data-col-id="m38"]')).toHaveCount(0);
+});
+
+test('global search filters rows', async ({ page }) => {
+  const grid = await openExample(page, '/features/grouped-columns', 'GroupedColumns');
+  const section = exampleSection(page, 'GroupedColumns');
+  await section.getByRole('searchbox').fill('Lamarr');
+  await expect.poll(async () => grid.locator('[role="gridcell"][data-col-id="lastName"]').allTextContents()).toEqual(
+    expect.arrayContaining(['Lamarr']),
+  );
+  const names = await grid.locator('[role="gridcell"][data-col-id="lastName"]').allTextContents();
+  expect(names.every((n) => n === 'Lamarr')).toBe(true);
+});
+
+test('sidebar hides a column', async ({ page }) => {
+  const grid = await openExample(page, '/features/sidebar', 'Sidebar');
+  const section = exampleSection(page, 'Sidebar');
+  await section.getByRole('checkbox', { name: 'Email' }).uncheck();
+  await expect(header(grid, 'email')).toHaveCount(0);
+});
+
+test('exports CSV with grouped header rows', async ({ page }) => {
+  await openExample(page, '/features/export', 'Export');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download CSV' }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('people.csv');
+  const stream = await file.createReadStream();
+  const chunks: Buffer[] = [];
+  for await (const c of stream) chunks.push(c as Buffer);
+  const lines = Buffer.concat(chunks).toString('utf8').replace(/^﻿/, '').split(/\r?\n/);
+  expect(lines[0]).toContain('Name');
+  expect(lines[1]).toContain('First name');
+  expect(lines.length).toBeGreaterThan(1000);
+});

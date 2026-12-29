@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@solidjs/testing-library';
+import { fireEvent, render, screen, waitFor, within } from '@solidjs/testing-library';
 import { afterEach, describe, expect, test } from 'vitest';
 import { DataGrid, type DataGridProps, type DataGridRef, type GridColumnDef } from '../../src';
 import { act } from '../helpers/hooks';
@@ -79,5 +79,14 @@ describe('searches ignore accents', () => {
     await act(async () => void fireEvent.input(box, { target: { value: 'malaga' } }));
     expect(screen.getByRole('checkbox', { name: /Málaga/ })).toBeInTheDocument();
     expect(screen.queryByRole('checkbox', { name: /Oslo/ })).toBeNull();
+  });
+
+  test('the column list in the sidebar', async () => {
+    await renderGrid({ initialConfig: { sidebarOpen: true } });
+    const box = await screen.findByRole('searchbox', { name: 'Search columns…' });
+    await act(async () => void fireEvent.input(box, { target: { value: 'poblacio' } }));
+    const panel = box.closest<HTMLElement>('[role="tabpanel"], section, aside, [role="region"]') ?? box.parentElement!.parentElement!;
+    await waitFor(() => expect(within(panel).queryByText('Hired')).toBeNull());
+    expect(within(panel).getByText('Població')).toBeInTheDocument();
   });
 });
