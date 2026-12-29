@@ -1,6 +1,6 @@
 @@ -1,7 +1,7 @@
 -import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-+import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library';
++import { fireEvent, render, screen, waitFor, within } from '@solidjs/testing-library';
  import { describe, expect, test, vi } from 'vitest';
 -import { createRef } from 'react';
 -import { DataGrid, useDataGrid, type DataGridRef, type DataGridInstance, type FetchPageParams, type GridColumnDef, type UseDataGridOptions } from '../../src';
@@ -22,31 +22,27 @@
    return () => current.grid!;
  }
  
-@@ -56,58 +56,37 @@ describe('renamed props', () => {
-     expect(grid().table.options.enableCellSelection).toBe(false);
-   });
+@@ -58,7 +58,7 @@ describe('renamed props', () => {
  
--  test('detailExpandMode and onDetailExpandedChange work like expandMode and onDetailToggle', () => {
--    const onDetailExpandedChange = vi.fn();
+   test('detailExpandMode and onDetailExpandedChange work like expandMode and onDetailToggle', () => {
+     const onDetailExpandedChange = vi.fn();
 -    render(
--      <DataGrid<Item>
--        columns={columns}
--        data={data}
--        getRowId={(r) => r.id}
--        height={300}
--        renderDetail={(row) => <p>Detail {row.original.a}</p>}
--        detailExpandMode="single"
--        onDetailExpandedChange={onDetailExpandedChange}
++    render(() => (
+       <DataGrid<Item>
+         columns={columns}
+         data={data}
+@@ -67,8 +67,8 @@ describe('renamed props', () => {
+         renderDetail={(row) => <p>Detail {row.original.a}</p>}
+         detailExpandMode="single"
+         onDetailExpandedChange={onDetailExpandedChange}
 -      />,
 -    );
--    const arrowOf = (id: string) => within(document.querySelector<HTMLElement>(`[role="row"][data-row-id="${id}"]`)!).getByRole('button', { name: /Expand row|Collapse row/ });
--    fireEvent.click(arrowOf('1'));
--    fireEvent.click(arrowOf('2'));
--    expect(screen.queryByText('Detail A1')).toBeNull();
--    expect(screen.getByText('Detail A2')).toBeInTheDocument();
--    expect(onDetailExpandedChange.mock.calls.map(([row, open]) => `${row.id}:${open}`)).toEqual(['1:true', '1:false', '2:true']);
--  });
--
++      />
++    ));
+     const arrowOf = (id: string) => within(document.querySelector<HTMLElement>(`[role="row"][data-row-id="${id}"]`)!).getByRole('button', { name: /Expand row|Collapse row/ });
+     fireEvent.click(arrowOf('1'));
+     fireEvent.click(arrowOf('2'));
+@@ -80,34 +80,34 @@ describe('renamed props', () => {
    test('loadMoreThreshold asks for the next page earlier', async () => {
      const page = (start: number) => Array.from({ length: 60 }, (_, i) => ({ id: String(start + i), a: `A${start + i}`, b: '' }));
      const fetchPage = vi.fn(async (p: FetchPageParams<number>) => ({ rows: page(p.pageParam ?? 0), nextCursor: (p.pageParam ?? 0) + 60 }));
@@ -91,7 +87,7 @@
      const cell = screen.getByRole('gridcell', { name: 'A1' });
      fireEvent.mouseDown(cell);
      fireEvent.mouseUp(cell);
-@@ -130,15 +109,15 @@ describe('getFilterOptions context', () => {
+@@ -130,15 +130,15 @@ describe('getFilterOptions context', () => {
      ];
      const bFilter = { id: 'b', value: { kind: 'text' as const, op: 'contains' as const, value: 'B' } };
      const aFilter = { id: 'a', value: { kind: 'set' as const, values: ['A1'] } };
@@ -110,7 +106,7 @@
      fireEvent.click(await screen.findByRole('button', { name: 'Filter A' }));
      await waitFor(() => expect(getFilterOptions).toHaveBeenCalledTimes(1));
      expect(getFilterOptions.mock.calls[0]![0]).toBe('a');
-@@ -153,10 +132,10 @@ describe('getFilterOptions context', () => {
+@@ -153,10 +153,10 @@ describe('getFilterOptions context', () => {
  describe('getFilterOptions context stays current', () => {
    test('an open set filter asks again when another filter or the search changes', async () => {
      const getFilterOptions = vi.fn((_id: string, _ctx: { columnFilters: unknown; globalFilter: string }) => ['A1', 'A2']);
@@ -124,7 +120,7 @@
          columns={[
            { accessorKey: 'a', header: 'A', meta: { filterType: 'set' } },
            { accessorKey: 'b', header: 'B' },
-@@ -167,8 +146,8 @@ describe('getFilterOptions context stays current', () => {
+@@ -167,8 +167,8 @@ describe('getFilterOptions context stays current', () => {
          getFilterOptions={getFilterOptions}
          sidebar={{ filters: true, defaultTab: 'filters' }}
          initialConfig={{ sidebarOpen: true }}

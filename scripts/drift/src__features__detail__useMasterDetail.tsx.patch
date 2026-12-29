@@ -1,0 +1,66 @@
+@@ -1,38 +1,43 @@
+-'use client';
++import { Show } from 'solid-js';
+ import type { RowData } from '@tanstack/solid-table';
+ import type { GridColumnDef } from '../../types';
+ import { useGridUi } from '../../components/GridContext';
+ import { IconChevronDown, IconChevronRight } from '../../components/Icons';
++import { action } from '../../core/action';
+ import { EXPAND_COLUMN_ID } from '../../core/columns';
+ import type { GridRow } from '../../types';
+ 
+-function ExpandToggle<TData extends RowData>({ row }: { row: GridRow<TData> }) {
+-  const { props: uiProps, grid } = useGridUi<TData>();
+-  // `hasDetail` said no: an empty cell.
+-  if (!row.getCanExpand()) return null;
+-  const expanded = row.getIsExpanded();
++function ExpandToggle<TData extends RowData>(props: { row: GridRow<TData> }) {
++  const ui = useGridUi<TData>();
++  const expanded = () => props.row.getIsExpanded();
++  const toggle = action(() => setDetail(ui.grid.table, props.row, !expanded(), detailModeOf(ui.props), detailToggleOf(ui.props)));
+   return (
+-    <button
+-      type="button"
+-      aria-label={expanded ? grid.locale.collapseRow : grid.locale.expandRow}
+-      aria-expanded={expanded}
+-      // The grid keeps one tab stop (the focused cell); keyboard users toggle with the toggleExpand hotkey (Alt+Enter).
+-      tabIndex={-1}
+-      onMouseDown={(e) => e.stopPropagation()}
+-      onClick={(e) => {
+-        e.stopPropagation();
+-        setDetail(grid.table, row, !expanded, detailModeOf(uiProps), detailToggleOf(uiProps));
+-      }}
+-      className="rounded p-0.5 hover:bg-dg-hover"
+-    >
+-      {expanded ? <IconChevronDown /> : <IconChevronRight />}
+-    </button>
++    // `hasDetail` said no: an empty cell.
++    <Show when={props.row.getCanExpand()}>
++      <button
++        type="button"
++        aria-label={expanded() ? ui.grid.locale.collapseRow : ui.grid.locale.expandRow}
++        aria-expanded={expanded()}
++        // The grid keeps one tab stop (the focused cell); keyboard users toggle with the toggleExpand hotkey (Alt+Enter).
++        tabIndex={-1}
++        onMouseDown={(e) => e.stopPropagation()}
++        onClick={(e) => {
++          e.stopPropagation();
++          toggle();
++        }}
++        class="rounded p-0.5 hover:bg-dg-hover"
++      >
++        <Show when={expanded()} fallback={<IconChevronRight />}>
++          <IconChevronDown />
++        </Show>
++      </button>
++    </Show>
+   );
+ }
+ 
+ function DetailHeader() {
+   const { grid } = useGridUi();
+-  return <span className="dg-sr">{grid.locale.detailColumn}</span>;
++  return <span class="dg-sr">{grid.locale.detailColumn}</span>;
+ }
+ 
+ /** The table methods master-detail needs (kept small so the helpers are easy to test and type). */

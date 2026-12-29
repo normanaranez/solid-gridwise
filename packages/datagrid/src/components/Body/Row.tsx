@@ -10,6 +10,8 @@ export interface RowProps<TData extends RowData> {
   row: GridRow<TData>;
   index: number;
   start: number;
+  /** Extra content rendered under the cells (master-detail). */
+  detail?: JSX.Element;
   /** Replaces the cells (group rows). */
   children?: JSX.Element;
 }
@@ -104,6 +106,7 @@ export function Row<TData extends RowData>(props: RowProps<TData>) {
       <div class="flex" style={{ 'min-height': px(ui.rowHeight), height: ui.dynamicRowHeight ? undefined : px(ui.rowHeight) }}>
         {isGroup ? props.children : <Cells />}
       </div>
+      {props.detail}
     </div>
   );
 }

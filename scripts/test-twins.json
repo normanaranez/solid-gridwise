@@ -14,11 +14,6 @@
     "tests/components/ReactQueryAdapter.test.tsx": "tests/components/SolidQueryAdapter.test.tsx"
   },
   "waiting": {
-    "4.11": [
-      "tests/components/MasterDetail.test.tsx",
-      "e2e/master-detail.spec.ts",
-      "tests/components/ApiRenames.test.tsx > renamed props > detailExpandMode and onDetailExpandedChange work like expandMode and onDetailToggle"
-    ],
     "4.12": [
       "tests/components/RowDrag.test.tsx",
       "e2e/row-drag.spec.ts"
@@ -32,7 +27,8 @@
       "tests/components/Pagination.test.tsx",
       "e2e/pagination.spec.ts",
       "tests/components/SelectionSummary.test.tsx > selection summary > counts the rows of the current page",
-      "tests/components/FillHandle.test.tsx > fill handle > Mod+D on the first row of a page does not copy from the page before"
+      "tests/components/FillHandle.test.tsx > fill handle > Mod+D on the first row of a page does not copy from the page before",
+      "tests/components/MasterDetail.test.tsx > a panel's row number matches its row with pinned rows and pages"
     ],
     "4.15": [
       "tests/components/Locales.test.tsx",

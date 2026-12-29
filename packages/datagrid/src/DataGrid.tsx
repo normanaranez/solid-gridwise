@@ -54,6 +54,7 @@ import { Empty, ErrorState, Loading } from './components/Overlay/Overlays';
 import { useGridVirtualizer } from './features/virtual/useGridVirtualizer';
 import { toggleGroupRow } from './features/grouping/toggleGroup';
 import { useGridHotkeys, type GridHotkeyHandlers } from './features/hotkeys/useGridHotkeys';
+import { createExpandColumn, detailModeOf, detailToggleOf, setAllDetails, setDetail } from './features/detail/useMasterDetail';
 import { createSelectionColumn } from './features/selection/SelectionColumn';
 import { SelectionSummary } from './features/selection/SelectionSummary';
 import { ColumnDndContext } from './features/dnd/HeaderDndContext';
@@ -119,8 +120,13 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
     const mode = props.selectionMode ?? 'none';
     return mode !== 'none' && (props.checkboxSelection ?? mode === 'multiple');
   });
-  // Still to come: the row drag column (4.12) and the detail panels' expand column (4.11).
-  const systemColumns = createMemo((): GridColumnDef<TData>[] => (checkboxSelection() ? [createSelectionColumn<TData>()] : []));
+  // Tree data uses row expansion itself, so it takes precedence over master-detail.
+  const hasPanels = createMemo(() => !!props.renderDetail && !props.treeData);
+  // Still to come: the row drag column (4.12).
+  const systemColumns = createMemo((): GridColumnDef<TData>[] => [
+    ...(hasPanels() ? [createExpandColumn<TData>()] : []),
+    ...(checkboxSelection() ? [createSelectionColumn<TData>()] : []),
+  ]);
   const options = mergeProps(props, {
     get systemColumns() {
       return systemColumns();
@@ -826,6 +832,7 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
       if (!row) return;
       if (grid.isGroupRow(row)) toggleGroupRow(row);
       else if (props.treeData && row.getCanExpand()) row.toggleExpanded();
+      else if (props.renderDetail) setDetail(table, row, !row.getIsExpanded(), detailModeOf(props), detailToggleOf(props));
     }),
   };
   useGridHotkeys(rootRef, scrollRef, () => props.hotkeys, {
@@ -872,10 +879,9 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
   /* ------------------------------ ref API -------------------------------- */
 
   // Handed over while the grid is created, as Solid does with elements, so it is there in the app's `onMount` and
-  // effects (docs/DECISIONS.md S8). Still to come with the detail panels (4.11):
-  // setDetailExpanded, and their expandAll and collapseAll.
+  // effects (docs/DECISIONS.md S8).
   const handOver = () => {
-    const api: Partial<DataGridRef<TData>> = {
+    const api: DataGridRef<TData> = {
       getConfig: action(() => grid.config),
       setConfig: action((c) => grid.configApi.setConfig(c, 'api')),
       resetConfig: action(() => grid.configApi.reset()),
@@ -918,10 +924,16 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
       expandAll: action(() => {
         if (grid.tree) grid.tree.expandAll();
         else if (grid.grouped) table.toggleAllRowsExpanded(true);
+        else if (props.renderDetail) setAllDetails(table, true, detailModeOf(props), detailToggleOf(props));
       }),
       collapseAll: action(() => {
         if (grid.tree) grid.tree.collapseAll();
         else if (grid.grouped) table.toggleAllRowsExpanded(false);
+        else if (props.renderDetail) setAllDetails(table, false, detailModeOf(props), detailToggleOf(props));
+      }),
+      setDetailExpanded: action((rowId, expanded) => {
+        const row = table.getCoreRowModel().rowsById[rowId];
+        if (row && props.renderDetail && !grid.tree) setDetail(table, row, expanded, detailModeOf(props), detailToggleOf(props));
       }),
       startEditing: action((rowId, columnId) => {
         const row = table.getPrePaginatedRowModel().rowsById[rowId];
@@ -932,7 +944,7 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
       stopEditing: action((options) => grid.editing.stop(options)),
     };
     // Solid compiles `ref={variable}` into a function too.
-    (props.ref as ((api: DataGridRef<TData>) => void) | undefined)?.(api as DataGridRef<TData>);
+    (props.ref as ((api: DataGridRef<TData>) => void) | undefined)?.(api);
   };
   if (!isServer) untrack(handOver);
 

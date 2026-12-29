@@ -322,11 +322,11 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `onCellEdit?` | `(params: CellEditParams<TData>) => Promise<void> \| void` |  | Called once per changed cell. Return a Promise to show a saving state; reject to undo the change in the grid and show an error (the Error's message, or the locale's `editSaveFailed`). | same | 4.8 | ☑ `components/CellEditing` |
 | `onCellsEdit?` | `(edits: CellEditParams<TData>[]) => Promise<void> \| void` |  | Called once for a batch: a paste, a range clear, an undo/redo, or a saved row. When omitted, batches call `onCellEdit` once per cell. Rejecting fails the whole batch. | same | 4.8 | ☑ `components/PasteClear`, `components/RowEditing` |
 | `editMode?` | `'cell' \| 'row'` | `'cell'` | 'cell' edits one cell at a time; 'row' edits every editable cell of a row together and saves them as one batch. | same | 4.8 | ☑ `components/RowEditing` |
-| `renderDetail?` | `(row: GridRow<TData>) => ReactNode` |  | Renders a detail panel under a row when it's expanded (master-detail). Adds an expand column. Ignored with `treeData`, and turns row grouping off. | `(row: GridRow<TData>) => JSX.Element` | 4.11 | ☐ |
-| `hasDetail?` | `BivariantFn<[row: TData], boolean>` |  | Which rows have a detail panel. Other rows get no expand arrow and can't be expanded. Default: every row. | same | 4.11 | ☐ |
-| `detailHeight?` | `'auto' \| number` | `'auto'` | Detail panel height: `'auto'` fits the content; a number fixes the height and the panel scrolls. | same | 4.11 | ☐ |
-| `detailExpandMode?` | `'single' \| 'multiple'` | `'multiple'` | `'single'` keeps at most one detail panel open. | same | 4.11 | ☐ |
-| `onDetailExpandedChange?` | `BivariantFn<[row: TData, expanded: boolean], void>` |  | Called when a detail panel opens or closes, by the user or from code. | same | 4.11 | ☐ |
+| `renderDetail?` | `(row: GridRow<TData>) => ReactNode` |  | Renders a detail panel under a row when it's expanded (master-detail). Adds an expand column. Ignored with `treeData`, and turns row grouping off. | `(row: GridRow<TData>) => JSX.Element` | 4.11 | ☑ `components/MasterDetail` |
+| `hasDetail?` | `BivariantFn<[row: TData], boolean>` |  | Which rows have a detail panel. Other rows get no expand arrow and can't be expanded. Default: every row. | same | 4.11 | ☑ `components/MasterDetail` |
+| `detailHeight?` | `'auto' \| number` | `'auto'` | Detail panel height: `'auto'` fits the content; a number fixes the height and the panel scrolls. | same | 4.11 | ☑ `components/MasterDetailSolid` |
+| `detailExpandMode?` | `'single' \| 'multiple'` | `'multiple'` | `'single'` keeps at most one detail panel open. | same | 4.11 | ☑ `components/MasterDetail` |
+| `onDetailExpandedChange?` | `BivariantFn<[row: TData, expanded: boolean], void>` |  | Called when a detail panel opens or closes, by the user or from code. | same | 4.11 | ☑ `components/MasterDetail` |
 | `showGroupPanel?` | `boolean` |  | Shows the group panel above the headers, where users drop columns to group rows by them. | same | 4.9 | ☑ `components/RowGrouping` |
 | `groupPanelSize?` | `'small' \| 'medium' \| 'large'` | `'small'` | Size of the group panel's chips, text and buttons. | same | 4.9 | ☑ `components/RowGrouping` |
 | `groupPanelHeight?` | `number` | `40` | Minimum height of the group panel in pixels. Chips stay vertically centred; the panel grows if they wrap. | same | 4.9 | ☑ `components/RowGrouping` |
@@ -367,9 +367,9 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `scrollToRow` | `(index: number) => void` |  | Scrolls so the row at this display index is at the top. | same | 4.1 | ☑ `components/GridShell` |
 | `refresh` | `() => void` |  | Server data: reloads the rows from the first page. Does nothing for client data. | same | 4.14 | ☐ |
 | `focus` | `() => void` |  | Moves keyboard focus to the grid. | same | 4.1 | ☐ |
-| `expandAll` | `() => void` |  | Opens every row group, tree parent, or detail panel (`detailExpandMode: 'multiple'` only). | same | 4.10 | ◐ `components/TreeData`, `components/EditingDataModes`; detail panels in 4.11 |
-| `collapseAll` | `() => void` |  | Closes every row group, tree parent, or detail panel. | same | 4.10 | ◐ `components/TreeData`, `components/EditingDataModes`; detail panels in 4.11 |
-| `setDetailExpanded` | `(rowId: string, expanded: boolean) => void` |  | Master-detail: opens or closes a row's detail panel. Respects `hasDetail` and `detailExpandMode`. | same | 4.11 | ☐ |
+| `expandAll` | `() => void` |  | Opens every row group, tree parent, or detail panel (`detailExpandMode: 'multiple'` only). | same | 4.10 | ☑ `components/TreeData`, `components/EditingDataModes`, `components/MasterDetail` |
+| `collapseAll` | `() => void` |  | Closes every row group, tree parent, or detail panel. | same | 4.10 | ☑ `components/TreeData`, `components/EditingDataModes`, `components/MasterDetail` |
+| `setDetailExpanded` | `(rowId: string, expanded: boolean) => void` |  | Master-detail: opens or closes a row's detail panel. Respects `hasDetail` and `detailExpandMode`. | same | 4.11 | ☑ `components/MasterDetail` |
 | `startEditing` | `(rowId: string, columnId: string) => void` |  | Opens the editor on a cell (cell mode) or on the cell's row (row mode). No-op when the cell isn't editable. | same | 4.8 | ☑ `components/CellEditing` |
 | `stopEditing` | `(options?: { cancel?: boolean }) => void` |  | Closes the open editor: commits by default, or discards with `{ cancel: true }`. | same | 4.8 | ☑ `components/CellEditing` |
 
@@ -1135,8 +1135,8 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | `rowDrop` | *function of 3 arguments* | 4.12 | ☐ |
 | `rowDragCancel` | *function of 1 argument* | 4.12 | ☐ |
 | `expandRow` | Expand row | 4.1 | ☐ |
-| `detailColumn` | Details | 4.11 | ☐ |
-| `detailPanel` | *function of 1 argument* | 4.11 | ☐ |
+| `detailColumn` | Details | 4.11 | ☑ `components/MasterDetailSolid` |
+| `detailPanel` | *function of 1 argument* | 4.11 | ☑ `components/MasterDetail` |
 | `collapseRow` | Collapse row | 4.1 | ☐ |
 | `treeColumn` | Group | 4.10 | ☑ `components/TreeData` |
 | `expandAll` | Expand all | 4.10 | ☑ `components/TreeDataSolid` |
@@ -1325,7 +1325,7 @@ Registered with `@tanstack/solid-hotkeys` 0.25.3, with the grid's own element as
 | `Space`, arrows, `Space` or `Escape` on a header, group chip or row grip | lift, move, drop or cancel | 4.2, 4.9, 4.12 | ◐ `e2e/column-drag`, `e2e/grouping-solid`; row grip in 4.12 |
 | `ContextMenu`, `Shift+F10` | open the cell menu | 4.5 | ☑ `components/CellMenu` |
 | Arrows, `Home`, `End`, `Escape` in a menu | move, close | 4.5 | ☑ `components/ToolbarSidebarMenus`, `components/MenuTexts` |
-| `Tab` into a detail panel, `Escape` out of it | moves focus in and back | 4.11 | ☐ |
+| `Tab` into a detail panel, `Escape` out of it | moves focus in and back | 4.11 | ☑ `e2e/master-detail` |
 | Left and right arrows on group and tree rows | collapse and expand; not swapped in RTL | 4.9, 4.10 | ☑ `components/RowGrouping`, `components/TreeData` |
 
 ---
@@ -1374,7 +1374,7 @@ What the user sees, and the details that are easy to lose in a port. The tests i
 | **Row grouping** | Group panel; a header lands where it is dropped among the chips; chips move by pointer or keyboard and leave by dragging out; header menu and sidebar too; "(Blank)" group; `groupDefaultExpanded`; aggregates and footer totals (dates in `min` and `max`); off with tree data or details | `features/grouping` | 3, 4.9 | ☑ `components/RowGrouping`, `e2e/grouping`, `e2e/grouping-solid` |
 | **Server grouping** | `fetchGroups` level by level and page by page, loaded when a status row appears; last level through `fetchPage` with `groupKeys`; aggregates from the server; Retry; stuck cursors detected | `features/grouping/useServerGroups.ts`, `GroupStatusRow.tsx` | 3, 4.9 | ☑ `components/ServerGrouping`, `components/GroupingSolid`, `e2e/grouping` |
 | **Tree data** | Three input styles, created parents, `defaultExpanded`, `isOpenByDefault`, `excludeChildrenWhenFiltering`, `selectDescendants`, child count, `renderLabel`, `aria-level` | `features/tree` | 3, 4.10 | ☑ `components/TreeData`, `components/TreeDataSolid`, `e2e/tree` |
-| **Master-detail** | Expand column, `hasDetail`, `detailHeight`, `detailExpandMode`, `setDetailExpanded`; Tab in and Escape out; nested grids keep their own keys; rows that disappear are forgotten | `features/detail` | 4.11 | ☐ |
+| **Master-detail** | Expand column, `hasDetail`, `detailHeight`, `detailExpandMode`, `setDetailExpanded`; Tab in and Escape out; nested grids keep their own keys; rows that disappear are forgotten | `features/detail` | 4.11 | ☑ `components/MasterDetail`, `components/MasterDetailSolid`, `e2e/master-detail` |
 | **Row drag** | Grip, pointer and keyboard; before, after or inside; `canDropRow`; never into its own children; off while sorted or grouped; preview, auto-scroll, announcements; fast on large grids | `features/rowDrag` | 4.12 | ☐ |
 | **Pinned rows** | Sticky top and bottom rows drawn with the columns' renderers; outside sorting, filters, paging, selection, editing and export | `features/pinnedRows` | 4.13 | ☐ |
 | **Theming** | `theme` by name, object or overrides with `base`; `colorMode`; density; `rowHeight`; variables on the root; provider | `theme`, core's `theme` | 4.15 | ☐ |
@@ -1401,8 +1401,8 @@ Same path and same name as React's, so a file can be compared with its twin at a
 | `src/components/Announcer.tsx` | 27 | `src/components/Announcer.tsx` | rewrite as a Solid component | 4.1 | ☐ |
 | `src/components/Body/Cell.tsx` | 173 | `src/components/Body/Cell.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/GridShell`, `components/CellEditing` |
 | `src/components/Body/CellErrorBoundary.tsx` | 37 | `src/components/Body/CellErrorBoundary.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/DataGridBehaviour` |
-| `src/components/Body/Row.tsx` | 146 | `src/components/Body/Row.tsx` | rewrite as a Solid component | 4.1 | ◐ `components/GridShell`; detail and drag in 4.11 and 4.12 |
-| `src/components/Body/VirtualBody.tsx` | 98 | `src/components/Body/VirtualBody.tsx` | rewrite as a Solid component | 4.1 | ◐ `components/GridShell`; detail rows in 4.11 |
+| `src/components/Body/Row.tsx` | 146 | `src/components/Body/Row.tsx` | rewrite as a Solid component | 4.1 | ◐ `components/GridShell`; drag in 4.12 |
+| `src/components/Body/VirtualBody.tsx` | 98 | `src/components/Body/VirtualBody.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/GridShell`, `components/MasterDetail` |
 | `src/components/GridContext.tsx` | 67 | `src/components/GridContext.tsx` | rewrite as a Solid component | 4.1 | ◐ `components/GridShell`; members added by later groups |
 | `src/components/Header/FilterRow.tsx` | 107 | `src/components/Header/FilterRow.tsx` | rewrite as a Solid component | 4.3 | ☑ `components/Filters` |
 | `src/components/Header/Header.tsx` | 38 | `src/components/Header/Header.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/DataGrid`, `components/Filters` |
@@ -1427,8 +1427,8 @@ Same path and same name as React's, so a file can be compared with its twin at a
 | `src/core/features.ts` | 86 | `src/core/features.ts` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
 | `src/core/useDataGrid.ts` | 1266 | `src/core/useDataGrid.ts` | rewrite on signals, same exports and names | 3 | ◐ `unit/createDataGrid`; React's tests in 4.1–4.16 |
 | `src/core/warnOnce.ts` | 10 | `src/core/warnOnce.ts` | rewrite on signals, same exports and names | 2 | ☑ `unit/useWarnOnce` |
-| `src/features/detail/DetailRow.tsx` | 58 | `src/features/detail/DetailRow.tsx` | rewrite as a Solid component | 4.11 | ☐ |
-| `src/features/detail/useMasterDetail.tsx` | 116 | `src/features/detail/useMasterDetail.tsx` | rewrite as a Solid component | 4.11 | ☐ |
+| `src/features/detail/DetailRow.tsx` | 58 | `src/features/detail/DetailRow.tsx` | rewrite as a Solid component | 4.11 | ☑ `components/MasterDetail` |
+| `src/features/detail/useMasterDetail.tsx` | 116 | `src/features/detail/useMasterDetail.tsx` | rewrite as a Solid component | 4.11 | ☑ `components/MasterDetail` |
 | `src/features/dnd/HeaderDndContext.tsx` | 146 | `src/features/dnd/HeaderDndContext.tsx` | rewrite as a Solid component | 4.2 | ☑ `e2e/column-drag` |
 | `src/features/editing/CellEditor.tsx` | 167 | `src/features/editing/CellEditor.tsx` | rewrite as a Solid component | 4.8 | ☑ `components/CellEditing`, `components/EditingSolid` |
 | `src/features/editing/editorKind.ts` | 6 | `src/features/editing/editorKind.ts` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
@@ -1452,7 +1452,7 @@ Same path and same name as React's, so a file can be compared with its twin at a
 | `src/features/grouping/toggleGroup.ts` | 49 | `src/features/grouping/toggleGroup.ts` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
 | `src/features/grouping/useRowGrouping.ts` | 19 | `src/features/grouping/useRowGrouping.ts` | rewrite on signals, same exports and names | 3 | ☑ `check:drift` |
 | `src/features/grouping/useServerGroups.ts` | 309 | `src/features/grouping/useServerGroups.ts` | rewrite on signals, same exports and names | 3 | ☑ `unit/createDataGrid`, `components/ServerGrouping` |
-| `src/features/hotkeys/useGridHotkeys.ts` | 68 | `src/features/hotkeys/useGridHotkeys.ts` | rewrite on signals, same exports and names | 4.16 | ◐ `components/KeyboardNavigation`; detail panels in 4.11 |
+| `src/features/hotkeys/useGridHotkeys.ts` | 68 | `src/features/hotkeys/useGridHotkeys.ts` | rewrite on signals, same exports and names | 4.16 | ◐ `components/KeyboardNavigation`, `components/MasterDetail` |
 | `src/features/i18n/LocaleProvider.tsx` | 14 | `src/features/i18n/LocaleProvider.tsx` | rewrite as a Solid component | 4.15 | ☐ |
 | `src/features/infinite/useInfiniteRows.ts` | 181 | `src/features/infinite/useInfiniteRows.ts` | rewrite on signals, same exports and names | 3 | ☑ `unit/useInfiniteRows` |
 | `src/features/menu/CellMenu.tsx` | 113 | `src/features/menu/CellMenu.tsx` | rewrite as a Solid component | 4.5 | ☑ `components/CellMenu` |
@@ -1513,7 +1513,7 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 | `tests/components/HeadlessHistory.test.tsx` | 4 | 3 | ☑ |
 | `tests/components/InfiniteCursor.test.tsx` | 1 | 4.14 | ☐ |
 | `tests/components/Locales.test.tsx` | 6 | 4.15 | ☐ |
-| `tests/components/MasterDetail.test.tsx` | 28 | 4.11 | ☐ |
+| `tests/components/MasterDetail.test.tsx` | 28 | 4.11 | ◐ 27 of 28; the row number with pinned rows and pages in 4.14 |
 | `tests/components/NumberDateFilters.test.tsx` | 3 | 4.3 | ☑ |
 | `tests/components/Pagination.test.tsx` | 25 | 4.14 | ☐ |
 | `tests/components/PasteClear.test.tsx` | 8 | 4.8 | ☑ |
@@ -1546,7 +1546,7 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 - ☑ column events use the onXChange names › onColumnPinningChange gets the whole pinning and what changed
 - ☑ column events use the onXChange names › onColumnSizingChange gets the sizes
 - ☑ renamed props › cellSelection={false} turns cell range selection off
-- ☐ renamed props › detailExpandMode and onDetailExpandedChange work like expandMode and onDetailToggle
+- ☑ renamed props › detailExpandMode and onDetailExpandedChange work like expandMode and onDetailToggle
 - ☑ renamed props › loadMoreThreshold asks for the next page earlier
 - ☑ ref selectAll and expandAll › selectAll takes an options object
 - ☑ ref selectAll and expandAll › expandAll and collapseAll open and close row groups
@@ -1917,33 +1917,33 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 
 <details><summary><code>tests/components/MasterDetail.test.tsx</code> (28)</summary>
 
-- ☐ master-detail › without renderDetail there is no expand column
-- ☐ master-detail › the arrow opens and closes a panel and is aria-expanded
-- ☐ master-detail › rows without a detail get no arrow and ignore the toggle hotkey
-- ☐ master-detail › onDetailExpandedChange receives the source row and the new state
-- ☐ master-detail › single mode closes the open panel from every entry point
-- ☐ master-detail › ref setDetailExpanded, expandAll and collapseAll open and close panels
-- ☐ master-detail › panels stay open on the same rows when sorting and filtering
-- ☐ master-detail › a removed row loses its panel
-- ☐ master-detail › fetchPage rows keep their panel across a refresh
-- ☐ detail panel accessibility and keys › the panel is a region named "Details for row N"
-- ☐ detail panel accessibility and keys › Escape in a panel returns focus to the row
-- ☐ detail panel accessibility and keys › Escape already handled inside the panel stays there
-- ☐ detail panel accessibility and keys › keys inside a panel never trigger grid shortcuts
-- ☐ detail panel accessibility and keys › typing and pasting in a panel input never edits the grid
-- ☐ detail panel accessibility and keys › clicking inside a panel does not select the row
-- ☐ expand column keyboard › the expand buttons are not tab stops, so Tab from a cell goes into its open panel
-- ☐ panels own their keys › a key on a button in a panel keeps its default action and leaves the outer grid alone
-- ☐ panels own their keys › arrow keys in a nested grid move only the nested grid
-- ☐ review fixes › a panel closes when its row stops having a detail
-- ☐ review fixes › Escape from a portaled popup inside a panel stays with the popup
-- ☐ review fixes › Escape on an open combobox in a panel stays with the combobox
-- ☐ review fixes › rebinding an action onto another shortcut key does not warn about a conflict
-- ☐ panels with server data, double-clicks and row editing › a fetchPage panel stays open after a failed refresh
-- ☐ panels with server data, double-clicks and row editing › double-clicking inside a panel does not reach onRowDoubleClick
-- ☐ panels with server data, double-clicks and row editing › moving focus from a row edit into that row's panel saves the row edit
-- ☐ row editing in a grid nested in a panel keeps the row open when moving between its editors
-- ☐ a nested grid with the same row ids › never takes the outer grid's focus
+- ☑ master-detail › without renderDetail there is no expand column
+- ☑ master-detail › the arrow opens and closes a panel and is aria-expanded
+- ☑ master-detail › rows without a detail get no arrow and ignore the toggle hotkey
+- ☑ master-detail › onDetailExpandedChange receives the source row and the new state
+- ☑ master-detail › single mode closes the open panel from every entry point
+- ☑ master-detail › ref setDetailExpanded, expandAll and collapseAll open and close panels
+- ☑ master-detail › panels stay open on the same rows when sorting and filtering
+- ☑ master-detail › a removed row loses its panel
+- ☑ master-detail › fetchPage rows keep their panel across a refresh
+- ☑ detail panel accessibility and keys › the panel is a region named "Details for row N"
+- ☑ detail panel accessibility and keys › Escape in a panel returns focus to the row
+- ☑ detail panel accessibility and keys › Escape already handled inside the panel stays there
+- ☑ detail panel accessibility and keys › keys inside a panel never trigger grid shortcuts
+- ☑ detail panel accessibility and keys › typing and pasting in a panel input never edits the grid
+- ☑ detail panel accessibility and keys › clicking inside a panel does not select the row
+- ☑ expand column keyboard › the expand buttons are not tab stops, so Tab from a cell goes into its open panel
+- ☑ panels own their keys › a key on a button in a panel keeps its default action and leaves the outer grid alone
+- ☑ panels own their keys › arrow keys in a nested grid move only the nested grid
+- ☑ review fixes › a panel closes when its row stops having a detail
+- ☑ review fixes › Escape from a portaled popup inside a panel stays with the popup
+- ☑ review fixes › Escape on an open combobox in a panel stays with the combobox
+- ☑ review fixes › rebinding an action onto another shortcut key does not warn about a conflict
+- ☑ panels with server data, double-clicks and row editing › a fetchPage panel stays open after a failed refresh
+- ☑ panels with server data, double-clicks and row editing › double-clicking inside a panel does not reach onRowDoubleClick
+- ☑ panels with server data, double-clicks and row editing › moving focus from a row edit into that row's panel saves the row edit
+- ☑ row editing in a grid nested in a panel keeps the row open when moving between its editors
+- ☑ a nested grid with the same row ids › never takes the outer grid's focus
 - ☐ a panel's row number matches its row with pinned rows and pages
 
 </details>
@@ -2400,7 +2400,7 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 | `e2e/header.spec.ts` | 2 | 5 | ☐ |
 | `e2e/install.spec.ts` | 2 | 5 | ☐ |
 | `e2e/landing.spec.ts` | 10 | 5 | ☐ |
-| `e2e/master-detail.spec.ts` | 5 | 4.11 | ☐ |
+| `e2e/master-detail.spec.ts` | 5 | 4.11 | ☑ |
 | `e2e/overview.spec.ts` | 5 | 5 | ☐ |
 | `e2e/pagination.spec.ts` | 3 | 4.14 | ☐ |
 | `e2e/pinned-rows.spec.ts` | 3 | 4.13 | ☐ |
@@ -2601,11 +2601,11 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 
 <details><summary><code>e2e/master-detail.spec.ts</code> (5)</summary>
 
-- ☐ Tab moves into an open panel and Escape comes back
-- ☐ a nested grid in a panel keeps its own keyboard
-- ☐ a tall panel pushes the rows below it down without overlap
-- ☐ single mode with hasDetail: one panel at a time, no arrow without orders
-- ☐ the master-detail page has no axe violations with a panel open
+- ☑ Tab moves into an open panel and Escape comes back
+- ☑ a nested grid in a panel keeps its own keyboard
+- ☑ a tall panel pushes the rows below it down without overlap
+- ☑ single mode with hasDetail: one panel at a time, no arrow without orders
+- ☑ the master-detail page has no axe violations with a panel open
 
 </details>
 
