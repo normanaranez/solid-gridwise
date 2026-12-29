@@ -1,0 +1,136 @@
+{
+  "react": "460aa07",
+  "substitutions": [
+    [
+      "useDataGrid",
+      "createDataGrid"
+    ],
+    [
+      "useGridInfiniteQuery",
+      "createGridInfiniteQuery"
+    ]
+  ],
+  "renamedFiles": {
+    "tests/components/ReactQueryAdapter.test.tsx": "tests/components/SolidQueryAdapter.test.tsx"
+  },
+  "waiting": {
+    "3": [
+      "tests/components/HeadlessHistory.test.tsx",
+      "tests/components/ReactQueryAdapter.test.tsx",
+      "tests/ssr/ssr.test.tsx",
+      "tests/unit/selection.test.ts",
+      "tests/unit/selectionPerf.test.ts",
+      "tests/unit/useGridConfig.test.ts",
+      "tests/unit/useInfiniteRows.test.ts",
+      "tests/unit/views.test.ts",
+      "tests/unit/publicSurface.test.ts > the exported ServerGroupsApi type matches the instance (no internal tree)",
+      "tests/unit/publicTypes.test.ts > fetchPage accepts a function with a typed cursor",
+      "tests/unit/publicTypes.test.ts > filter values are typed, so a bare string is a type error",
+      "tests/unit/publicTypes.test.ts > createDataGrid options leave out props only the styled grid reads"
+    ],
+    "4.1": [
+      "tests/components/ApiRenames.test.tsx",
+      "tests/components/ClassNames.test.tsx",
+      "tests/components/DataGrid.test.tsx",
+      "tests/components/DataGridBehaviour.test.tsx",
+      "e2e/grid.spec.ts",
+      "tests/unit/publicSurface.test.ts > the main entry exports the documented runtime API"
+    ],
+    "4.2": [
+      "tests/components/ColumnColors.test.tsx",
+      "tests/components/ColumnRename.test.tsx",
+      "tests/components/FitColumns.test.tsx",
+      "e2e/column-colors.spec.ts",
+      "e2e/column-renaming.spec.ts",
+      "e2e/fit-columns.spec.ts",
+      "e2e/fit-scrollbars.spec.ts",
+      "e2e/grid-size.spec.ts"
+    ],
+    "4.3": [
+      "tests/components/DatePresets.test.tsx",
+      "tests/components/DatesAndSearch.test.tsx",
+      "tests/components/FilterConditions.test.tsx",
+      "tests/components/FilterDraft.test.tsx",
+      "tests/components/NumberDateFilters.test.tsx",
+      "tests/unit/describeFilter.test.ts",
+      "e2e/date-presets.spec.ts",
+      "e2e/filter-conditions.spec.ts"
+    ],
+    "4.4": [
+      "tests/components/SelectionSummary.test.tsx"
+    ],
+    "4.5": [
+      "tests/components/CellMenu.test.tsx",
+      "tests/components/ExternalControls.test.tsx",
+      "tests/components/SidebarTabs.test.tsx",
+      "tests/components/ToolbarControls.test.tsx",
+      "e2e/cell-menu.spec.ts",
+      "e2e/external-controls.spec.ts",
+      "e2e/sidebar-strip.spec.ts"
+    ],
+    "4.6": [
+      "tests/components/ExportOptions.test.tsx",
+      "e2e/export-options.spec.ts"
+    ],
+    "4.7": [
+      "tests/components/ViewsPanel.test.tsx",
+      "e2e/views.spec.ts"
+    ],
+    "4.8": [
+      "tests/components/CellEditing.test.tsx",
+      "tests/components/EditUndo.test.tsx",
+      "tests/components/EditingCore.test.tsx",
+      "tests/components/EditingDataModes.test.tsx",
+      "tests/components/EditingReviewFixes.test.tsx",
+      "tests/components/FillHandle.test.tsx",
+      "tests/components/PasteClear.test.tsx",
+      "tests/components/RowEditing.test.tsx",
+      "e2e/editing.spec.ts",
+      "e2e/fill-handle.spec.ts"
+    ],
+    "4.9": [
+      "tests/components/RowGrouping.test.tsx",
+      "tests/components/ServerGrouping.test.tsx",
+      "e2e/grouping.spec.ts"
+    ],
+    "4.10": [
+      "tests/components/TreeData.test.tsx",
+      "e2e/tree.spec.ts"
+    ],
+    "4.11": [
+      "tests/components/MasterDetail.test.tsx",
+      "e2e/master-detail.spec.ts"
+    ],
+    "4.12": [
+      "tests/components/RowDrag.test.tsx",
+      "e2e/row-drag.spec.ts"
+    ],
+    "4.13": [
+      "tests/components/PinnedRows.test.tsx",
+      "e2e/pinned-rows.spec.ts"
+    ],
+    "4.14": [
+      "tests/components/InfiniteCursor.test.tsx",
+      "tests/components/Pagination.test.tsx",
+      "e2e/pagination.spec.ts"
+    ],
+    "4.15": [
+      "tests/components/Locales.test.tsx"
+    ],
+    "5": [
+      "e2e/a11y.spec.ts",
+      "e2e/brand.spec.ts",
+      "e2e/frameworks.spec.ts",
+      "e2e/getting-started.spec.ts",
+      "e2e/header.spec.ts",
+      "e2e/install.spec.ts",
+      "e2e/landing.spec.ts",
+      "e2e/overview.spec.ts",
+      "e2e/seo.spec.ts"
+    ],
+    "6": [
+      "e2e/visual.spec.ts"
+    ]
+  },
+  "notPorted": {}
+}

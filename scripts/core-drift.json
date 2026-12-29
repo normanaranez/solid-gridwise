@@ -1,0 +1,41 @@
+{
+  "react": "460aa07",
+  "markup": "scripts/react-markup.json",
+  "substitutions": [
+    [
+      "@tanstack/react-table",
+      "@tanstack/solid-table"
+    ],
+    [
+      "@gridwise/react",
+      "@gridwise/solid"
+    ]
+  ],
+  "files": {
+    "src/components/layout.ts": "same",
+    "src/components/ownElement.ts": "same",
+    "src/core/columns.ts": "same",
+    "src/core/features.ts": "same",
+    "src/features/editing/editorKind.ts": "patch",
+    "src/features/filter/conditions.ts": "same",
+    "src/features/grouping/groupSelection.ts": "same",
+    "src/features/grouping/toggleGroup.ts": "same",
+    "src/headless.ts": "patch",
+    "src/index.ts": "patch",
+    "src/publicTypes.ts": "patch",
+    "src/styles.css": "same",
+    "src/types.ts": "patch",
+    "tests/fixtures.ts": "same",
+    "tests/setup.ts": "same",
+    "tests/unit/columns.test.ts": "same",
+    "tests/unit/coreTypes.test.ts": "patch",
+    "tests/unit/publicSurface.test.ts": "patch",
+    "tests/unit/publicTypes.test.ts": "patch"
+  },
+  "exempt": {
+    "src/DataGrid.tsx": "The small Phase 1 grid; Phase 4 ports React's.",
+    "src/components/Body/CellErrorBoundary.tsx": "A React class component; Solid has ErrorBoundary (S19).",
+    "src/core/warnOnce.ts": "A React hook, rewritten with createEffect.",
+    "src/features/persistence/views.ts": "Only the ViewsApi type so far; Phase 3 ports the hook."
+  }
+}

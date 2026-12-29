@@ -47,31 +47,31 @@ Values (28)
 | `DataGrid` | `src/DataGrid.tsx` | component, generic in `TData` | 4.1 | ☐ |
 | `useDataGrid` | `src/core/useDataGrid.ts` | **`createDataGrid`**: options as an accessor (S1) | 3 | ☐ |
 | `DataGridThemeProvider` | `src/theme/ThemeProvider.tsx` | component; context value made of getters | 4.15 | ☐ |
-| `themes` | `@gridwise/core` | re-export, same | 2 | ☐ |
-| `defaultTheme` | `@gridwise/core` | re-export, same | 2 | ☐ |
-| `materialTheme` | `@gridwise/core` | re-export, same | 2 | ☐ |
-| `antdTheme` | `@gridwise/core` | re-export, same | 2 | ☐ |
-| `bootstrapTheme` | `@gridwise/core` | re-export, same | 2 | ☐ |
-| `chakraTheme` | `@gridwise/core` | re-export, same | 2 | ☐ |
-| `shadcnTheme` | `@gridwise/core` | re-export, same | 2 | ☐ |
-| `defaultDensity` | `@gridwise/core` | re-export, same | 2 | ☐ |
-| `ar` | `@gridwise/core` | re-export, same | 2 | ☐ |
-| `de` | `@gridwise/core` | re-export, same | 2 | ☐ |
-| `en` | `@gridwise/core` | re-export, same | 2 | ☐ |
-| `es` | `@gridwise/core` | re-export, same | 2 | ☐ |
-| `fr` | `@gridwise/core` | re-export, same | 2 | ☐ |
-| `ja` | `@gridwise/core` | re-export, same | 2 | ☐ |
-| `mergeLocale` | `@gridwise/core` | re-export, same | 2 | ☐ |
-| `localStorageAdapter` | `@gridwise/core` | re-export, same | 2 | ☐ |
-| `sessionStorageAdapter` | `@gridwise/core` | re-export, same | 2 | ☐ |
-| `noopStorageAdapter` | `@gridwise/core` | re-export, same | 2 | ☐ |
-| `memoryStorageAdapter` | `@gridwise/core` | re-export, same | 2 | ☐ |
-| `CONFIG_VERSION` | `@gridwise/core` | re-export, same | 2 | ☐ |
-| `configsEqual` | `@gridwise/core` | re-export, same | 2 | ☐ |
-| `defaultHotkeys` | `@gridwise/core` | re-export, same | 2 | ☐ |
-| `aggregations` | `@gridwise/core` | re-export, same | 2 | ☐ |
-| `matchFilter` | `@gridwise/core` | re-export, same | 2 | ☐ |
-| `TREE_COLUMN_ID` | `@gridwise/core` | re-export, same | 2 | ☐ |
+| `themes` | `@gridwise/core` | re-export, same | 2 | ☑ `unit/entryExports` |
+| `defaultTheme` | `@gridwise/core` | re-export, same | 2 | ☑ `unit/entryExports` |
+| `materialTheme` | `@gridwise/core` | re-export, same | 2 | ☑ `unit/entryExports` |
+| `antdTheme` | `@gridwise/core` | re-export, same | 2 | ☑ `unit/entryExports` |
+| `bootstrapTheme` | `@gridwise/core` | re-export, same | 2 | ☑ `unit/entryExports` |
+| `chakraTheme` | `@gridwise/core` | re-export, same | 2 | ☑ `unit/entryExports` |
+| `shadcnTheme` | `@gridwise/core` | re-export, same | 2 | ☑ `unit/entryExports` |
+| `defaultDensity` | `@gridwise/core` | re-export, same | 2 | ☑ `unit/entryExports` |
+| `ar` | `@gridwise/core` | re-export, same | 2 | ☑ `unit/entryExports` |
+| `de` | `@gridwise/core` | re-export, same | 2 | ☑ `unit/entryExports` |
+| `en` | `@gridwise/core` | re-export, same | 2 | ☑ `unit/entryExports` |
+| `es` | `@gridwise/core` | re-export, same | 2 | ☑ `unit/entryExports` |
+| `fr` | `@gridwise/core` | re-export, same | 2 | ☑ `unit/entryExports` |
+| `ja` | `@gridwise/core` | re-export, same | 2 | ☑ `unit/entryExports` |
+| `mergeLocale` | `@gridwise/core` | re-export, same | 2 | ☑ `unit/entryExports` |
+| `localStorageAdapter` | `@gridwise/core` | re-export, same | 2 | ☑ `unit/entryExports` |
+| `sessionStorageAdapter` | `@gridwise/core` | re-export, same | 2 | ☑ `unit/entryExports` |
+| `noopStorageAdapter` | `@gridwise/core` | re-export, same | 2 | ☑ `unit/entryExports` |
+| `memoryStorageAdapter` | `@gridwise/core` | re-export, same | 2 | ☑ `unit/entryExports` |
+| `CONFIG_VERSION` | `@gridwise/core` | re-export, same | 2 | ☑ `unit/entryExports` |
+| `configsEqual` | `@gridwise/core` | re-export, same | 2 | ☑ `unit/entryExports` |
+| `defaultHotkeys` | `@gridwise/core` | re-export, same | 2 | ☑ `unit/entryExports` |
+| `aggregations` | `@gridwise/core` | re-export, same | 2 | ☑ `unit/entryExports` |
+| `matchFilter` | `@gridwise/core` | re-export, same | 2 | ☑ `unit/entryExports` |
+| `TREE_COLUMN_ID` | `@gridwise/core` | re-export, same | 2 | ☑ `unit/entryExports` |
 
 Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `ComponentType` → `Component`, and TanStack's types come from `@tanstack/solid-table`.
 
@@ -81,95 +81,95 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `GridActions` | `src/core/useDataGrid.ts` | 3 | ☐ |
 | `DataState` | `src/core/useDataGrid.ts` | 3 | ☐ |
 | `UseDataGridOptions` | `src/core/useDataGrid.ts` | 3 | ☐ |
-| `ThemeName` | `@gridwise/core` | 2 | ☐ |
-| `GridTokens` | `@gridwise/core` | 2 | ☐ |
-| `DensityTokens` | `@gridwise/core` | 2 | ☐ |
-| `ThemeOverrides` | `@gridwise/core` | 2 | ☐ |
-| `TextFilterValue` | `@gridwise/core` | 2 | ☐ |
-| `NumberFilterValue` | `@gridwise/core` | 2 | ☐ |
-| `DateFilterValue` | `@gridwise/core` | 2 | ☐ |
-| `SetFilterValue` | `@gridwise/core` | 2 | ☐ |
-| `ColumnFilterValue` | `@gridwise/core` | 2 | ☐ |
-| `FilterJoin` | `@gridwise/core` | 2 | ☐ |
-| `TextFilterCondition` | `@gridwise/core` | 2 | ☐ |
-| `NumberFilterCondition` | `@gridwise/core` | 2 | ☐ |
-| `DateFilterCondition` | `@gridwise/core` | 2 | ☐ |
-| `DateFilterPreset` | `@gridwise/core` | 2 | ☐ |
+| `ThemeName` | `@gridwise/core` | 2 | ☑ `types/exports` |
+| `GridTokens` | `@gridwise/core` | 2 | ☑ `types/exports` |
+| `DensityTokens` | `@gridwise/core` | 2 | ☑ `types/exports` |
+| `ThemeOverrides` | `@gridwise/core` | 2 | ☑ `types/exports` |
+| `TextFilterValue` | `@gridwise/core` | 2 | ☑ `types/exports` |
+| `NumberFilterValue` | `@gridwise/core` | 2 | ☑ `types/exports` |
+| `DateFilterValue` | `@gridwise/core` | 2 | ☑ `types/exports` |
+| `SetFilterValue` | `@gridwise/core` | 2 | ☑ `types/exports` |
+| `ColumnFilterValue` | `@gridwise/core` | 2 | ☑ `types/exports` |
+| `FilterJoin` | `@gridwise/core` | 2 | ☑ `types/exports` |
+| `TextFilterCondition` | `@gridwise/core` | 2 | ☑ `types/exports` |
+| `NumberFilterCondition` | `@gridwise/core` | 2 | ☑ `types/exports` |
+| `DateFilterCondition` | `@gridwise/core` | 2 | ☑ `types/exports` |
+| `DateFilterPreset` | `@gridwise/core` | 2 | ☑ `types/exports` |
 | `GridConfigApi` | `src/features/persistence/useGridConfig.ts` | 3 | ☐ |
 | `UpdateOptions` | `src/features/persistence/useGridConfig.ts` | 3 | ☐ |
-| `ColumnNode` | `@gridwise/core` | 2 | ☐ |
-| `ColumnInfo` | `src/core/columns.ts` | 2 | ☐ |
+| `ColumnNode` | `@gridwise/core` | 2 | ☑ `types/exports` |
+| `ColumnInfo` | `src/core/columns.ts` | 2 | ☑ `types/exports` |
 | `RowSelectionApi` | `src/features/selection/useRowSelection.ts` | 3 | ☐ |
 | `TreeState` | `src/features/tree/useTreeData.ts` | 3 | ☐ |
-| `ServerGroupsApi` | `src/publicTypes.ts` | 2 | ☐ |
-| `ServerNode` | `@gridwise/core` | 2 | ☐ |
+| `ServerGroupsApi` | `src/publicTypes.ts` | 3 | ☐ |
+| `ServerNode` | `@gridwise/core` | 2 | ☑ `types/exports` |
 | `ViewsApi` | `src/features/persistence/views.ts` | 3 | ☐ |
 | `InfiniteStatus` | `src/features/infinite/useInfiniteRows.ts` | 3 | ☐ |
 | `DataQuery` | `src/features/infinite/useInfiniteRows.ts` | 3 | ☐ |
-| `MigrateFn` | `@gridwise/core` | 2 | ☐ |
-| `GridFeatures` | `src/core/features.ts` | 2 | ☐ |
-| `GridLocale` | `@gridwise/core` | 2 | ☐ |
-| `ShortcutLabel` | `@gridwise/core` | 2 | ☐ |
-| `GridTheme` | `@gridwise/core` | 2 | ☐ |
-| `ThemeInput` | `@gridwise/core` | 2 | ☐ |
-| `Align` | `src/types.ts` | 2 | ☐ |
-| `Density` | `src/types.ts` | 2 | ☐ |
-| `ColorMode` | `src/types.ts` | 2 | ☐ |
-| `PinSide` | `src/types.ts` | 2 | ☐ |
-| `FilterType` | `src/types.ts` | 2 | ☐ |
-| `SelectionMode` | `src/types.ts` | 2 | ☐ |
-| `SidebarTab` | `src/types.ts` | 2 | ☐ |
-| `BivariantFn` | `src/types.ts` | 2 | ☐ |
-| `ExportCellValue` | `src/types.ts` | 2 | ☐ |
-| `AggregationKind` | `src/types.ts` | 2 | ☐ |
-| `EditMove` | `src/types.ts` | 2 | ☐ |
-| `CellEditorProps` | `src/types.ts` | 2 | ☐ |
-| `GridColumnMeta` | `src/types.ts` | 2 | ☐ |
-| `GridColumnDef` | `src/types.ts` | 2 | ☐ |
-| `GridColumn` | `src/types.ts` | 2 | ☐ |
-| `GridRow` | `src/types.ts` | 2 | ☐ |
-| `GridCell` | `src/types.ts` | 2 | ☐ |
-| `GridHeader` | `src/types.ts` | 2 | ☐ |
-| `SortItem` | `src/types.ts` | 2 | ☐ |
-| `FilterItem` | `src/types.ts` | 2 | ☐ |
-| `AlignmentConfig` | `src/types.ts` | 2 | ☐ |
-| `GridConfig` | `src/types.ts` | 2 | ☐ |
-| `GridConfigInput` | `src/types.ts` | 2 | ☐ |
-| `ConfigChangeMeta` | `src/types.ts` | 2 | ☐ |
-| `StorageAdapter` | `src/types.ts` | 2 | ☐ |
-| `GridView` | `src/types.ts` | 2 | ☐ |
-| `ViewsState` | `src/types.ts` | 2 | ☐ |
-| `FetchPageParams` | `src/types.ts` | 2 | ☐ |
-| `FetchPageResult` | `src/types.ts` | 2 | ☐ |
-| `FetchPage` | `src/types.ts` | 2 | ☐ |
-| `GroupResult` | `src/types.ts` | 2 | ☐ |
-| `FetchGroupsParams` | `src/types.ts` | 2 | ☐ |
-| `FetchGroupsResult` | `src/types.ts` | 2 | ☐ |
-| `FetchGroups` | `src/types.ts` | 2 | ☐ |
-| `FetchAllParams` | `src/types.ts` | 2 | ☐ |
-| `ExternalDataSource` | `src/types.ts` | 2 | ☐ |
-| `SelectionState` | `src/types.ts` | 2 | ☐ |
-| `CellEventParams` | `src/types.ts` | 2 | ☐ |
-| `ContextMenuItem` | `src/types.ts` | 2 | ☐ |
-| `ContextMenuParams` | `src/types.ts` | 2 | ☐ |
-| `ExportFormat` | `src/types.ts` | 2 | ☐ |
-| `ExportScope` | `src/types.ts` | 2 | ☐ |
-| `ExportOptions` | `src/types.ts` | 2 | ☐ |
-| `RowDropEvent` | `src/types.ts` | 2 | ☐ |
-| `CellEditParams` | `src/types.ts` | 2 | ☐ |
-| `HotkeysOptions` | `src/types.ts` | 2 | ☐ |
-| `GridHotkeyAction` | `src/types.ts` | 2 | ☐ |
-| `SidebarOptions` | `src/types.ts` | 2 | ☐ |
-| `ToolbarControls` | `src/types.ts` | 2 | ☐ |
-| `ClassNameSlot` | `src/types.ts` | 2 | ☐ |
-| `PaginationState` | `src/types.ts` | 2 | ☐ |
-| `GridPaginationApi` | `src/types.ts` | 2 | ☐ |
-| `DataGridProps` | `src/types.ts` | 2 | ☐ |
-| `TreeDataCommonOptions` | `src/types.ts` | 2 | ☐ |
-| `TreeDataOptions` | `src/types.ts` | 2 | ☐ |
-| `GridHistory` | `src/types.ts` | 2 | ☐ |
-| `DataGridRef` | `src/types.ts` | 2 | ☐ |
-| `GridEditingApi` | `src/types.ts` | 2 | ☐ |
+| `MigrateFn` | `@gridwise/core` | 2 | ☑ `types/exports` |
+| `GridFeatures` | `src/core/features.ts` | 2 | ☑ `types/exports` |
+| `GridLocale` | `@gridwise/core` | 2 | ☑ `types/exports` |
+| `ShortcutLabel` | `@gridwise/core` | 2 | ☑ `types/exports` |
+| `GridTheme` | `@gridwise/core` | 2 | ☑ `types/exports` |
+| `ThemeInput` | `@gridwise/core` | 2 | ☑ `types/exports` |
+| `Align` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `Density` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `ColorMode` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `PinSide` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `FilterType` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `SelectionMode` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `SidebarTab` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `BivariantFn` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `ExportCellValue` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `AggregationKind` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `EditMove` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `CellEditorProps` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `GridColumnMeta` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `GridColumnDef` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `GridColumn` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `GridRow` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `GridCell` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `GridHeader` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `SortItem` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `FilterItem` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `AlignmentConfig` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `GridConfig` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `GridConfigInput` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `ConfigChangeMeta` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `StorageAdapter` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `GridView` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `ViewsState` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `FetchPageParams` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `FetchPageResult` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `FetchPage` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `GroupResult` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `FetchGroupsParams` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `FetchGroupsResult` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `FetchGroups` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `FetchAllParams` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `ExternalDataSource` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `SelectionState` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `CellEventParams` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `ContextMenuItem` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `ContextMenuParams` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `ExportFormat` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `ExportScope` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `ExportOptions` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `RowDropEvent` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `CellEditParams` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `HotkeysOptions` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `GridHotkeyAction` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `SidebarOptions` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `ToolbarControls` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `ClassNameSlot` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `PaginationState` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `GridPaginationApi` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `DataGridProps` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `TreeDataCommonOptions` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `TreeDataOptions` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `GridHistory` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `DataGridRef` | `src/types.ts` | 2 | ☑ `types/exports` |
+| `GridEditingApi` | `src/types.ts` | 2 | ☑ `types/exports` |
 
 ### 1.2 Headless entry `./headless` (`src/headless.ts`)
 
@@ -177,27 +177,27 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 
 | Export | Kind | Defined in | Phase | Status |
 | --- | --- | --- | --- | --- |
-| `matchText` | value | `@gridwise/core` | 2 | ☐ |
-| `matchNumber` | value | `@gridwise/core` | 2 | ☐ |
-| `matchDate` | value | `@gridwise/core` | 2 | ☐ |
-| `matchSet` | value | `@gridwise/core` | 2 | ☐ |
-| `matchGlobal` | value | `@gridwise/core` | 2 | ☐ |
-| `normalizeFilter` | value | `@gridwise/core` | 2 | ☐ |
-| `DateFilterOp` | type | `@gridwise/core` | 2 | ☐ |
-| `isColumnFilterValue` | type-only export of a function (kept as React has it, S24) | `@gridwise/core` | 2 | ☐ |
-| `isFilterEmpty` | type-only export of a function (kept as React has it, S24) | `@gridwise/core` | 2 | ☐ |
-| `NumberFilterOp` | type | `@gridwise/core` | 2 | ☐ |
-| `TextFilterOp` | type | `@gridwise/core` | 2 | ☐ |
-| `toDayKey` | type-only export of a function (kept as React has it, S24) | `@gridwise/core` | 2 | ☐ |
-| `toText` | type-only export of a function (kept as React has it, S24) | `@gridwise/core` | 2 | ☐ |
-| `isRowSelected` | value | `@gridwise/core` | 2 | ☐ |
-| `toggleRow` | value | `@gridwise/core` | 2 | ☐ |
-| `setRowsSelected` | value | `@gridwise/core` | 2 | ☐ |
-| `selectAllAcrossPages` | value | `@gridwise/core` | 2 | ☐ |
-| `countSelected` | value | `@gridwise/core` | 2 | ☐ |
-| `toTsv` | value | `@gridwise/core` | 2 | ☐ |
-| `parseTsv` | value | `@gridwise/core` | 2 | ☐ |
-| `toCsv` | value | `@gridwise/core` | 2 | ☐ |
+| `matchText` | value | `@gridwise/core` | 2 | ☑ `unit/entryExports` |
+| `matchNumber` | value | `@gridwise/core` | 2 | ☑ `unit/entryExports` |
+| `matchDate` | value | `@gridwise/core` | 2 | ☑ `unit/entryExports` |
+| `matchSet` | value | `@gridwise/core` | 2 | ☑ `unit/entryExports` |
+| `matchGlobal` | value | `@gridwise/core` | 2 | ☑ `unit/entryExports` |
+| `normalizeFilter` | value | `@gridwise/core` | 2 | ☑ `unit/entryExports` |
+| `DateFilterOp` | type | `@gridwise/core` | 2 | ☑ `types/exports` |
+| `isColumnFilterValue` | type-only export of a function (kept as React has it, S24) | `@gridwise/core` | 2 | ☑ `types/exports` |
+| `isFilterEmpty` | type-only export of a function (kept as React has it, S24) | `@gridwise/core` | 2 | ☑ `types/exports` |
+| `NumberFilterOp` | type | `@gridwise/core` | 2 | ☑ `types/exports` |
+| `TextFilterOp` | type | `@gridwise/core` | 2 | ☑ `types/exports` |
+| `toDayKey` | type-only export of a function (kept as React has it, S24) | `@gridwise/core` | 2 | ☑ `types/exports` |
+| `toText` | type-only export of a function (kept as React has it, S24) | `@gridwise/core` | 2 | ☑ `types/exports` |
+| `isRowSelected` | value | `@gridwise/core` | 2 | ☑ `unit/entryExports` |
+| `toggleRow` | value | `@gridwise/core` | 2 | ☑ `unit/entryExports` |
+| `setRowsSelected` | value | `@gridwise/core` | 2 | ☑ `unit/entryExports` |
+| `selectAllAcrossPages` | value | `@gridwise/core` | 2 | ☑ `unit/entryExports` |
+| `countSelected` | value | `@gridwise/core` | 2 | ☑ `unit/entryExports` |
+| `toTsv` | value | `@gridwise/core` | 2 | ☑ `unit/entryExports` |
+| `parseTsv` | value | `@gridwise/core` | 2 | ☑ `unit/entryExports` |
+| `toCsv` | value | `@gridwise/core` | 2 | ☑ `unit/entryExports` |
 
 ### 1.3 Query entry: `./react-query` → `./solid-query` (`src/reactQuery.ts` → `src/solidQuery.ts`)
 
@@ -228,7 +228,7 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 
 | Entry | Solid | Phase | Status |
 | --- | --- | --- | --- |
-| `./styles.css` | same path; built by the Tailwind v4 CLI from `src/styles.css` | 2 | ☐ |
+| `./styles.css` | same path; built by the Tailwind v4 CLI from `src/styles.css` | 2 | ☑ `check:drift`, `test:pack` |
 | `./package.json` | same | 1 | ☑ `test:pack` |
 | export conditions | React has `types` + `import`. Solid adds `solid` (JSX kept), a server build and a browser build (S3) | 1 | ☑ `test:pack` |
 | peer dependencies | `solid-js` `^1.9.5`; `@tanstack/solid-query` `>=5` optional (S2) | 1 | ◐ `solid-query` in Phase 3 |
@@ -853,10 +853,10 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `id` | `string` |  |  | same | 2 | ☐ |
-| `parentId` | `string \| null` |  |  | same | 2 | ☐ |
-| `depth` | `number` |  |  | same | 2 | ☐ |
-| `children` | `ColumnNode[]` |  |  | same | 2 | ☐ |
+| `id` | `string` |  |  | same | 2 | ☑ `types/exports` |
+| `parentId` | `string \| null` |  |  | same | 2 | ☑ `types/exports` |
+| `depth` | `number` |  |  | same | 2 | ☑ `types/exports` |
+| `children` | `ColumnNode[]` |  |  | same | 2 | ☑ `types/exports` |
 
 **`ColumnInfo`** (6, `src/core/columns.ts`)
 
@@ -892,88 +892,88 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `name` | `string` |  |  | same | 2 | ☐ |
-| `light` | `GridTokens` |  |  | same | 2 | ☐ |
-| `dark` | `GridTokens` |  |  | same | 2 | ☐ |
-| `density` | `Record<Density, DensityTokens>` |  |  | same | 2 | ☐ |
+| `name` | `string` |  |  | same | 2 | ☑ `types/exports` |
+| `light` | `GridTokens` |  |  | same | 2 | ☑ `types/exports` |
+| `dark` | `GridTokens` |  |  | same | 2 | ☑ `types/exports` |
+| `density` | `Record<Density, DensityTokens>` |  |  | same | 2 | ☑ `types/exports` |
 
 **`GridTokens`** (26, `@gridwise/core`)
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `bg` | `string` |  |  | same | 2 | ☐ |
-| `headerBg` | `string` |  |  | same | 2 | ☐ |
-| `headerText` | `string` |  |  | same | 2 | ☐ |
-| `border` | `string` |  |  | same | 2 | ☐ |
-| `rowHover` | `string` |  |  | same | 2 | ☐ |
-| `rowSelected` | `string` |  |  | same | 2 | ☐ |
-| `rowStripe` | `string` |  |  | same | 2 | ☐ |
-| `rangeBg` | `string` |  |  | same | 2 | ☐ |
-| `rangeBorder` | `string` |  |  | same | 2 | ☐ |
-| `text` | `string` |  |  | same | 2 | ☐ |
-| `textMuted` | `string` |  |  | same | 2 | ☐ |
-| `accent` | `string` |  |  | same | 2 | ☐ |
-| `accentText` | `string` |  |  | same | 2 | ☐ |
-| `danger` | `string` |  |  | same | 2 | ☐ |
-| `radius` | `string` |  |  | same | 2 | ☐ |
-| `font` | `string` |  |  | same | 2 | ☐ |
-| `fontSize` | `string` |  |  | same | 2 | ☐ |
-| `headerFontWeight` | `string` |  |  | same | 2 | ☐ |
-| `pinnedShadow` | `string` |  |  | same | 2 | ☐ |
-| `focusRing` | `string` |  |  | same | 2 | ☐ |
-| `menuBg` | `string` |  |  | same | 2 | ☐ |
-| `menuShadow` | `string` |  |  | same | 2 | ☐ |
-| `inputBg` | `string` |  |  | same | 2 | ☐ |
-| `inputBorder` | `string` |  |  | same | 2 | ☐ |
-| `overlayBg` | `string` |  |  | same | 2 | ☐ |
-| `skeleton` | `string` |  |  | same | 2 | ☐ |
+| `bg` | `string` |  |  | same | 2 | ☑ `types/exports` |
+| `headerBg` | `string` |  |  | same | 2 | ☑ `types/exports` |
+| `headerText` | `string` |  |  | same | 2 | ☑ `types/exports` |
+| `border` | `string` |  |  | same | 2 | ☑ `types/exports` |
+| `rowHover` | `string` |  |  | same | 2 | ☑ `types/exports` |
+| `rowSelected` | `string` |  |  | same | 2 | ☑ `types/exports` |
+| `rowStripe` | `string` |  |  | same | 2 | ☑ `types/exports` |
+| `rangeBg` | `string` |  |  | same | 2 | ☑ `types/exports` |
+| `rangeBorder` | `string` |  |  | same | 2 | ☑ `types/exports` |
+| `text` | `string` |  |  | same | 2 | ☑ `types/exports` |
+| `textMuted` | `string` |  |  | same | 2 | ☑ `types/exports` |
+| `accent` | `string` |  |  | same | 2 | ☑ `types/exports` |
+| `accentText` | `string` |  |  | same | 2 | ☑ `types/exports` |
+| `danger` | `string` |  |  | same | 2 | ☑ `types/exports` |
+| `radius` | `string` |  |  | same | 2 | ☑ `types/exports` |
+| `font` | `string` |  |  | same | 2 | ☑ `types/exports` |
+| `fontSize` | `string` |  |  | same | 2 | ☑ `types/exports` |
+| `headerFontWeight` | `string` |  |  | same | 2 | ☑ `types/exports` |
+| `pinnedShadow` | `string` |  |  | same | 2 | ☑ `types/exports` |
+| `focusRing` | `string` |  |  | same | 2 | ☑ `types/exports` |
+| `menuBg` | `string` |  |  | same | 2 | ☑ `types/exports` |
+| `menuShadow` | `string` |  |  | same | 2 | ☑ `types/exports` |
+| `inputBg` | `string` |  |  | same | 2 | ☑ `types/exports` |
+| `inputBorder` | `string` |  |  | same | 2 | ☑ `types/exports` |
+| `overlayBg` | `string` |  |  | same | 2 | ☑ `types/exports` |
+| `skeleton` | `string` |  |  | same | 2 | ☑ `types/exports` |
 
 **`DensityTokens`** (3, `@gridwise/core`)
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `rowHeight` | `number` |  |  | same | 2 | ☐ |
-| `headerHeight` | `number` |  |  | same | 2 | ☐ |
-| `cellPaddingX` | `number` |  |  | same | 2 | ☐ |
+| `rowHeight` | `number` |  |  | same | 2 | ☑ `types/exports` |
+| `headerHeight` | `number` |  |  | same | 2 | ☑ `types/exports` |
+| `cellPaddingX` | `number` |  |  | same | 2 | ☑ `types/exports` |
 
 **`TextFilterValue`** (5, `@gridwise/core`)
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `kind` | `'text'` |  |  | same | 2 | ☐ |
-| `join?` | `FilterJoin` |  | How the conditions are joined. Only with `more`. | same | 2 | ☐ |
-| `more?` | `TextFilterCondition[]` |  | Conditions after the first one. | same | 2 | ☐ |
-| `op` | `TextFilterOp` |  |  | same | 2 | ☐ |
-| `value?` | `string` |  |  | same | 2 | ☐ |
+| `kind` | `'text'` |  |  | same | 2 | ☑ `types/exports` |
+| `join?` | `FilterJoin` |  | How the conditions are joined. Only with `more`. | same | 2 | ☑ `types/exports` |
+| `more?` | `TextFilterCondition[]` |  | Conditions after the first one. | same | 2 | ☑ `types/exports` |
+| `op` | `TextFilterOp` |  |  | same | 2 | ☑ `types/exports` |
+| `value?` | `string` |  |  | same | 2 | ☑ `types/exports` |
 
 **`NumberFilterValue`** (6, `@gridwise/core`)
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `kind` | `'number'` |  |  | same | 2 | ☐ |
-| `join?` | `FilterJoin` |  | How the conditions are joined. Only with `more`. | same | 2 | ☐ |
-| `more?` | `NumberFilterCondition[]` |  | Conditions after the first one. | same | 2 | ☐ |
-| `op` | `NumberFilterOp` |  |  | same | 2 | ☐ |
-| `value?` | `number` |  |  | same | 2 | ☐ |
-| `valueTo?` | `number` |  |  | same | 2 | ☐ |
+| `kind` | `'number'` |  |  | same | 2 | ☑ `types/exports` |
+| `join?` | `FilterJoin` |  | How the conditions are joined. Only with `more`. | same | 2 | ☑ `types/exports` |
+| `more?` | `NumberFilterCondition[]` |  | Conditions after the first one. | same | 2 | ☑ `types/exports` |
+| `op` | `NumberFilterOp` |  |  | same | 2 | ☑ `types/exports` |
+| `value?` | `number` |  |  | same | 2 | ☑ `types/exports` |
+| `valueTo?` | `number` |  |  | same | 2 | ☑ `types/exports` |
 
 **`DateFilterValue`** (6, `@gridwise/core`)
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `kind` | `'date'` |  |  | same | 2 | ☐ |
-| `join?` | `FilterJoin` |  | How the conditions are joined. Only with `more`. | same | 2 | ☐ |
-| `more?` | `DateFilterCondition[]` |  | Conditions after the first one. | same | 2 | ☐ |
-| `op` | `DateFilterOp` |  |  | same | 2 | ☐ |
-| `value?` | `string` |  | ISO date string `YYYY-MM-DD`. | same | 2 | ☐ |
-| `valueTo?` | `string` |  |  | same | 2 | ☐ |
+| `kind` | `'date'` |  |  | same | 2 | ☑ `types/exports` |
+| `join?` | `FilterJoin` |  | How the conditions are joined. Only with `more`. | same | 2 | ☑ `types/exports` |
+| `more?` | `DateFilterCondition[]` |  | Conditions after the first one. | same | 2 | ☑ `types/exports` |
+| `op` | `DateFilterOp` |  |  | same | 2 | ☑ `types/exports` |
+| `value?` | `string` |  | ISO date string `YYYY-MM-DD`. | same | 2 | ☑ `types/exports` |
+| `valueTo?` | `string` |  |  | same | 2 | ☑ `types/exports` |
 
 **`SetFilterValue`** (2, `@gridwise/core`)
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `kind` | `'set'` |  |  | same | 2 | ☐ |
-| `values` | `string[]` |  |  | same | 2 | ☐ |
+| `kind` | `'set'` |  |  | same | 2 | ☑ `types/exports` |
+| `values` | `string[]` |  |  | same | 2 | ☑ `types/exports` |
 
 `TreeDataOptions` is the union of `TreeDataCommonOptions` with one of `getDataPath`, `getChildren` or `getParentId`. `ConfigChangeMeta` has 14 `type`s, all kept.
 
@@ -1254,7 +1254,7 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 
 | Item | Solid | Phase | Status |
 | --- | --- | --- | --- |
-| `src/styles.css`: Tailwind v4, layers `theme, base, components, utilities`, no preflight, `@custom-variant dark` on `[data-dg-mode="dark"]` | drift-tracked copy; only the package name in the header changes | 2 | ☐ |
+| `src/styles.css`: Tailwind v4, layers `theme, base, components, utilities`, no preflight, `@custom-variant dark` on `[data-dg-mode="dark"]` | drift-tracked copy; only the package name in the header changes | 2 | ☑ `check:drift` |
 | Component classes: `.dg-cell` `.dg-edit-msg` `.dg-editor` `.dg-editor-wrap` `.dg-group-chip` `.dg-pinned-end` `.dg-pinned-start` `.dg-root` `.dg-row` `.dg-skeleton` `.dg-sr` | same | 4.1–4.16 | ☐ |
 | Utility class strings in the markup | same strings in `class`; compared file by file with a recording of React's markup (S22) | 4.1–4.16 | ☐ |
 | Data attributes (34): `data-bg` `data-col-id` `data-dg-density` `data-dg-detail` `data-dg-drag-handle` `data-dg-drag-preview` `data-dg-fill-handle` `data-dg-group-chip` `data-dg-group-chip-preview` `data-dg-group-panel` `data-dg-mode` `data-dg-sidebar` `data-dg-sidebar-strip` `data-dg-sidebar-title` `data-dg-size` `data-dg-sticky` `data-dg-theme` `data-dragging` `data-drop` `data-edge-bottom` `data-edge-end` `data-edge-start` `data-edge-top` `data-edit-error` `data-edit-status` `data-editing` `data-fill` `data-focused` `data-header-group` `data-index` `data-pinned` `data-range` `data-resizing` `data-row-id` | same | 4.1–4.16 | ☐ |
@@ -1386,7 +1386,7 @@ What the user sees, and the details that are easy to lose in a port. The tests i
 | **Portals** | Menus, popovers, the dialog and drag previews render inside the grid root, so theme variables apply | `Menu/Popover.tsx`, `DataGrid.tsx` | 4.3, 4.5 | ☐ |
 | **Server rendering** | No DOM, storage or requests; client, server-data, grouped, RTL and themed grids render; hydrates without a mismatch | `tests/ssr` | 1, 3, 4.1 | ☐ |
 | **Performance** | Throttled scroll and pointer work, debounced saves, O(1) row checks; React's benchmark budgets | `bench/run.ts` | 6 | ☐ |
-| **Development warnings** | Once each, never in production, prefix `[solid-gridwise]` | `core/warnOnce.ts` | 2 | ☐ |
+| **Development warnings** | Once each, never in production, prefix `[solid-gridwise]` | `core/warnOnce.ts` | 2 | ◐ `unit/useWarnOnce`; each feature adds its messages |
 
 ---
 
@@ -1421,24 +1421,24 @@ Same path and same name as React's, so a file can be compared with its twin at a
 | `src/components/Sidebar/SidebarTree.tsx` | 167 | `src/components/Sidebar/SidebarTree.tsx` | rewrite as a Solid component | 4.5 | ☐ |
 | `src/components/Sidebar/ViewsPanel.tsx` | 159 | `src/components/Sidebar/ViewsPanel.tsx` | rewrite as a Solid component | 4.7 | ☐ |
 | `src/components/Toolbar/Toolbar.tsx` | 117 | `src/components/Toolbar/Toolbar.tsx` | rewrite as a Solid component | 4.5 | ☐ |
-| `src/components/layout.ts` | 23 | `src/components/layout.ts` | copy, tracked by the drift check | 2 | ☐ |
-| `src/components/ownElement.ts` | 16 | `src/components/ownElement.ts` | copy, tracked by the drift check | 2 | ☐ |
-| `src/core/columns.ts` | 154 | `src/core/columns.ts` | copy, tracked by the drift check | 2 | ☐ |
-| `src/core/features.ts` | 86 | `src/core/features.ts` | copy, tracked by the drift check | 2 | ☐ |
+| `src/components/layout.ts` | 23 | `src/components/layout.ts` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
+| `src/components/ownElement.ts` | 16 | `src/components/ownElement.ts` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
+| `src/core/columns.ts` | 154 | `src/core/columns.ts` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
+| `src/core/features.ts` | 86 | `src/core/features.ts` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
 | `src/core/useDataGrid.ts` | 1266 | `src/core/useDataGrid.ts` | rewrite on signals, same exports and names | 3 | ☐ |
-| `src/core/warnOnce.ts` | 10 | `src/core/warnOnce.ts` | rewrite on signals, same exports and names | 2 | ☐ |
+| `src/core/warnOnce.ts` | 10 | `src/core/warnOnce.ts` | rewrite on signals, same exports and names | 2 | ☑ `unit/useWarnOnce` |
 | `src/features/detail/DetailRow.tsx` | 58 | `src/features/detail/DetailRow.tsx` | rewrite as a Solid component | 4.11 | ☐ |
 | `src/features/detail/useMasterDetail.tsx` | 116 | `src/features/detail/useMasterDetail.tsx` | rewrite as a Solid component | 4.11 | ☐ |
 | `src/features/dnd/HeaderDndContext.tsx` | 146 | `src/features/dnd/HeaderDndContext.tsx` | rewrite as a Solid component | 4.2 | ☐ |
 | `src/features/editing/CellEditor.tsx` | 167 | `src/features/editing/CellEditor.tsx` | rewrite as a Solid component | 4.8 | ☐ |
-| `src/features/editing/editorKind.ts` | 6 | `src/features/editing/editorKind.ts` | copy, tracked by the drift check | 2 | ☐ |
+| `src/features/editing/editorKind.ts` | 6 | `src/features/editing/editorKind.ts` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
 | `src/features/editing/useCellEditing.ts` | 798 | `src/features/editing/useCellEditing.ts` | rewrite on signals, same exports and names | 3 | ☐ |
 | `src/features/export/ExportMenu.tsx` | 73 | `src/features/export/ExportMenu.tsx` | rewrite as a Solid component | 4.5 | ☐ |
 | `src/features/fill/useFillHandle.ts` | 116 | `src/features/fill/useFillHandle.ts` | rewrite on signals, same exports and names | 4.8 | ☐ |
 | `src/features/filter/ColumnFilter.tsx` | 172 | `src/features/filter/ColumnFilter.tsx` | rewrite as a Solid component | 4.3 | ☐ |
 | `src/features/filter/FilterChips.tsx` | 72 | `src/features/filter/FilterChips.tsx` | rewrite as a Solid component | 4.3 | ☐ |
 | `src/features/filter/GlobalSearch.tsx` | 66 | `src/features/filter/GlobalSearch.tsx` | rewrite as a Solid component | 4.3 | ☐ |
-| `src/features/filter/conditions.ts` | 15 | `src/features/filter/conditions.ts` | copy, tracked by the drift check | 2 | ☐ |
+| `src/features/filter/conditions.ts` | 15 | `src/features/filter/conditions.ts` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
 | `src/features/filter/filters/DateFilter.tsx` | 69 | `src/features/filter/filters/DateFilter.tsx` | rewrite as a Solid component | 4.3 | ☐ |
 | `src/features/filter/filters/NumberFilter.tsx` | 66 | `src/features/filter/filters/NumberFilter.tsx` | rewrite as a Solid component | 4.3 | ☐ |
 | `src/features/filter/filters/SetFilter.tsx` | 102 | `src/features/filter/filters/SetFilter.tsx` | rewrite as a Solid component | 4.3 | ☐ |
@@ -1448,8 +1448,8 @@ Same path and same name as React's, so a file can be compared with its twin at a
 | `src/features/grouping/GroupPanel.tsx` | 181 | `src/features/grouping/GroupPanel.tsx` | rewrite as a Solid component | 4.9 | ☐ |
 | `src/features/grouping/GroupRow.tsx` | 123 | `src/features/grouping/GroupRow.tsx` | rewrite as a Solid component | 4.9 | ☐ |
 | `src/features/grouping/GroupStatusRow.tsx` | 56 | `src/features/grouping/GroupStatusRow.tsx` | rewrite as a Solid component | 4.9 | ☐ |
-| `src/features/grouping/groupSelection.ts` | 18 | `src/features/grouping/groupSelection.ts` | copy, tracked by the drift check | 2 | ☐ |
-| `src/features/grouping/toggleGroup.ts` | 49 | `src/features/grouping/toggleGroup.ts` | copy, tracked by the drift check | 2 | ☐ |
+| `src/features/grouping/groupSelection.ts` | 18 | `src/features/grouping/groupSelection.ts` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
+| `src/features/grouping/toggleGroup.ts` | 49 | `src/features/grouping/toggleGroup.ts` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
 | `src/features/grouping/useRowGrouping.ts` | 19 | `src/features/grouping/useRowGrouping.ts` | rewrite on signals, same exports and names | 3 | ☐ |
 | `src/features/grouping/useServerGroups.ts` | 309 | `src/features/grouping/useServerGroups.ts` | rewrite on signals, same exports and names | 3 | ☐ |
 | `src/features/hotkeys/useGridHotkeys.ts` | 68 | `src/features/hotkeys/useGridHotkeys.ts` | rewrite on signals, same exports and names | 4.16 | ☐ |
@@ -1473,12 +1473,12 @@ Same path and same name as React's, so a file can be compared with its twin at a
 | `src/features/tree/useTreeData.ts` | 185 | `src/features/tree/useTreeData.ts` | rewrite on signals, same exports and names | 3 | ☐ |
 | `src/features/virtual/useGridVirtualizer.ts` | 85 | `src/features/virtual/useGridVirtualizer.ts` | rewrite on signals, same exports and names | 4.1 | ☐ |
 | `src/headless.ts` | 37 | `src/headless.ts` | copy, tracked by the drift check | 3 | ☐ |
-| `src/index.ts` | 31 | `src/index.ts` | rewrite (drift `exempt`) | 2 | ☐ |
+| `src/index.ts` | 31 | `src/index.ts` | rewrite (drift `exempt`) | 2 | ◐ `unit/entryExports`; grows with each phase |
 | `src/publicTypes.ts` | 15 | `src/publicTypes.ts` | copy, tracked by the drift check | 3 | ☐ |
 | `src/reactQuery.ts` | 97 | `src/solidQuery.ts` | rewrite on signals, same exports and names | 3 | ☐ |
-| `src/styles.css` | 170 | `src/styles.css` | copy, tracked by the drift check | 2 | ☐ |
+| `src/styles.css` | 170 | `src/styles.css` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
 | `src/theme/ThemeProvider.tsx` | 30 | `src/theme/ThemeProvider.tsx` | rewrite as a Solid component | 4.15 | ☐ |
-| `src/types.ts` | 1117 | `src/types.ts` | copy, tracked by the drift check | 2 | ☐ |
+| `src/types.ts` | 1117 | `src/types.ts` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
 
 ---
 
@@ -1529,11 +1529,11 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 | `tests/components/TreeData.test.tsx` | 9 | 4.10 | ☐ |
 | `tests/components/ViewsPanel.test.tsx` | 8 | 4.7 | ☐ |
 | `tests/ssr/ssr.test.tsx` | 5 | 3, 4.1 | ☐ |
-| `tests/unit/columns.test.ts` | 21 | 2 | ☐ |
-| `tests/unit/coreTypes.test.ts` | 1 | 2 | ☐ |
+| `tests/unit/columns.test.ts` | 21 | 2 | ☑ `check:twins` |
+| `tests/unit/coreTypes.test.ts` | 1 | 2 | ☑ `check:twins` |
 | `tests/unit/describeFilter.test.ts` | 3 | 4.3 | ☐ |
-| `tests/unit/publicSurface.test.ts` | 3 | 2, 3 | ☐ |
-| `tests/unit/publicTypes.test.ts` | 9 | 2, 3 | ☐ |
+| `tests/unit/publicSurface.test.ts` | 3 | 2, 3 | ◐ the tests that wait are in `scripts/test-twins.json` |
+| `tests/unit/publicTypes.test.ts` | 9 | 2, 3 | ◐ the tests that wait are in `scripts/test-twins.json` |
 | `tests/unit/selection.test.ts` | 5 | 3 | ☐ |
 | `tests/unit/selectionPerf.test.ts` | 1 | 3 | ☐ |
 | `tests/unit/useGridConfig.test.ts` | 33 | 3 | ☐ |

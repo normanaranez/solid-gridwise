@@ -1,9 +1,9 @@
 // No JSX and no Solid compiler: resolves the package's compiled browser build.
 import { createComponent, render } from 'solid-js/web';
 import { DataGrid } from '@gridwise/solid';
-import { gridFeatures } from '@gridwise/solid/headless';
+import { toCsv } from '@gridwise/solid/headless';
 
-if (!gridFeatures) throw new Error('the headless entry is empty');
+if (typeof toCsv !== 'function') throw new Error('the headless entry is empty');
 render(
   () =>
     createComponent(DataGrid<{ id: string; name: string }>, {

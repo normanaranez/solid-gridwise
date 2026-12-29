@@ -1,0 +1,133 @@
+import { expect, test } from 'vitest';
+import type { DataGridProps, FetchPageParams, FilterItem, GridConfig, GridView } from '../../src';
+
+interface Item {
+  id: string;
+}
+
+// Compile-time checks: `pnpm typecheck` fails if these stop being accepted.
+test('configs from the grid have every field; configs you pass in may leave some out', () => {
+  const fromGrid = (c: GridConfig) => {
+    const search: string = c.globalFilter;
+    const grouping: string[] = c.grouping;
+    const open: boolean = c.sidebarOpen;
+    return [search, grouping, open, c.density];
+  };
+  const handBuilt: NonNullable<DataGridProps<Item>['config']> = {
+    version: 1,
+    columnOrder: [],
+    columnSizing: {},
+    columnVisibility: {},
+    columnPinning: { left: [], right: [] },
+    sorting: [],
+    columnFilters: [],
+    alignment: {},
+  };
+  const view: GridView = { id: 'v', name: 'View', config: handBuilt };
+  expect([fromGrid, view]).toHaveLength(2);
+});
+
+test('defaultHotkeys and aggregations are read-only', async () => {
+  const { defaultHotkeys, aggregations } = await import('../../src');
+  const write = () => {
+    // @ts-expect-error the shared default bindings can't be reassigned
+    defaultHotkeys.copy = 'Mod+X';
+    // @ts-expect-error the shared aggregation table can't be reassigned
+    aggregations.sum = () => 0;
+  };
+  expect(typeof write).toBe('function');
+});
+
+test('1.0 removed the deprecated prop names and filter ops', () => {
+  const props: Partial<DataGridProps<{ id: string }>>[] = [
+    // @ts-expect-error renamed to loadMoreThreshold
+    { threshold: 5 },
+    // @ts-expect-error renamed to cellSelection
+    { enableCellSelection: true },
+    // @ts-expect-error renamed to onColumnOrderChange
+    { onColumnMove: () => undefined },
+    // @ts-expect-error renamed to onColumnSizingChange
+    { onColumnResize: () => undefined },
+    // @ts-expect-error renamed to onColumnPinningChange
+    { onColumnPin: () => undefined },
+    // @ts-expect-error renamed to detailExpandMode
+    { expandMode: 'single' },
+    // @ts-expect-error renamed to onDetailExpandedChange
+    { onDetailToggle: () => undefined },
+    // @ts-expect-error renamed to filterCell
+    { classNames: { filterRow: 'x' } },
+  ];
+  // @ts-expect-error short number ops are gone
+  const item: FilterItem = { id: 'n', value: { kind: 'number', op: 'gte', value: 1 } };
+  const ref = {} as import('../../src').DataGridRef<{ id: string }>;
+  // @ts-expect-error selectAll takes an options object
+  const call = () => ref.selectAll(true);
+  expect([props.length, typeof item, typeof call]).toEqual([8, 'object', 'function']);
+});
+
+test('1.0 no longer exports the internal helpers deprecated in 0.5', async () => {
+  const main = await import('../../src');
+  const headless = await import('../../src/headless');
+  for (const name of ['gridFeatures', 'resolveTheme', 'themeToCssVars', 'tokenVar', 'LocaleProvider', 'useLocale', 'sanitizeConfig']) {
+    expect(name in main, name).toBe(false);
+  }
+  for (const name of ['gridFeatures', 'useGridVirtualizer', 'buildColumnTree', 'moveColumn', 'useGridConfig', 'useViews', 'useInfiniteRows', 'formatValue', 'buildTree', 'defaultExpandedIds']) {
+    expect(name in headless, name).toBe(false);
+  }
+});
+
+test('1.2 pagination, pinned rows and cell menu types are public', async () => {
+  const { en } = await import('../../src');
+  type P = DataGridProps<Item>;
+  const props: Pick<P, 'pagination' | 'pageSizeOptions' | 'onPaginationChange' | 'pinnedTopRows' | 'pinnedBottomRows' | 'cellContextMenu'> = {
+    pagination: true,
+    pageSizeOptions: [10, 20],
+    onPaginationChange: (s: import('../../src').PaginationState) => void s.pageIndex,
+    pinnedTopRows: [{ id: 't' }],
+    pinnedBottomRows: [{ id: 'b' }],
+    cellContextMenu: true,
+  };
+  const pageIndex: FetchPageParams['pageIndex'] = 0;
+  const groupsIndex: import('../../src').FetchGroupsParams['pageIndex'] = 0;
+  const set: import('../../src').DataGridRef<Item>['setPagination'] = (next: Partial<import('../../src').PaginationState>) => void next;
+  const api: Pick<import('../../src').GridPaginationApi, 'pageCount' | 'rowCount' | 'canNextPage' | 'canPreviousPage'> = {
+    pageCount: undefined,
+    rowCount: 3,
+    canNextPage: false,
+    canPreviousPage: false,
+  };
+  const slots: import('../../src').ClassNameSlot[] = ['pager', 'pinnedRow'];
+  expect([props.pagination, pageIndex, groupsIndex, typeof set, api.rowCount, slots.length]).toEqual([true, 0, 0, 'function', 3, 2]);
+  expect(en.pageStatus(3, 12)).toBe('Page 3 of 12');
+  expect(en.pageStatus(3)).toBe('Page 3');
+  expect(en.pageRange(51, 75, 300)).toBe('51–75 of 300');
+  expect(en.pageRange(51, 75)).toBe('51–75');
+  expect(en.filterByValue('Sales')).toBe('Filter by “Sales”');
+  expect([en.copy, en.copyWithHeaders, en.pagination, en.rowsPerPage, en.firstPage, en.previousPage, en.nextPage, en.lastPage]).toEqual([
+    'Copy', 'Copy with headers', 'Pagination', 'Rows per page', 'First page', 'Previous page', 'Next page', 'Last page',
+  ]);
+});
+
+test('1.3 row drag and fill handle types are public', async () => {
+  const { en, defaultHotkeys } = await import('../../src');
+  type P = DataGridProps<Item>;
+  const drop: import('../../src').RowDropEvent<Item> = { row: { id: 'a' }, rowId: 'a', targetRow: { id: 'b' }, targetRowId: 'b', position: 'inside' };
+  const props: Pick<P, 'rowDrag' | 'onRowDrop' | 'canDropRow' | 'fillHandle'> = {
+    rowDrag: true,
+    onRowDrop: (e) => void e.position,
+    canDropRow: (e: import('../../src').RowDropEvent<Item>) => e.position !== 'inside',
+    fillHandle: true,
+  };
+  const source: import('../../src').CellEditParams<Item>['source'] = 'fill';
+  const slots: import('../../src').ClassNameSlot[] = ['rowDragHandle', 'fillHandle'];
+  const action: import('../../src').GridHotkeyAction = 'fillDown';
+  expect([props.canDropRow?.(drop), source, slots.length, defaultHotkeys[action]]).toEqual([false, 'fill', 2, 'Mod+D']);
+  expect(en.cellsFilled(1)).toBe('Filled 1 cell');
+  expect(en.cellsFilled(3)).toBe('Filled 3 cells');
+  expect(en.rowDragHandle).toBe('Drag to move row');
+  expect(en.rowDragStart('Ada')).toBe('Picked up Ada. Use the arrow keys to move, Space to drop, Escape to cancel.');
+  expect(en.rowDragOver('Ada', 'before', 'Bob')).toBe('Ada: before Bob');
+  expect(en.rowDragOver('Ada', 'inside', 'Docs')).toBe('Ada: inside Docs');
+  expect(en.rowDrop('Ada', 'after', 'Bob')).toBe('Moved Ada after Bob');
+  expect(en.rowDragCancel('Ada')).toBe('Move of Ada cancelled');
+});

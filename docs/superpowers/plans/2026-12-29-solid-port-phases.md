@@ -49,6 +49,8 @@ If a spike fails and its fallback in the design doesn't work, stop and tell the 
 
 `types.ts`, `columns.ts`, `features.ts`, `layout.ts`, `ownElement.ts`, `conditions.ts`, `editorKind.ts`, `groupSelection.ts`, `toggleGroup.ts`, `warnOnce.ts`, `styles.css`, `index.ts`. The drift check with its manifest and patches, the markup recording, the twin check. Tests: `columns`, `coreTypes`, `fixtures`, and the parts of `publicSurface` and `publicTypes` that exist.
 
+Of `views.ts` only the `ViewsApi` type is here, because `types.ts` needs it; the hook comes in Phase 3.
+
 ## Phase 3: headless
 
 In this order, each with its twins: `useGridConfig` → `useRowSelection` → `views` → `useInfiniteRows` → `useServerGroups` → `useRowGrouping` and `useTreeData` → `useCellEditing` → `useDataGrid` → `solidQuery`. Tests: `useGridConfig` 33, `useInfiniteRows` 20, `views` 4, `selection` 5, `selectionPerf` 1, `HeadlessHistory` 4, the query adapter 1, `publicSurface`, `publicTypes`, and the server tests that need no interface.

@@ -2,27 +2,20 @@
 // together. Phase 4 replaces it with React's component and markup.
 import { createMemo, createSignal, For, onMount, Show, type JSX } from 'solid-js';
 import { createVirtualizer } from '@tanstack/solid-virtual';
-import type { ColumnDef, RowData } from '@tanstack/solid-table';
+import type { RowData } from '@tanstack/solid-table';
 import { CellContent } from './components/Body/CellContent';
 import { CellErrorBoundary } from './components/Body/CellErrorBoundary';
 import { createGridTable } from './core/createGridTable';
-import { gridFeatures, type GridFeatures } from './core/features';
+import { gridFeatures } from './core/features';
+import type { DataGridProps } from './types';
 
-export type GridColumnDef<TData extends RowData, TValue = unknown> = ColumnDef<GridFeatures, TData, TValue>;
+/** The props the Phase 1 grid already reads. */
+type Props<TData extends RowData> = Pick<DataGridProps<TData>, 'data' | 'columns' | 'getRowId' | 'height' | 'onRenderError' | 'aria-label'>;
 
-export interface DataGridProps<TData extends RowData> {
-  data: TData[];
-  columns: ReadonlyArray<GridColumnDef<TData>>;
-  getRowId: (row: TData, index: number) => string;
-  height?: number | string;
-  'aria-label'?: string;
-  /** Called when a custom cell throws. */
-  onRenderError?: (error: unknown, info: { rowId: string; columnId: string }) => void;
-}
-
+const EMPTY: never[] = [];
 const ROW_HEIGHT = 40;
 
-export function DataGrid<TData extends RowData>(props: DataGridProps<TData>): JSX.Element {
+export function DataGrid<TData extends RowData>(props: Props<TData>): JSX.Element {
   // Handed to the virtualizer on mount, not from the `ref`: a ref runs before the element is in the page, where it has
   // no window yet, and the virtualizer would never listen to its scrolling (docs/DECISIONS.md S15).
   let scrollerElement!: HTMLDivElement;
@@ -31,7 +24,7 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData>): JS
   const table = createGridTable<TData>({
     features: gridFeatures,
     get data() {
-      return props.data;
+      return props.data ?? EMPTY;
     },
     get columns() {
       return props.columns;

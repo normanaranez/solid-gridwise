@@ -23,6 +23,19 @@ jobs:
       - run: pnpm --filter repro-template exec tsc --noEmit
       # Packs the library and installs it into a fresh Vite app and a fresh SolidStart app.
       - run: pnpm --filter @gridwise/solid test:pack
+      # Copied files, class names and test titles must still match React's at the commit this port targets
+      # (scripts/core-drift.json, scripts/test-twins.json). Checked out last so lint and tests never see it.
+      - uses: actions/checkout@v7
+        with:
+          repository: normanaranez/react-gridwise
+          ref: 460aa078bbe576d4a4d1b7fa4fa86bf83b759a46
+          path: .react-gridwise
+      - run: pnpm check:drift
+        env:
+          REACT_DIR: .react-gridwise
+      - run: pnpm check:twins
+        env:
+          REACT_DIR: .react-gridwise
   e2e:
     runs-on: ubuntu-latest
     # Playwright's own image: the same fonts and browser as `pnpm test:e2e:docker`,
