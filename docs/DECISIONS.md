@@ -156,6 +156,8 @@ The grid calls the column's `cell` once per cell in a tracked scope, with one co
 
 Proven: new row objects with the same ids keep the element, the focus, a half-typed input and a component's state, and changed values still arrive.
 
+Detail panels work the same way: `renderDetail` is called once per open panel, with a stand-in row. New data updates the panel in place, and a half-typed form in it stays. A panel's width follows the grid through a `ResizeObserver`; React reads it on every render.
+
 <a id="s9"></a>
 ### S9. Events
 
@@ -174,6 +176,8 @@ React's handlers see the values of the last render. Solid reads are live, so a h
 An editor that is removed from the page, or moved with its row or column, fires `focusout` too. That isn't the user leaving it, so it doesn't commit.
 
 Moving an element in the page takes its focus away. React puts it back after every render; Solid doesn't. The grid notes the focused element before rows or columns are reordered and focuses it again after.
+
+**Difference:** in React, clicking a detail arrow loses focus when the app renders again with an inline `renderDetail`, because that makes a new expand column. Here the arrow keeps it.
 
 <a id="s17"></a>
 ### S17. Controlled inputs
@@ -257,7 +261,7 @@ Vite, `@solidjs/router` 1.0.3 and MDX through `@mdx-js/rollup` with JSX kept, co
 <a id="s26"></a>
 ### S26. Size budgets
 
-React's rule: measure, round up to a whole kB, add 1 kB. React's own budgets are 134 kB, 48 kB and 4.5 kB. Set in Phase 6, with a temporary budget by the same rule until then. Each phase raises it with what it adds. After group 4.9: 153 kB (151.21 measured), 48 kB and 4.5 kB. The Excel writer is not in them: it loads on the first export, and `test:pack` checks that.
+React's rule: measure, round up to a whole kB, add 1 kB. React's own budgets are 134 kB, 48 kB and 4.5 kB. Set in Phase 6, with a temporary budget by the same rule until then. Each phase raises it with what it adds. After group 4.11: 154 kB (152.58 measured), 48 kB and 4.5 kB. The Excel writer is not in them: it loads on the first export, and `test:pack` checks that.
 
 <a id="s27"></a>
 ### S27. First release version

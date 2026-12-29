@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library';
+import { fireEvent, render, screen, waitFor, within } from '@solidjs/testing-library';
 import { describe, expect, test, vi } from 'vitest';
 import { DataGrid, createDataGrid, type DataGridRef, type DataGridInstance, type FetchPageParams, type GridColumnDef, type UseDataGridOptions } from '../../src';
 import { act } from '../helpers/hooks';
@@ -54,6 +54,27 @@ describe('renamed props', () => {
   test('cellSelection={false} turns cell range selection off', () => {
     const grid = renderHeadless({ cellSelection: false });
     expect(grid().table.options.enableCellSelection).toBe(false);
+  });
+
+  test('detailExpandMode and onDetailExpandedChange work like expandMode and onDetailToggle', () => {
+    const onDetailExpandedChange = vi.fn();
+    render(() => (
+      <DataGrid<Item>
+        columns={columns}
+        data={data}
+        getRowId={(r) => r.id}
+        height={300}
+        renderDetail={(row) => <p>Detail {row.original.a}</p>}
+        detailExpandMode="single"
+        onDetailExpandedChange={onDetailExpandedChange}
+      />
+    ));
+    const arrowOf = (id: string) => within(document.querySelector<HTMLElement>(`[role="row"][data-row-id="${id}"]`)!).getByRole('button', { name: /Expand row|Collapse row/ });
+    fireEvent.click(arrowOf('1'));
+    fireEvent.click(arrowOf('2'));
+    expect(screen.queryByText('Detail A1')).toBeNull();
+    expect(screen.getByText('Detail A2')).toBeInTheDocument();
+    expect(onDetailExpandedChange.mock.calls.map(([row, open]) => `${row.id}:${open}`)).toEqual(['1:true', '1:false', '2:true']);
   });
 
   test('loadMoreThreshold asks for the next page earlier', async () => {

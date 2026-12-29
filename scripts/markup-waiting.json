@@ -1,9 +1,5 @@
 {
   "waiting": {
-    "4.11": [
-      "features/detail/DetailRow.tsx",
-      "features/detail/useMasterDetail.tsx"
-    ],
     "4.12": [
       "features/rowDrag/DragColumn.tsx",
       "features/rowDrag/RowDragPreview.tsx",

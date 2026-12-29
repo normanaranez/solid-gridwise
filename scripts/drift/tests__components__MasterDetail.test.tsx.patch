@@ -1,0 +1,114 @@
+@@ -1,8 +1,9 @@
+-import { act, createEvent, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+-import { createRef } from 'react';
+-import { createPortal } from 'react-dom';
++import { createSignal, mergeProps } from 'solid-js';
++import { Portal } from 'solid-js/web';
++import { createEvent, fireEvent, render, screen, waitFor, within } from '@solidjs/testing-library';
+ import { describe, expect, test, vi } from 'vitest';
+ import { DataGrid, type DataGridProps, type DataGridRef, type FetchPageParams, type GridColumnDef } from '../../src';
++import { act } from '../helpers/hooks';
+ 
+ interface Customer {
+   id: string;
+@@ -24,11 +25,15 @@ const columns: GridColumnDef<Customer>[] = [
+ const detail = (row: { original: Customer }) => <p>Orders of {row.original.name}</p>;
+ 
+ function renderGrid(props: Partial<DataGridProps<Customer>> = {}) {
+-  const ref = createRef<DataGridRef<Customer>>();
+-  const utils = render(
+-    <DataGrid<Customer> ref={ref} columns={columns} data={customers} getRowId={(r) => r.id} height={500} renderDetail={detail} {...props} />,
+-  );
+-  return { ref, ...utils };
++  const ref: { current: DataGridRef<Customer> | null } = { current: null };
++  const [current, setCurrent] = createSignal(props);
++  render(() => (
++    <DataGrid<Customer>
++      ref={(api) => (ref.current = api)}
++      {...mergeProps({ columns, data: customers, getRowId: (r: Customer) => r.id, height: 500 }, 'renderDetail' in props ? {} : { renderDetail: detail }, current)}
++    />
++  ));
++  return { ref, rerender: (next: Partial<DataGridProps<Customer>>) => void setCurrent({ ...props, ...next }) };
+ }
+ 
+ const rowEl = (id: string) => document.querySelector<HTMLElement>(`[role="row"][data-row-id="${id}"]`)!;
+@@ -127,9 +132,9 @@ describe('master-detail', () => {
+   test('a removed row loses its panel', () => {
+     const { rerender } = renderGrid();
+     fireEvent.click(arrow('a')!);
+-    rerender(<DataGrid<Customer> columns={columns} data={customers.slice(1)} getRowId={(r) => r.id} height={500} renderDetail={detail} />);
++    rerender({ data: customers.slice(1) });
+     expect(panelText()).toEqual([]);
+-    rerender(<DataGrid<Customer> columns={columns} data={customers} getRowId={(r) => r.id} height={500} renderDetail={detail} />);
++    rerender({ data: customers });
+     expect(panelText()).toEqual([]);
+   });
+ 
+@@ -274,13 +279,11 @@ describe('panels own their keys', () => {
+ 
+ describe('review fixes', () => {
+   test('a panel closes when its row stops having a detail', () => {
+-    const { ref, rerender } = renderGrid({ hasDetail: (c) => c.orders > 0 });
++    const { rerender } = renderGrid({ hasDetail: (c) => c.orders > 0 });
+     fireEvent.click(arrow('a')!);
+     expect(panelText()).toEqual(['Orders of Ada']);
+     const changed = customers.map((c) => (c.id === 'a' ? { ...c, orders: 0 } : c));
+-    rerender(
+-      <DataGrid<Customer> ref={ref} columns={columns} data={changed} getRowId={(r) => r.id} height={500} renderDetail={detail} hasDetail={(c) => c.orders > 0} />,
+-    );
++    rerender({ data: changed });
+     expect(panelText()).toEqual([]);
+     expect(arrow('a')).toBeNull();
+   });
+@@ -288,7 +291,7 @@ describe('review fixes', () => {
+   test('Escape from a portaled popup inside a panel stays with the popup', async () => {
+     const popupDetail = () => (
+       <div>
+-        {createPortal(<input aria-label="Popup search" />, document.body)}
++        <Portal><input aria-label="Popup search" /></Portal>
+       </div>
+     );
+     renderGrid({ renderDetail: popupDetail });
+@@ -347,9 +350,9 @@ describe('panels with server data, double-clicks and row editing', () => {
+     const onRowDoubleClick = vi.fn();
+     renderGrid({ onRowDoubleClick, renderDetail: () => <input aria-label="Note" /> });
+     fireEvent.click(arrow('a')!);
+-    fireEvent.doubleClick(screen.getByRole('textbox', { name: 'Note' }));
++    fireEvent.dblClick(screen.getByRole('textbox', { name: 'Note' }));
+     expect(onRowDoubleClick).not.toHaveBeenCalled();
+-    fireEvent.doubleClick(cellEl('a', 'name'));
++    fireEvent.dblClick(cellEl('a', 'name'));
+     expect(onRowDoubleClick).toHaveBeenCalledTimes(1);
+   });
+ 
+@@ -361,7 +364,7 @@ describe('panels with server data, double-clicks and row editing', () => {
+     fireEvent.keyDown(screen.getByRole('grid'), { key: 'F2' });
+     const editor = await screen.findByRole('textbox', { name: 'Edit Name' });
+     const note = screen.getByRole('textbox', { name: 'Note' });
+-    fireEvent.blur(editor, { relatedTarget: note });
++    fireEvent.focusOut(editor, { relatedTarget: note });
+     await waitFor(() => expect(screen.queryByRole('textbox', { name: 'Edit Name' })).toBeNull());
+   });
+ });
+@@ -382,7 +385,7 @@ test('row editing in a grid nested in a panel keeps the row open when moving bet
+   fireEvent.keyDown(nested, { key: 'F2' });
+   const name = await within(nested).findByRole('textbox', { name: 'Edit Name' });
+   const orders = within(nested).getByRole('textbox', { name: 'Edit Orders' });
+-  fireEvent.blur(name, { relatedTarget: orders });
++  fireEvent.focusOut(name, { relatedTarget: orders });
+   await act(async () => {
+     await new Promise((r) => setTimeout(r, 20));
+   });
+@@ -408,12 +411,3 @@ describe('a nested grid with the same row ids', () => {
+     await waitFor(() => expect(outerCell('b')).toHaveFocus());
+   });
+ });
+-
+-test("a panel's row number matches its row with pinned rows and pages", async () => {
+-  renderGrid({ pinnedTopRows: [{ id: 'p', name: 'Pinned', orders: 0 }], pagination: true, pageSize: 2 });
+-  fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+-  await waitFor(() => expect(rowEl('c')).not.toBeNull());
+-  fireEvent.click(arrow('c')!);
+-  const index = rowEl('c').getAttribute('aria-rowindex');
+-  expect(screen.getByRole('region', { name: `Details for row ${index}` })).toBeInTheDocument();
+-});

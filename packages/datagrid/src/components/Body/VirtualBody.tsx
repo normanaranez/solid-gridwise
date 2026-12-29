@@ -7,6 +7,7 @@ import { px } from '../px';
 import { Row, SkeletonRow } from './Row';
 import { isNearEnd, isServerNode } from '@gridwise/core';
 import { GroupRow } from '../../features/grouping/GroupRow';
+import { DetailRow } from '../../features/detail/DetailRow';
 import { GroupStatusRow, type MoreNode } from '../../features/grouping/GroupStatusRow';
 
 export const LOADING_MORE_ROWS = 3;
@@ -87,7 +88,19 @@ export function VirtualBody<TData extends RowData>(props: { threshold: number })
           return (
             <Show when={row()} fallback={<SkeletonRow start={item().start} index={item().index} />}>
               {(current) => (
-                <Switch fallback={<Row row={current()} index={item().index} start={item().start} />}>
+                <Switch fallback={
+                    <Row
+                      row={current()}
+                      index={item().index}
+                      start={item().start}
+                      detail={
+                        <Show when={ui.props.renderDetail && current().getCanExpand() && current().getIsExpanded()}>
+                          <DetailRow row={current()} index={item().index} />
+                        </Show>
+                      }
+                    />
+                  }
+                >
                   <Match when={moreNode(current())}>{(node) => <GroupStatusRow node={node()} index={item().index} start={item().start} />}</Match>
                   <Match when={ui.grid.isGroupRow(current())}>
                     <GroupRow row={current()} index={item().index} start={item().start} />
