@@ -1,0 +1,7 @@
+{
+  "name": "pack-start-app",
+  "private": true,
+  "type": "module",
+  "dependencies": { "@solidjs/router": "^1.0.3", "@solidjs/start": "2.2.6", "solid-js": "workspace" },
+  "devDependencies": { "@types/node": "workspace", "typescript": "workspace", "vite": "workspace" }
+}

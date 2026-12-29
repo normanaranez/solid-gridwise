@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["vitest/globals", "@testing-library/jest-dom", "node", "vite/client"],
+    "noEmit": true
+  },
+  "include": ["src", "tests", "vite.config.ts"],
+  "exclude": ["tests/types", "tests/pack"]
+}

@@ -229,10 +229,10 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | Entry | Solid | Phase | Status |
 | --- | --- | --- | --- |
 | `./styles.css` | same path; built by the Tailwind v4 CLI from `src/styles.css` | 2 | ☐ |
-| `./package.json` | same | 1 | ☐ |
-| export conditions | React has `types` + `import`. Solid adds `solid` (JSX kept), a server build and a browser build (S3) | 1 | ☐ |
-| peer dependencies | `solid-js` `^1.9.5`; `@tanstack/solid-query` `>=5` optional (S2) | 1 | ☐ |
-| `sideEffects: ["**/*.css"]`, ESM only, `LICENSE` and `README.md` packed | same | 1 | ☐ |
+| `./package.json` | same | 1 | ☑ `test:pack` |
+| export conditions | React has `types` + `import`. Solid adds `solid` (JSX kept), a server build and a browser build (S3) | 1 | ☑ `test:pack` |
+| peer dependencies | `solid-js` `^1.9.5`; `@tanstack/solid-query` `>=5` optional (S2) | 1 | ◐ `solid-query` in Phase 3 |
+| `sideEffects: ["**/*.css"]`, ESM only, `LICENSE` and `README.md` packed | same | 1 | ☑ `test:pack`, `tests/manifest.test.ts` |
 
 ---
 
@@ -2821,10 +2821,10 @@ Shared: `columns.ts`, `mockApi.ts`, `toolbar.ts` (drift-tracked copies).
 
 | React file | Solid | Phase | Status |
 | --- | --- | --- | --- |
-| `apps/docs/.gitignore` | Solid version, same path | 1 | ☐ |
-| `apps/docs/.oxlintrc.json` | Solid version, same path | 1 | ☐ |
-| `apps/docs/index.html` | Solid version, same path | 1 | ☐ |
-| `apps/docs/package.json` | Solid version, same path | 1 | ☐ |
+| `apps/docs/.gitignore` | the repo has one, at its root | 1 | ☑ |
+| `apps/docs/.oxlintrc.json` | the repo has one, at its root | 1 | ☑ `pnpm lint` |
+| `apps/docs/index.html` | Solid version, same path | 1 | ◐ `e2e/docs-shell.spec.ts`; finished in Phase 5 |
+| `apps/docs/package.json` | Solid version, same path | 1 | ◐ `e2e/docs-shell.spec.ts`; finished in Phase 5 |
 | `apps/docs/public/android-chrome-192x192.png` | Solid version, same path | 5 | ☐ |
 | `apps/docs/public/android-chrome-512x512.png` | Solid version, same path | 5 | ☐ |
 | `apps/docs/public/apple-touch-icon.png` | Solid version, same path | 5 | ☐ |
@@ -2891,41 +2891,41 @@ Shared: `columns.ts`, `mockApi.ts`, `toolbar.ts` (drift-tracked copies).
 | `apps/docs/src/main.tsx` | Solid version, same path | 5 | ☐ |
 | `apps/docs/src/nav.ts` | Solid version, same path | 5 | ☐ |
 | `apps/docs/src/styles/tokens.css` | copy | 5 | ☐ |
-| `apps/docs/tsconfig.app.json` | Solid version, same path | 1 | ☐ |
-| `apps/docs/tsconfig.json` | Solid version, same path | 1 | ☐ |
-| `apps/docs/tsconfig.node.json` | Solid version, same path | 1 | ☐ |
-| `apps/docs/vite.config.ts` | Solid version, same path | 1 | ☐ |
-| `.github/FUNDING.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☐ |
-| `.github/ISSUE_TEMPLATE/bug_report.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☐ |
-| `.github/ISSUE_TEMPLATE/config.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☐ |
-| `.github/ISSUE_TEMPLATE/feature_request.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☐ |
-| `.github/PULL_REQUEST_TEMPLATE.md` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☐ |
-| `.github/assets/compare-dark.png` | Solid version, same path | 1 | ☐ |
-| `.github/assets/compare-light.png` | Solid version, same path | 1 | ☐ |
-| `.github/assets/ledger-dark.png` | Solid version, same path | 1 | ☐ |
-| `.github/assets/ledger-light.png` | Solid version, same path | 1 | ☐ |
-| `.github/assets/live-dark.gif` | recorded again from the Solid grid | 1 | ☐ |
-| `.github/assets/live-light.gif` | recorded again from the Solid grid | 1 | ☐ |
-| `.github/assets/team-dark.png` | Solid version, same path | 1 | ☐ |
-| `.github/assets/team-light.png` | Solid version, same path | 1 | ☐ |
-| `.github/assets/tour-dark.gif` | recorded again from the Solid grid | 1 | ☐ |
-| `.github/assets/tour-light.gif` | recorded again from the Solid grid | 1 | ☐ |
-| `.github/assets/tree-dark.png` | Solid version, same path | 1 | ☐ |
-| `.github/assets/tree-light.png` | Solid version, same path | 1 | ☐ |
-| `.github/labels.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☐ |
-| `.github/workflows/ci.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☐ |
+| `apps/docs/tsconfig.app.json` | Solid version, same path | 1 | ◐ `e2e/docs-shell.spec.ts`; finished in Phase 5 |
+| `apps/docs/tsconfig.json` | Solid version, same path | 1 | ◐ `e2e/docs-shell.spec.ts`; finished in Phase 5 |
+| `apps/docs/tsconfig.node.json` | Solid version, same path | 1 | ◐ `e2e/docs-shell.spec.ts`; finished in Phase 5 |
+| `apps/docs/vite.config.ts` | Solid version, same path | 1 | ◐ `e2e/docs-shell.spec.ts`; finished in Phase 5 |
+| `.github/FUNDING.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
+| `.github/ISSUE_TEMPLATE/bug_report.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
+| `.github/ISSUE_TEMPLATE/config.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
+| `.github/ISSUE_TEMPLATE/feature_request.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
+| `.github/PULL_REQUEST_TEMPLATE.md` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
+| `.github/assets/compare-dark.png` | Solid version, same path | 5 | ☐ |
+| `.github/assets/compare-light.png` | Solid version, same path | 5 | ☐ |
+| `.github/assets/ledger-dark.png` | Solid version, same path | 5 | ☐ |
+| `.github/assets/ledger-light.png` | Solid version, same path | 5 | ☐ |
+| `.github/assets/live-dark.gif` | recorded again from the Solid grid | 5 | ☐ |
+| `.github/assets/live-light.gif` | recorded again from the Solid grid | 5 | ☐ |
+| `.github/assets/team-dark.png` | Solid version, same path | 5 | ☐ |
+| `.github/assets/team-light.png` | Solid version, same path | 5 | ☐ |
+| `.github/assets/tour-dark.gif` | recorded again from the Solid grid | 5 | ☐ |
+| `.github/assets/tour-light.gif` | recorded again from the Solid grid | 5 | ☐ |
+| `.github/assets/tree-dark.png` | Solid version, same path | 5 | ☐ |
+| `.github/assets/tree-light.png` | Solid version, same path | 5 | ☐ |
+| `.github/labels.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
+| `.github/workflows/ci.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ◐ drift check in Phase 2, benchmark in Phase 3 |
 | `.github/workflows/docs.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 5 | ☐ |
-| `.github/workflows/labels.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☐ |
-| `.github/workflows/needs-repro.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☐ |
-| `.github/workflows/release.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☐ |
-| `examples/repro-template/.stackblitzrc` | Solid version, same path | 1 | ☐ |
-| `examples/repro-template/README.md` | Solid version, same path | 1 | ☐ |
-| `examples/repro-template/index.html` | Solid version, same path | 1 | ☐ |
-| `examples/repro-template/package.json` | Solid version, same path | 1 | ☐ |
-| `examples/repro-template/src/App.tsx` | Solid version, same path | 1 | ☐ |
-| `examples/repro-template/src/main.tsx` | Solid version, same path | 1 | ☐ |
-| `examples/repro-template/tsconfig.json` | Solid version, same path | 1 | ☐ |
-| `examples/repro-template/vite.config.ts` | Solid version, same path | 1 | ☐ |
+| `.github/workflows/labels.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
+| `.github/workflows/needs-repro.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
+| `.github/workflows/release.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
+| `examples/repro-template/.stackblitzrc` | Solid version, same path | 1 | ☑ type-checked in CI |
+| `examples/repro-template/README.md` | Solid version, same path | 1 | ☑ type-checked in CI |
+| `examples/repro-template/index.html` | Solid version, same path | 1 | ☑ type-checked in CI |
+| `examples/repro-template/package.json` | Solid version, same path | 1 | ☑ type-checked in CI |
+| `examples/repro-template/src/App.tsx` | Solid version, same path | 1 | ☑ type-checked in CI |
+| `examples/repro-template/src/main.tsx` | Solid version, same path | 1 | ☑ type-checked in CI |
+| `examples/repro-template/tsconfig.json` | Solid version, same path | 1 | ☑ type-checked in CI |
+| `examples/repro-template/vite.config.ts` | Solid version, same path | 1 | ☑ type-checked in CI |
 | `packages/datagrid/.size-limit.json` | Solid version, same path | 1, 6 | ☐ |
 
 | Site item | Phase | Status |

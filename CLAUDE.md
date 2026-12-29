@@ -6,20 +6,20 @@ How to work in this repo. Read it at the start of every session.
 
 `@gridwise/solid`: the SolidJS port of `@gridwise/react`, an AG Grid-style data grid on TanStack Table v9, TanStack Virtual, dnd-kit and Tailwind v4, with full feature parity. A pnpm monorepo, built and run like its siblings.
 
-**State:** Phase 0 (audit and design). Paths and commands marked † arrive with Phase 1.
+**State:** Phase 1 done (scaffold and spikes); Phase 2 (core) is next. `DataGrid.tsx` is the small Phase 1 grid until Phase 4. What is marked † doesn't exist yet.
 
 | Path | What |
 | --- | --- |
-| `packages/datagrid/` † | The published library |
+| `packages/datagrid/` | The published library |
 | `packages/datagrid/src/types.ts` † | Public props and types. **Any change here is a public API change** |
 | `packages/datagrid/src/core/useDataGrid.ts` † | All grid logic without markup (`createDataGrid`, also the headless entry) |
-| `packages/datagrid/src/DataGrid.tsx` † | The styled component: layout, keyboard navigation, export, ref |
+| `packages/datagrid/src/DataGrid.tsx` | The styled component: layout, keyboard navigation, export, ref |
 | `packages/datagrid/src/features/<area>/` † | One folder per feature, as in React |
-| `packages/datagrid/tests/{unit,components,contracts,ssr,types,pack}` † | Vitest; `contracts/` pins what we rely on in the official Solid libraries |
-| `apps/docs/` † | Docs site: Vite, Solid Router, MDX. Not SolidStart |
-| `apps/docs/src/examples/*.tsx` † | Live examples, shown on the site as their own source |
-| `examples/repro-template/` † | App for bug reports |
-| `e2e/` † | Playwright |
+| `packages/datagrid/tests/{unit,components,contracts,ssr,types,pack}` | Vitest; `contracts/` pins what we rely on in the official Solid libraries |
+| `apps/docs/` | Docs site: Vite, Solid Router, MDX. Not SolidStart |
+| `apps/docs/src/examples/*.tsx` | Live examples, shown on the site as their own source |
+| `examples/repro-template/` | App for bug reports |
+| `e2e/` | Playwright |
 | `scripts/` † | Drift check, test-twin check |
 | `docs/FEATURE_PARITY.md` | What React has and where it is here. Keep the statuses true |
 | `docs/DECISIONS.md` | Dependency choices, design decisions, differences from React |
@@ -68,7 +68,7 @@ Allowed without asking, once Phase 0 is approved: commit, push, open the PR and 
 - Conventional Commits: `type(scope): lower-case summary`. Changesets for anything users notice.
 - GitHub Actions can't open PRs here. After `release.yml` pushes `changeset-release/master`, open the PR by hand: `gh pr create --head changeset-release/master --title "chore: version packages"`. Merging it publishes to npm.
 
-## Commands †
+## Commands
 
 | Command | When |
 | --- | --- |
@@ -76,10 +76,10 @@ Allowed without asking, once Phase 0 is approved: commit, push, open the PR and 
 | `pnpm --filter @gridwise/solid exec vitest run [file]` | Library tests; name a file while working |
 | `pnpm lint` · `pnpm typecheck` · `pnpm test` · `pnpm build` | Whole repo |
 | `pnpm --filter @gridwise/solid size` | Bundle sizes against the budgets |
-| `pnpm --filter @gridwise/solid bench` | Headless benchmark |
+| `pnpm --filter @gridwise/solid bench` † | Headless benchmark |
 | `pnpm --filter @gridwise/solid test:pack` | Packs the library and installs it in a new Vite app and a new SolidStart app. After `pnpm build` |
-| `pnpm check:drift` | Copied files and class names still match React at the pin; `--write` records patches |
-| `pnpm check:twins` | Every React test title has its twin |
+| `pnpm check:drift` † | Copied files and class names still match React at the pin; `--write` records patches |
+| `pnpm check:twins` † | Every React test title has its twin |
 | `pnpm test:e2e:docker [spec…]` | Playwright in CI's image. Not `pnpm test:e2e` |
 | `pnpm changeset` | Add a changeset |
 
@@ -135,7 +135,12 @@ Allowed without asking, once Phase 0 is approved: commit, push, open the PR and 
 Dated, one or two lines each. Add one when a test failed for a reason you didn't expect, a tool surprised you, CI broke, or the user corrected you. Merge duplicates and delete what no longer applies. Skim before starting work.
 
 - 2026-12-29: `@tanstack/solid-table` 9.3.8 merges its previous options in twice on every state change. Reading an option that is `undefined` doubles in cost each time: 4 ms after 16 changes, 622 ms after 24. Always use the wrapper (S5).
-- 2026-12-29: `DragDropManager` is exported by `@dnd-kit/dom`, not `@dnd-kit/solid`.
+- 2026-12-29: `@dnd-kit/solid`'s types export `DragDropManager`, its JavaScript doesn't: it compiles and fails at runtime. Import it from `@dnd-kit/dom`.
+- 2026-12-29: A `ref` runs before the element is in the page, when `ownerDocument.defaultView` is null. Give an element to a library in `onMount`; the virtualizer silently ignored scrolling (S15).
+- 2026-12-29: `on(() => props.x, …)` runs on every update that reads `x`, also when it didn't change. Put a memo between them.
+- 2026-12-29: Only Solid's development build reports hydration mismatches. The spike pages are built in development mode for that.
+- 2026-12-29: Vite allows one `vite preview` per project root. The spike pages have their own root, `apps/docs/spikes`.
+- 2026-12-29: pnpm reinstalled `node_modules` inside the Playwright container because the store path differs. `test:e2e:docker` turns its dependency check off.
 - 2026-12-29: TypeScript 7 has no JavaScript API. Scripts that need the compiler use the `typescript5` alias, as React's docs do.
 - 2026-12-29: Plain Node picks Solid's server build. A script that needs reactivity runs with `node --conditions=browser`.
 - 2026-12-24 (Svelte): dnd-kit starts a keyboard drag asynchronously. Assert a lift with `waitFor`, and wait as long before asserting that nothing lifted.

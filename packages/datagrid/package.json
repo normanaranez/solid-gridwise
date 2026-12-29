@@ -1,0 +1,116 @@
+{
+  "name": "@gridwise/solid",
+  "version": "0.0.0",
+  "private": true,
+  "description": "AG Grid-style data grid for Solid built on TanStack Table, Virtual and Tailwind CSS",
+  "keywords": [
+    "solid",
+    "solidjs",
+    "datagrid",
+    "data-grid",
+    "solid-data-grid",
+    "data-table",
+    "table",
+    "grid",
+    "tanstack-table",
+    "virtualization",
+    "tailwind",
+    "ag-grid-alternative",
+    "typescript",
+    "tree-data"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/normanaranez/solid-gridwise.git",
+    "directory": "packages/datagrid"
+  },
+  "homepage": "https://normanaranez.github.io/solid-gridwise/",
+  "bugs": {
+    "url": "https://github.com/normanaranez/solid-gridwise/issues"
+  },
+  "funding": [
+    {
+      "type": "github",
+      "url": "https://github.com/sponsors/normanaranez"
+    },
+    {
+      "type": "buymeacoffee",
+      "url": "https://buymeacoffee.com/normanaranez"
+    }
+  ],
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "main": "./dist/server/index.js",
+  "module": "./dist/browser/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "solid": "./dist/source/index.jsx",
+      "worker": "./dist/server/index.js",
+      "browser": "./dist/browser/index.js",
+      "deno": "./dist/server/index.js",
+      "node": "./dist/server/index.js",
+      "default": "./dist/browser/index.js"
+    },
+    "./headless": {
+      "types": "./dist/types/headless.d.ts",
+      "solid": "./dist/source/headless.jsx",
+      "worker": "./dist/server/headless.js",
+      "browser": "./dist/browser/headless.js",
+      "deno": "./dist/server/headless.js",
+      "node": "./dist/server/headless.js",
+      "default": "./dist/browser/headless.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "typecheck:dist": "tsc -p tsconfig.typetest.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:pack": "node scripts/test-pack.mjs",
+    "size": "size-limit",
+    "prepack": "cp ../../LICENSE ../../README.md ."
+  },
+  "peerDependencies": {
+    "solid-js": "^1.9.5"
+  },
+  "dependencies": {
+    "@dnd-kit/abstract": "0.5.4",
+    "@dnd-kit/collision": "0.5.4",
+    "@dnd-kit/dom": "0.5.4",
+    "@dnd-kit/solid": "0.5.4",
+    "@gridwise/core": "^0.10.0",
+    "@tanstack/solid-hotkeys": "0.25.3",
+    "@tanstack/solid-pacer": "^0.25.0",
+    "@tanstack/solid-table": "^9.3.8",
+    "@tanstack/solid-virtual": "^3.14.5"
+  },
+  "devDependencies": {
+    "@size-limit/preset-small-lib": "^14.3.0",
+    "@solidjs/testing-library": "^0.8.10",
+    "@tailwindcss/cli": "^4.3.5",
+    "@testing-library/jest-dom": "^7.0.0",
+    "@testing-library/user-event": "^14.6.14",
+    "@types/node": "^26.6.6",
+    "jsdom": "^31.0.1",
+    "size-limit": "^14.3.0",
+    "solid-js": "^1.9.21",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vite-plugin-solid": "^2.11.17",
+    "vitest": "^5.1.2"
+  }
+}

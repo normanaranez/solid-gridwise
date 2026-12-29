@@ -4,30 +4,30 @@ Every dependency choice, every design decision, and every deliberate difference 
 
 React decides **what** the grid does. An entry here says **how** Solid does it, or why something differs. "Difference" lines say what an app can notice.
 
-**Evidence.** *Probed* means a throwaway script ran against the published package on 2026-12-29. *Read* means it comes from the package's source or types. *Spike* means Phase 1 has to prove it with a test that stays in the repo; until then it is a plan, not a fact.
+**Evidence.** *Probed* means a throwaway script ran against the published package on 2026-12-29. *Read* means it comes from the package's source or types. *Proven* means a test that stays in the repo holds it. *Plan* means nothing has shown it yet.
 
 | # | Decision | Evidence |
 | --- | --- | --- |
 | [S1](#s1) | `createDataGrid(() => options)` returns one stable object with live members | Read |
 | [S2](#s2) | Solid 1 only: `solid-js` `^1.9.5` | Probed |
-| [S3](#s3) | Three builds: JSX kept, browser, server | Spike |
+| [S3](#s3) | Three builds: JSX kept, browser, server | Proven: `test:pack` |
 | [S4](#s4) | Official adapters at the brief's versions | Probed |
-| [S5](#s5) | The table gets one options object that never grows | Probed |
-| [S6](#s6) | Rows and cells are keyed by id | Spike |
-| [S7](#s7) | Custom cells re-run without being recreated | Spike |
+| [S5](#s5) | The table gets one options object that never grows | Proven: `contracts/table` |
+| [S6](#s6) | Rows and cells are keyed by id | Proven: `contracts/cells` |
+| [S7](#s7) | Custom cells re-run without being recreated | Proven: `contracts/cells` |
 | [S8](#s8) | The ref is Solid's `ref` prop | Read |
 | [S9](#s9) | Native listeners where order matters | Read |
 | [S10](#s10) | Element props are read once | Read |
-| [S11](#s11) | Portals mount inside the grid root | Spike |
-| [S12](#s12) | Drag and drop on `@dnd-kit/solid`; siblings don't slide | Spike |
-| [S13](#s13) | Hotkeys on 0.25.3 with contract tests | Probed |
-| [S14](#s14) | Pacer flushes the config save on unmount | Read |
-| [S15](#s15) | Virtualizer wrapper | Spike |
+| [S11](#s11) | Portals mount inside the grid root | Plan: Phase 4, with the first menu |
+| [S12](#s12) | Drag and drop on `@dnd-kit/solid`; siblings don't slide | Proven: `e2e/spikes/dnd`; announcements in Phase 4 |
+| [S13](#s13) | Hotkeys on 0.25.3 with contract tests | Proven: `contracts/hotkeys` |
+| [S14](#s14) | Pacer flushes the config save on unmount | Proven: `contracts/pacer` |
+| [S15](#s15) | Virtualizer wrapper | Proven: `contracts/virtualizer`, `e2e/spikes/table` |
 | [S16](#s16) | Snapshots where React sees the last render | Read |
 | [S17](#s17) | Controlled inputs are written back | Read |
-| [S18](#s18) | Server rendering and hydration | Probed, spike |
-| [S19](#s19) | One error boundary per cell | Spike |
-| [S20](#s20) | Docs: Vite, Solid Router, MDX | Spike |
+| [S18](#s18) | Server rendering and hydration | Proven: `ssr/render`, `e2e/spikes/hydration` |
+| [S19](#s19) | One error boundary per cell | Proven: `contracts/boundary` |
+| [S20](#s20) | Docs: Vite, Solid Router, MDX | Proven: `e2e/docs-shell`; prerender in Phase 5 |
 | [S21](#s21) | A script checks the test twins | Plan |
 | [S22](#s22) | Drift check and markup recording | Plan |
 | [S23](#s23) | Each feature group brings its e2e spec | Plan |
@@ -105,7 +105,7 @@ A trial install of all of them gave one copy each of `solid-js`, table-core, pac
 
 It also keeps about 3 KB per change. A grid passes many options that are often `undefined`, so about thirty state changes, such as sorts or selections, would freeze the page.
 
-**Decision.** A small wrapper, `core/createGridTable.ts`, passes the adapter's own `mergeOptions` option and returns the first merged object every time. Its members are getters, so new data, columns and state still arrive (probed: sorting, new rows and new columns after 4,000 changes). The library is not patched. A contract test holds both the correct behaviour and the flat cost.
+**Decision.** A small wrapper, `core/createGridTable.ts`, passes the adapter's own `mergeOptions` option and returns the first merged object every time. Its members are getters, so new data, columns and state still arrive (probed: sorting, new rows and new columns after 4,000 changes). The library is not patched. The contract test holds the correct behaviour and counts lookups, not time: 3 per read with the wrapper after 1 or 2,000 changes, 2,047 after 10 with the stock merge.
 
 <a id="s13"></a>
 ### S13. Hotkeys 0.25.3
@@ -135,7 +135,9 @@ The grid calls the column's `cell` once per cell in a tracked scope, with one co
 
 **Difference:** such a cell body gets new DOM when its value changes. React would keep the element. The docs say to read values inside the JSX.
 
-The spike compares both kinds of cell under sorting, new data and editing, and on the server. If it can't hold, the fallback is `FlexRender` inside id-keyed cells.
+`row` is one stand-in object for the cell's whole life that always reads the current row, so `({ row }) => …` can be destructured, as React code does, without losing focus or state when the data changes. It is therefore not the same object as `table.getRow(id)`.
+
+Proven: new row objects with the same ids keep the element, the focus, a half-typed input and a component's state, and changed values still arrive.
 
 <a id="s9"></a>
 ### S9. Events
@@ -162,7 +164,9 @@ React puts an input's old text or checkbox state back when the app doesn't accep
 <a id="s19"></a>
 ### S19. Cell errors
 
-One `<ErrorBoundary>` per cell shows the error mark and calls `onRenderError` once per error. It resets when the cell's value or column changes, not on every update.
+One `<ErrorBoundary>` per cell shows the error mark and calls `onRenderError` once per error. It resets when the cell's value changes, not on every update: the key goes through a memo, or each data change would retry every failed cell.
+
+Open for Phase 4: Solid wraps a thrown value that isn't an `Error` in one, with the original as its `cause`. React passes the original to `onRenderError`.
 
 <a id="s12"></a>
 ### S12. Drag and drop
@@ -174,17 +178,19 @@ One `<ErrorBoundary>` per cell shows the error mark and calls `onRenderError` on
 
 **Difference:** neighbouring headers don't slide aside during a drag. The drop place is marked instead. Vue and Svelte do the same.
 
-The drag spike runs in a real browser, by mouse and by keyboard. It also checks that the sensors are in place before the first header binds to them, which failed in Svelte.
+The spike runs in a real browser, by mouse and by keyboard. Passing `sensors` to the provider is enough: Enter never lifted, on a header there from the start or one added later. Svelte needed its own manager for that; Solid doesn't.
 
 <a id="s15"></a>
 ### S15. Virtualizer
 
-`createVirtualizer` with `count`, sizes and the scroll element passed as getters, inside `useGridVirtualizer.ts`. Its items come from a store that is updated by index, so rows use the ids from S6. On the server it renders the first window from `initialRect` (probed).
+`createVirtualizer` with `count`, sizes and the scroll element passed as getters, inside `useGridVirtualizer.ts`. Its items come from a store that is updated by index, so rows use the ids from S6. The scroll element is handed over in `onMount`, not from the `ref`. A Solid ref runs before the element is in the page, when it has no window yet; the virtualizer then never listens to scrolling, and nothing reports it.
+
+On the server it renders the first window from `initialRect` (probed).
 
 <a id="s18"></a>
 ### S18. Server rendering
 
-Probed: table, virtualizer, pacer, hotkeys, the drag provider, sortables and the overlay all import in plain Node and render to a string. Stored layouts, measured sizes and platform key names wait for `onMount`, so the first client render equals the server's. The spike hydrates a real grid in a browser and fails on any Solid hydration warning or any difference in the HTML.
+Probed: table, virtualizer, pacer, hotkeys, the drag provider, sortables and the overlay all import in plain Node and render to a string. Stored layouts, measured sizes and platform key names wait for `onMount`, so the first client render equals the server's. The spike hydrates a 1,000-row grid with a failing cell in Solid's development build, which is the only one that reports mismatches. It fails on any warning, on an element that was replaced, and on any difference in the HTML besides Solid's own marker comments.
 
 ## Package and docs
 
@@ -198,17 +204,19 @@ Probed: table, virtualizer, pacer, hotkeys, the drag provider, sortables and the
 | `node`, `worker`, `deno` | compiled for server rendering |
 | `browser`, `import`, `default` | compiled for the browser, hydratable |
 
+The stylesheet is one file for all of them. The `solid` files end in `.jsx`, so a bundler knows to compile them. SolidStart 2's Nitro 2 plugin still needs Vite 7, so `test:pack` calls the built server handler directly.
+
 `test:pack` installs the packed file in a new Vite app and a new SolidStart app, type-checks both with `skipLibCheck: false`, builds them, and loads them. `solid-js` and the adapters stay external in every build: two copies of Solid would break reactivity.
 
 <a id="s20"></a>
 ### S20. Docs site
 
-Vite, `@solidjs/router` 1.0.3 and MDX through `@mdx-js/rollup` with JSX kept, compiled by `vite-plugin-solid`. Prerendered with Chromium, as React's and Vue's sites are.
+Vite, `@solidjs/router` 1.0.3 and MDX through `@mdx-js/rollup` with JSX kept, compiled by `vite-plugin-solid`. MDX writes tags as `<_components.h1>` with strings as defaults, which Solid would call as functions, so `components/mdxComponents.tsx` gives it a component for every tag. Prerendered with Chromium, as React's and Vue's sites are.
 
 <a id="s26"></a>
 ### S26. Size budgets
 
-React's rule: measure, round up to a whole kB, add 1 kB. React's own budgets are 134 kB, 48 kB and 4.5 kB. Set in Phase 6, with a temporary budget from the Phase 1 measurement so that growth is visible.
+React's rule: measure, round up to a whole kB, add 1 kB. React's own budgets are 134 kB, 48 kB and 4.5 kB. Set in Phase 6, with a temporary budget by the same rule until then. Each phase raises it with what it adds.
 
 <a id="s27"></a>
 ### S27. First release version
