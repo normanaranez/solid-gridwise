@@ -82,6 +82,13 @@ test('resizes a column by dragging its edge', async ({ page }) => {
   await expect.poll(async () => (await email.boundingBox())!.width).toBeGreaterThan(before + 60);
 });
 
+test('RTL puts start-pinned columns on the right', async ({ page }) => {
+  const grid = await openExample(page, '/features/i18n-rtl', 'I18nRtl');
+  const gridBox = (await grid.boundingBox())!;
+  const first = (await header(grid, 'firstName').boundingBox())!;
+  expect(first.x + first.width).toBeGreaterThan(gridBox.x + gridBox.width - 30);
+});
+
 test('infinite scroll loads more rows', async ({ page }) => {
   const grid = await openExample(page, '/features/infinite-scroll', 'InfiniteScroll');
   const section = exampleSection(page, 'InfiniteScroll');
@@ -192,4 +199,14 @@ test('persists layout across reloads', async ({ page }) => {
   await page.reload();
   const again = await openExample(page, '/features/persistence', 'Persistence');
   await expect(header(again, 'age')).toHaveAttribute('aria-sort', 'ascending');
+});
+
+test('a ready-made language covers the toolbar, menus and row count', async ({ page }) => {
+  await openExample(page, '/features/i18n-rtl', 'I18nRtl');
+  const root = exampleSection(page, 'I18nRtl').locator('.dg-root');
+  await expect(root.getByPlaceholder('ابحث في كل الأعمدة…')).toBeVisible();
+  await expect(root.getByText('الصفوف: ٣٠٠ من ٣٠٠')).toBeVisible();
+  await root.getByRole('button', { name: /^قائمة العمود/ }).first().click();
+  await expect(page.getByRole('menuitemcheckbox', { name: 'فرز تصاعدي' })).toBeVisible();
+  await expect(page.getByRole('menuitemcheckbox', { name: 'تثبيت في البداية' })).toBeVisible();
 });

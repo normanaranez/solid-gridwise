@@ -77,6 +77,8 @@ In the `default` theme, muted text on a hovered row has a contrast of 4.34:1 (`#
 
 On a server grid, a click in an open set filter asks for new rows. The row count changes on the way, so the filter loads its list again, and the clicked checkbox is replaced and loses focus. React's docs site does the same; compared side by side on 2026-12-29.
 
+`density` on `DataGridThemeProvider` does nothing. A grid's layout always has a density (`'standard'` unless `initialConfig`, a saved layout or the user says otherwise), and the layout comes first. React's README shows the prop, so it looks like a mistake there. The port behaves the same, and `components/ThemesSolid` pins it.
+
 ## Dependencies
 
 <a id="s2"></a>

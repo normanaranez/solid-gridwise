@@ -31,4 +31,6 @@ export const allPages: NavPage[] = [
   { slug: 'advanced/fill-handle', title: 'Fill Handle' },
   { slug: 'advanced/row-grouping', title: 'Row Grouping & Aggregation' },
   { slug: 'advanced/master-detail', title: 'Master-Detail' },
+  { slug: 'theming', title: 'Theming' },
+  { slug: 'features/i18n-rtl', title: 'i18n & RTL' },
 ];

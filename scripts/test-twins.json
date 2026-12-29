@@ -14,11 +14,6 @@
     "tests/components/ReactQueryAdapter.test.tsx": "tests/components/SolidQueryAdapter.test.tsx"
   },
   "waiting": {
-    "4.15": [
-      "tests/components/Locales.test.tsx",
-      "e2e/grid.spec.ts > RTL puts start-pinned columns on the right",
-      "e2e/grid.spec.ts > a ready-made language covers the toolbar, menus and row count"
-    ],
     "4.16": [
       "e2e/grid.spec.ts > undo restores the previous layout"
     ],
