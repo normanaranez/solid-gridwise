@@ -1,10 +1,5 @@
 {
   "waiting": {
-    "4.2": [
-      "components/Header/RenameInput.tsx",
-      "features/dnd/HeaderDndContext.tsx",
-      "features/resize/ResizeHandle.tsx"
-    ],
     "4.3": [
       "components/Header/FilterRow.tsx",
       "features/filter/ColumnFilter.tsx",

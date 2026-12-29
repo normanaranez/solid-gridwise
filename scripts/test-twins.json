@@ -14,21 +14,6 @@
     "tests/components/ReactQueryAdapter.test.tsx": "tests/components/SolidQueryAdapter.test.tsx"
   },
   "waiting": {
-    "4.2": [
-      "tests/components/ColumnColors.test.tsx",
-      "tests/components/ColumnRename.test.tsx",
-      "tests/components/FitColumns.test.tsx",
-      "e2e/column-colors.spec.ts",
-      "e2e/column-renaming.spec.ts",
-      "e2e/fit-columns.spec.ts",
-      "e2e/fit-scrollbars.spec.ts",
-      "e2e/grid-size.spec.ts",
-      "e2e/grid.spec.ts > drag moves a child among its siblings only",
-      "e2e/grid.spec.ts > dragging a group moves all its children",
-      "e2e/grid.spec.ts > locked column cannot be moved or passed",
-      "e2e/grid.spec.ts > keyboard drag and drop",
-      "e2e/grid.spec.ts > resizes a column by dragging its edge"
-    ],
     "4.3": [
       "tests/components/DatePresets.test.tsx",
       "tests/components/DatesAndSearch.test.tsx",
@@ -46,7 +31,9 @@
     "4.4": [
       "tests/components/SelectionSummary.test.tsx",
       "e2e/grid.spec.ts > sums up the selected cells",
-      "e2e/grid.spec.ts > copies a cell range as TSV"
+      "e2e/grid.spec.ts > copies a cell range as TSV",
+      "tests/components/FitColumns.test.tsx > size columns to fit > meta.fit false, unresizable and built-in columns keep their widths and leave the rest to the others",
+      "e2e/column-colors.spec.ts > a selected row is highlighted, and the hover colour differs from it"
     ],
     "4.5": [
       "tests/components/CellMenu.test.tsx",
@@ -69,12 +56,22 @@
       "tests/components/DataGridBehaviour.test.tsx > global search > matches any column, e.g. a number",
       "tests/components/DataGridBehaviour.test.tsx > global search > shows the empty state when nothing matches",
       "tests/components/DataGridBehaviour.test.tsx > global search > the clear button resets the search",
-      "tests/components/DataGridBehaviour.test.tsx > global search > Escape right after typing is not undone by the pending debounced commit"
+      "tests/components/DataGridBehaviour.test.tsx > global search > Escape right after typing is not undone by the pending debounced commit",
+      "tests/components/ColumnRename.test.tsx > renaming a column > is off by default: no menu item, and F2 does nothing",
+      "tests/components/ColumnRename.test.tsx > renaming a column > from the header menu: the title becomes a focused text box, and Enter saves it",
+      "tests/components/ColumnRename.test.tsx > a renamed column > keeps its id, and the new title is used across the grid",
+      "tests/components/ColumnRename.test.tsx > a renamed column > \"Reset this column\" restores it, and only it",
+      "tests/components/FitColumns.test.tsx > size columns to fit > the header menu’s \"Size columns to fit\" fits the columns, and undo restores the widths",
+      "e2e/column-renaming.spec.ts > rename from the header menu, then restore the title with F2 and an empty name",
+      "e2e/column-renaming.spec.ts > clicking a cell saves the name, and a locked column has no menu item",
+      "e2e/fit-scrollbars.spec.ts > fitColumns keeps the vertical scrollbar’s room, so the fit doesn’t change when rows stop overflowing",
+      "e2e/fit-scrollbars.spec.ts > a grid without fitColumns keeps no empty scrollbar room when its rows fit"
     ],
     "4.6": [
       "tests/components/ExportOptions.test.tsx",
       "e2e/export-options.spec.ts",
-      "e2e/grid.spec.ts > exports CSV with grouped header rows"
+      "e2e/grid.spec.ts > exports CSV with grouped header rows",
+      "tests/components/ColumnRename.test.tsx > a renamed column > is exported with the new title"
     ],
     "4.7": [
       "tests/components/ViewsPanel.test.tsx",
@@ -92,12 +89,14 @@
       "tests/components/PasteClear.test.tsx",
       "tests/components/RowEditing.test.tsx",
       "e2e/editing.spec.ts",
-      "e2e/fill-handle.spec.ts"
+      "e2e/fill-handle.spec.ts",
+      "tests/components/ColumnRename.test.tsx > renaming a column > F2 on a header does not open the editor of the cell focused before"
     ],
     "4.9": [
       "tests/components/RowGrouping.test.tsx",
       "tests/components/ServerGrouping.test.tsx",
-      "e2e/grouping.spec.ts"
+      "e2e/grouping.spec.ts",
+      "tests/components/ColumnColors.test.tsx > column colours > group rows and footer totals are not coloured"
     ],
     "4.10": [
       "tests/components/TreeData.test.tsx",

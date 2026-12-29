@@ -263,17 +263,17 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `fillHandle?` | `boolean \| 'series'` | `false` | Shows a fill handle at the corner of the selected cells: drag it to copy their values into neighbouring cells, like a spreadsheet. With `'series'`, two or more numbers or dates with an even step go on instead (`2, 3` gives `4, 5`). `Mod+D` fills down. Needs editable columns. One undo step; `onCellsEdit` gets `source: 'fill'`. | same | 4.8 | ☐ |
 | `loadMoreThreshold?` | `number` | `10` | Infinite loading: how many rows before the end the next page is requested. | same | 4.14 | ☑ `components/ApiRenames` |
 | `getRowId` | `(row: TData, index: number) => string` |  | Returns a stable, unique id for a row. Selection, expansion and edits are kept by this id. | same | 4.1 | ☑ `components/DataGrid` |
-| `manualSorting?` | `boolean` |  | Sorting runs on the server. Defaults to `true` when `fetchPage` or `dataSource` is set. | same | 4.2 | ☐ |
+| `manualSorting?` | `boolean` |  | Sorting runs on the server. Defaults to `true` when `fetchPage` or `dataSource` is set. | same | 4.2 | ☑ `components/ColumnMoveResize` |
 | `manualFiltering?` | `boolean` |  | Filtering runs on the server. Defaults to `true` when `fetchPage` or `dataSource` is set. | same | 4.3 | ☐ |
 | `rowHeight?` | `number` |  | Row height in pixels. Default: the theme's height for the current density. | same | 4.15 | ☐ |
 | `dynamicRowHeight?` | `boolean` |  | Measure each row's real height (variable row heights). | same | 4.1 | ☐ |
 | `overscan?` | `number` | `8` | Rows rendered above and below the visible area, for smoother scrolling. | same | 4.1 | ☐ |
 | `columnOverscan?` | `number` | `2` | Columns rendered beyond each side of the visible area. | same | 4.1 | ☐ |
-| `height?` | `number \| string` | `480` | Grid height: a number in pixels or any CSS length (e.g. `'100%'`). | same | 4.2 | ☐ |
+| `height?` | `number \| string` | `480` | Grid height: a number in pixels or any CSS length (e.g. `'100%'`). | same | 4.2 | ☑ `components/ColumnMoveResize` |
 | `width?` | `number \| string` | `'100%'` | Grid width: a number in pixels or any CSS length (e.g. `'60rem'`). The default fills the container, also inside a flex row; pass `'auto'` to size the grid by its content there instead. | same | 4.2 | ☑ `components/DataGrid` |
-| `fitColumns?` | `boolean` |  | Sizes the columns to fill the grid's width: on first render, and again whenever the grid's width changes or a column is shown or hidden. Columns keep their proportions and never pass their `minSize`/`maxSize`; built-in columns, unresizable ones and those with `meta.fit: false` keep their widths. A width the user drags stays until the next fit. Fitting adds no undo steps. | same | 4.2 | ☐ |
+| `fitColumns?` | `boolean` |  | Sizes the columns to fill the grid's width: on first render, and again whenever the grid's width changes or a column is shown or hidden. Columns keep their proportions and never pass their `minSize`/`maxSize`; built-in columns, unresizable ones and those with `meta.fit: false` keep their widths. A width the user drags stays until the next fit. Fitting adds no undo steps. | same | 4.2 | ☑ `components/FitColumns` |
 | `defaultColumn?` | `Partial<GridColumnDef<TData>>` |  | Options applied to every column; each column's own definition overrides them. | same | 4.1 | ☑ `components/KeyboardNavigation` |
-| `columnRenaming?` | `boolean` | `false` | Lets users rename columns: **Rename column** in the header menu, or `F2` on a header. The new title is saved with the layout and used in menus, filters and exports; the column's id doesn't change. Lock a column with `meta: { renamable: false }`. | same | 4.2 | ☐ |
+| `columnRenaming?` | `boolean` | `false` | Lets users rename columns: **Rename column** in the header menu, or `F2` on a header. The new title is saved with the layout and used in menus, filters and exports; the column's id doesn't change. Lock a column with `meta: { renamable: false }`. | same | 4.2 | ☑ `components/ColumnRename` |
 | `selectionMode?` | `SelectionMode` | `'none'` | Row selection: none, one row, or many rows. | same | 4.4 | ☐ |
 | `checkboxSelection?` | `boolean` |  | Adds a checkbox column for selecting rows. When set to `true`, clicking a row no longer selects it. Left unset, the checkbox column shows when `selectionMode` is `'multiple'` and clicking a row still selects it. | same | 4.4 | ☐ |
 | `isRowSelectable?` | `(row: TData) => boolean` |  | Return `false` for rows the user can't select; their checkbox is disabled. Default: every row. | same | 4.4 | ☐ |
@@ -304,11 +304,11 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `onRowDoubleClick?` | `(row: GridRow<TData>, event: React.MouseEvent<HTMLElement>) => void` |  | Called when a row is double-clicked. | `(row: GridRow<TData>, event: MouseEvent) => void` | 4.1 | ☑ `components/GridShell` |
 | `onCellClick?` | `(params: CellEventParams<TData>) => void` |  | Called when a cell is clicked. | same | 4.1 | ☑ `components/GridShell` |
 | `onCellContextMenu?` | `(params: CellEventParams<TData>) => void` |  | Called when a cell is right-clicked. When set, the browser's own context menu is suppressed. | same | 4.5 | ☐ |
-| `onSortChange?` | `(sorting: SortItem[]) => void` |  | Called when the sorting changes, with the sorted columns in priority order. | same | 4.2 | ☐ |
+| `onSortChange?` | `(sorting: SortItem[]) => void` |  | Called when the sorting changes, with the sorted columns in priority order. | same | 4.2 | ☑ `components/ColumnMoveResize` |
 | `onFilterChange?` | `(filters: FilterItem[], globalFilter: string) => void` |  | Called when a column filter or the quick search changes, with all column filters and the search text. | same | 4.3 | ☐ |
 | `onColumnOrderChange?` | `(columnOrder: string[], meta: { columnId: string }) => void` |  | Called after a column is moved, with the new order of every leaf column id. | same | 4.1 | ☑ `components/ApiRenames` |
-| `onColumnSizingChange?` | `(columnSizing: Record<string, number>) => void` |  | Called (debounced) after columns are resized, with every column's width. | same | 4.2 | ☐ |
-| `onColumnPinningChange?` | `( columnPinning: { left: string[]; right: string[] }, meta: { columnIds: string[]; side: PinSide \| false }, ) => void` |  | Called after a column is pinned or unpinned, with the whole pinning and what changed. | same | 4.2 | ☐ |
+| `onColumnSizingChange?` | `(columnSizing: Record<string, number>) => void` |  | Called (debounced) after columns are resized, with every column's width. | same | 4.2 | ☑ `components/ColumnMoveResize` |
+| `onColumnPinningChange?` | `( columnPinning: { left: string[]; right: string[] }, meta: { columnIds: string[]; side: PinSide \| false }, ) => void` |  | Called after a column is pinned or unpinned, with the whole pinning and what changed. | same | 4.2 | ☑ `components/ColumnMoveResize` |
 | `onColumnVisibilityChange?` | `(visibility: Record<string, boolean>) => void` |  | Called when columns are shown or hidden, with every column's visibility. | same | 4.1 | ☐ |
 | `onSelectionChange?` | `(selection: SelectionState, selectedRows: TData[]) => void` |  | Called when the selection changes, with the selection state and the selected rows. With `mode: 'all'` on the server, `selectedRows` holds only the loaded ones. | same | 4.4 | ☐ |
 | `onScrollEnd?` | `() => void` |  | Called once when the user scrolls to the last row and there are no more pages to load. | same | 4.14 | ☑ `components/GridShell` |
@@ -356,8 +356,8 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `selectAll` | `(options?: { acrossPages?: boolean }) => void` |  | Selects every row. `acrossPages` (server data) selects rows that aren't loaded yet too. | same | 4.4 | ☐ |
 | `exportData` | `(options: ExportOptions) => Promise<void>` |  | Downloads a CSV or Excel file. Resolves when the file is written. | same | 4.6 | ☐ |
 | `copySelection` | `() => Promise<string>` |  | Copies the selected cell range, or else the selected rows, or else the focused cell, as tab-separated text. Resolves with the copied text (empty when there was nothing to copy). | same | 4.4 | ☐ |
-| `autosizeColumns` | `(columnIds?: string[]) => void` |  | Fits columns to their content. Default: every resizable column. | same | 4.2 | ☐ |
-| `sizeColumnsToFit` | `() => void` |  | Sizes the visible columns to fill the grid's width, as `fitColumns` does (records an undo step). | same | 4.2 | ☐ |
+| `autosizeColumns` | `(columnIds?: string[]) => void` |  | Fits columns to their content. Default: every resizable column. | same | 4.2 | ☑ `components/ColumnMoveResize` |
+| `sizeColumnsToFit` | `() => void` |  | Sizes the visible columns to fill the grid's width, as `fitColumns` does (records an undo step). | same | 4.2 | ☑ `components/FitColumns` |
 | `setSearch` | `(text: string) => void` |  | Searches all columns, like the toolbar's search box (which shows the same text). An empty string clears it. | same | 4.3 | ☐ |
 | `openSidebar` | `(tab?: SidebarTab) => void` |  | Opens the sidebar on a panel. Without `tab`, it opens on the last panel shown; a tab the sidebar doesn't show opens the first one. Does nothing when the sidebar is turned off (`sidebar.enabled`). | same | 4.5 | ☐ |
 | `closeSidebar` | `() => void` |  | Closes the sidebar. | same | 4.5 | ☐ |
@@ -380,16 +380,16 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `align?` | `Align` |  | Cell content alignment. Numbers default to right, text to left. | same | 4.1 | ☑ `components/DataGridBehaviour` |
 | `headerAlign?` | `Align` |  | Header label alignment. Independent from `align` and from parent groups. | same | 4.1 | ☑ `components/DataGridBehaviour` |
 | `label?` | `string` |  | Plain-text label used in menus, the sidebar and exports when `header` is a function. | same | 4.1 | ☐ |
-| `pinnable?` | `boolean` | `true` | Set to `false` to stop users pinning the column (header menu, sidebar, shortcut, or dragging it into a pinned area). | same | 4.2 | ☐ |
-| `movable?` | `boolean` | `true` | Set to `false` to stop users dragging the column to a new position. Others can still be dropped next to it; use `lockPosition` to prevent that too. | same | 4.2 | ☐ |
-| `resizable?` | `boolean` | `true` | Set to `false` to stop users resizing or autosizing the column. | same | 4.2 | ☐ |
-| `sortable?` | `boolean` | `true` | Set to `false` to stop users sorting by the column. | same | 4.2 | ☐ |
+| `pinnable?` | `boolean` | `true` | Set to `false` to stop users pinning the column (header menu, sidebar, shortcut, or dragging it into a pinned area). | same | 4.2 | ☑ `components/ColumnMoveResize` |
+| `movable?` | `boolean` | `true` | Set to `false` to stop users dragging the column to a new position. Others can still be dropped next to it; use `lockPosition` to prevent that too. | same | 4.2 | ☑ `components/ColumnMoveResize` |
+| `resizable?` | `boolean` | `true` | Set to `false` to stop users resizing or autosizing the column. | same | 4.2 | ☑ `components/ColumnMoveResize` |
+| `sortable?` | `boolean` | `true` | Set to `false` to stop users sorting by the column. | same | 4.2 | ☑ `components/ColumnMoveResize` |
 | `filterable?` | `boolean` | `true` | Set to `false` to hide the column's filter. | same | 4.3 | ☐ |
 | `filterType?` | `FilterType` |  | Which filter the column shows. Default: `'number'` or `'date'` from `dataType`, otherwise `'text'`. | same | 4.3 | ☐ |
 | `filterOptions?` | `ReadonlyArray<string>` |  | Static options for the set filter. Client grids derive them from data when omitted. | same | 4.3 | ☐ |
-| `hideable?` | `boolean` | `true` | Set to `false` to stop users hiding the column. | same | 4.2 | ☐ |
-| `renamable?` | `boolean` |  | With `columnRenaming`, whether users can rename the column. Default: `true` when `header` is a string, `false` when it is your own component, whose content a new name replaces. | same | 4.2 | ☐ |
-| `lockPosition?` | `boolean` |  | Keeps the column at its position: it cannot be dragged and others cannot be dropped past it. | same | 4.2 | ☐ |
+| `hideable?` | `boolean` | `true` | Set to `false` to stop users hiding the column. | same | 4.5 | ☐ |
+| `renamable?` | `boolean` |  | With `columnRenaming`, whether users can rename the column. Default: `true` when `header` is a string, `false` when it is your own component, whose content a new name replaces. | same | 4.2 | ☑ `components/ColumnRename` |
+| `lockPosition?` | `boolean` |  | Keeps the column at its position: it cannot be dragged and others cannot be dropped past it. | same | 4.2 | ☑ `e2e/grid`, `components/ColumnMoveResize` |
 | `exportable?` | `boolean` | `true` | Set to `false` to leave the column out of CSV/Excel exports and copied rows. | same | 4.6 | ☐ |
 | `valueFormatter?` | `BivariantFn<[value: unknown, row: unknown], string>` |  | Formats the value for display, copy and export. | same | 4.1 | ☑ `components/KeyboardNavigation` |
 | `exportValue?` | `BivariantFn<[value: unknown, row: unknown], ExportCellValue>` |  | Overrides the value written to CSV/Excel and copied. | same | 4.6 | ☐ |
@@ -400,9 +400,9 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `validate?` | `BivariantFn<[value: unknown, row: unknown], string \| null \| undefined>` |  | Returns an error message to block an edit, or null/undefined to accept it. Runs on commit and for each pasted value. | same | 4.8 | ☐ |
 | `valueParser?` | `BivariantFn<[text: string, row: unknown], unknown>` |  | Turns pasted or typed text into the column's value. Default: by editor type (numbers accept `1234.5` and the locale's format). | same | 4.8 | ☐ |
 | `aggregation?` | `AggregationKind \| BivariantFn<[values: unknown[]], unknown>` |  | How the column is summarized in group rows, tree parents and footer totals (`showFooterTotals`): a built-in kind, or a function that gets the values and returns the summary. | same | 4.9 | ☐ |
-| `headerBgColor?` | `string` |  | Background of the column's header cell: any CSS colour, such as `'#eef2ff'`, `'var(--brand-50)'` or `light-dark(…)`. | same | 4.2 | ☐ |
-| `cellBgColor?` | `string \| BivariantFn<[value: unknown, row: unknown], string \| null \| undefined>` |  | Background of the column's cells: one CSS colour, or a function that gets the value and the app's source row and returns a colour (null or undefined for none). Applies to data rows, not group rows or footer totals. Row hover, selected rows and selected ranges still show over it. | same | 4.2 | ☐ |
-| `fit?` | `boolean` | `true` | Set to `false` to keep the column at its own width when columns are sized to fit the grid (`fitColumns`). | same | 4.2 | ☐ |
+| `headerBgColor?` | `string` |  | Background of the column's header cell: any CSS colour, such as `'#eef2ff'`, `'var(--brand-50)'` or `light-dark(…)`. | same | 4.2 | ☑ `components/ColumnColors` |
+| `cellBgColor?` | `string \| BivariantFn<[value: unknown, row: unknown], string \| null \| undefined>` |  | Background of the column's cells: one CSS colour, or a function that gets the value and the app's source row and returns a colour (null or undefined for none). Applies to data rows, not group rows or footer totals. Row hover, selected rows and selected ranges still show over it. | same | 4.2 | ☑ `components/ColumnColors` |
+| `fit?` | `boolean` | `true` | Set to `false` to keep the column at its own width when columns are sized to fit the grid (`fitColumns`). | same | 4.2 | ☑ `e2e/fit-columns` |
 
 ### 2.4 Column renderers (TanStack column definition)
 
@@ -1024,9 +1024,9 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | `shortcuts` | Keyboard shortcuts | 4.5 | ☐ |
 | `undo` | Undo | 4.5 | ☐ |
 | `redo` | Redo | 4.5 | ☐ |
-| `sortAscending` | Sort ascending | 4.2 | ☐ |
-| `sortDescending` | Sort descending | 4.2 | ☐ |
-| `clearSort` | Clear sort | 4.2 | ☐ |
+| `sortAscending` | Sort ascending | 4.5 | ☐ |
+| `sortDescending` | Sort descending | 4.5 | ☐ |
+| `clearSort` | Clear sort | 4.5 | ☐ |
 | `filter` | Filter | 4.3 | ☐ |
 | `clearFilter` | Clear filter | 4.3 | ☐ |
 | `clearAllFilters` | Clear all filters | 4.3 | ☐ |
@@ -1040,15 +1040,15 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | `cellAlignment` | Cell alignment | 4.5 | ☐ |
 | `headerAlignment` | Header alignment | 4.5 | ☐ |
 | `autosizeColumn` | Autosize this column | 4.5 | ☐ |
-| `autosizeAll` | Autosize all columns | 4.2 | ☐ |
+| `autosizeAll` | Autosize all columns | 4.5 | ☐ |
 | `sizeColumnsToFit` | Size columns to fit | 4.5 | ☐ |
 | `hideColumn` | Hide column | 4.5 | ☐ |
 | `renameColumn` | Rename column | 4.5 | ☐ |
-| `columnName` | *function of 1 argument* | 4.5 | ☐ |
+| `columnName` | *function of 1 argument* | 4.5 | ☑ `components/ColumnRename` |
 | `resetColumn` | Reset this column | 4.5 | ☐ |
 | `resetColumns` | Reset columns | 4.5 | ☐ |
 | `columnMenu` | *function of 1 argument* | 4.5 | ☐ |
-| `resizeColumn` | *function of 1 argument* | 4.5 | ☐ |
+| `resizeColumn` | *function of 1 argument* | 4.5 | ☑ `components/ColumnMoveResize` |
 | `dragColumn` | *function of 1 argument* | 4.5 | ☐ |
 | `groupBy` | Group by this column | 4.9 | ☐ |
 | `ungroup` | Ungroup | 4.9 | ☐ |
@@ -1176,18 +1176,18 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | `groupChipDropped` | *function of 3 arguments* | 4.9 | ☐ |
 | `groupChipRemoved` | *function of 1 argument* | 4.9 | ☐ |
 | `groupChipCancelled` | *function of 1 argument* | 4.9 | ☐ |
-| `columnHeaderRoleDescription` | sortable column header | 4.5 | ☐ |
+| `columnHeaderRoleDescription` | sortable column header | 4.5 | ☑ `e2e/column-drag` |
 | `columnItemRoleDescription` | sortable | 4.5 | ☐ |
-| `columnDragInstructions` | To pick up a column, press Space. Use the arrow keys to move it within its group, then press Space or Enter to drop it, or Escape to cancel. | 4.5 | ☐ |
-| `columnDragPickedUp` | *function of 1 argument* | 4.5 | ☐ |
-| `columnDragOver` | *function of 2 arguments* | 4.5 | ☐ |
+| `columnDragInstructions` | To pick up a column, press Space. Use the arrow keys to move it within its group, then press Space or Enter to drop it, or Escape to cancel. | 4.5 | ☑ `components/ColumnMoveResize` |
+| `columnDragPickedUp` | *function of 1 argument* | 4.5 | ☑ `e2e/column-drag` |
+| `columnDragOver` | *function of 2 arguments* | 4.5 | ☑ `e2e/column-drag` |
 | `columnDragOverGroupPanel` | *function of 1 argument* | 4.9 | ☐ |
 | `columnDragOutsideGroup` | *function of 1 argument* | 4.9 | ☐ |
 | `columnDragNoTarget` | *function of 1 argument* | 4.5 | ☐ |
-| `columnDropped` | *function of 2 arguments* | 4.5 | ☐ |
+| `columnDropped` | *function of 2 arguments* | 4.5 | ☑ `e2e/column-drag` |
 | `columnDroppedOnGroupPanel` | *function of 1 argument* | 4.9 | ☐ |
 | `columnDropCancelled` | Drop cancelled. | 4.5 | ☐ |
-| `columnDragCancelled` | *function of 1 argument* | 4.5 | ☐ |
+| `columnDragCancelled` | *function of 1 argument* | 4.5 | ☑ `e2e/column-drag` |
 
 ---
 
@@ -1320,8 +1320,8 @@ Registered with `@tanstack/solid-hotkeys` 0.25.3, with the grid's own element as
 | Any printable character | starts an edit with that text (`initialText`) | 4.8 | ☐ |
 | `Enter`, `Shift+Enter`, `Tab`, `Shift+Tab` in an editor | commit and move down, up, next, previous | 4.8 | ☐ |
 | `Escape` in an editor | cancels | 4.8 | ☐ |
-| `Enter` and `Shift+Enter` on a header | sort; add to a multi-sort. Never lifts the header | 4.2 | ☐ |
-| `F2` on a header with `columnRenaming` | starts renaming; `Enter` saves, `Escape` cancels | 4.2 | ☐ |
+| `Enter` and `Shift+Enter` on a header | sort; add to a multi-sort. Never lifts the header | 4.2 | ☑ `components/ColumnMoveResize`, `e2e/column-drag` |
+| `F2` on a header with `columnRenaming` | starts renaming; `Enter` saves, `Escape` cancels | 4.2 | ☑ `components/ColumnRename` |
 | `Space`, arrows, `Space` or `Escape` on a header, group chip or row grip | lift, move, drop or cancel | 4.2, 4.9, 4.12 | ☐ |
 | `ContextMenu`, `Shift+F10` | open the cell menu | 4.5 | ☐ |
 | Arrows, `Home`, `End`, `Escape`, typing in a menu | move, close | 4.5 | ☐ |
@@ -1342,14 +1342,14 @@ What the user sees, and the details that are easy to lose in a port. The tests i
 | **Virtualization** | Rows and columns, `overscan` 8, `columnOverscan` 2, `dynamicRowHeight` (forced on with `renderDetail`), `scrollToRow`, scroll padding from the measured sticky stacks, skeleton rows while loading more | `features/virtual`, `components/Body/VirtualBody.tsx` | 4.1 | ☐ |
 | **Cells keep their DOM** | New row objects with the same id keep the row's and cell's elements, focus, open editor and custom cell state | React's keys in `VirtualBody.tsx`, `Row.tsx` | 4.1 | ☐ |
 | **Header groups** | Nested groups; a column outside any group spans every header row; windowed with the columns | `components/Header` | 4.1 | ☐ |
-| **Sorting** | Click and Enter sort; Shift adds a column in priority order; `sortable: false`; `sortDescFirst: false`; `onSortChange`; indicator with priority | `features/sort`, `core/useDataGrid.ts` | 4.2 | ☐ |
-| **Column reorder** | Pointer (6 px before it starts) and keyboard; `movable`, `lockPosition`, same-parent rule; top-level columns cross pin zones and take the target's pin state; announcements | `core/columnTree` (core), `features/dnd` | 4.2 | ☐ |
-| **Resizing** | Drag throttled at 16 ms, `onColumnSizingChange` debounced at 200 ms; double-click autosizes; the handle is a `separator` with its width in `aria-valuenow`; direction flips in RTL | `features/resize` | 4.2 | ☐ |
-| **Pinning** | Pin, unpin and cycle; a group pins whole; `pinnable: false`; shadows at the edges | `core/useDataGrid.ts`, `components/layout.ts` | 4.2 | ☐ |
-| **Fit columns** | `fitColumns` on first render and when the width or the visible columns change, within min and max; `meta.fit: false`; no undo steps; `sizeColumnsToFit` records one; stable scrollbar gutter; correct on high-DPI screens | `DataGrid.tsx` | 4.2 | ☐ |
-| **Grid size** | `height` 480 and `width` `'100%'`; numbers are pixels; works in a flex row | `DataGrid.tsx` | 4.2 | ☐ |
-| **Column colours** | `headerBgColor`, `cellBgColor` (colour or function); not on group rows or totals; hover, selection and range paint over it | `Body/Cell.tsx`, `Header/HeaderCell.tsx` | 4.2 | ☐ |
-| **Column renaming** | `columnRenaming`: from the header menu or `F2`; saved in `config.columnLabels`; used by menus, filters, exports; an empty name restores the original; `meta.renamable` | `Header/RenameInput.tsx`, `HeaderCell.tsx` | 4.2 | ☐ |
+| **Sorting** | Click and Enter sort; Shift adds a column in priority order; `sortable: false`; `sortDescFirst: false`; `onSortChange`; indicator with priority | `features/sort`, `core/useDataGrid.ts` | 4.2 | ☑ `components/ColumnMoveResize` |
+| **Column reorder** | Pointer (6 px before it starts) and keyboard; `movable`, `lockPosition`, same-parent rule; top-level columns cross pin zones and take the target's pin state; announcements | `core/columnTree` (core), `features/dnd` | 4.2 | ☑ `e2e/grid`, `e2e/column-drag` |
+| **Resizing** | Drag throttled at 16 ms, `onColumnSizingChange` debounced at 200 ms; double-click autosizes; the handle is a `separator` with its width in `aria-valuenow`; direction flips in RTL | `features/resize` | 4.2 | ☑ `components/ColumnMoveResize` |
+| **Pinning** | Pin, unpin and cycle; a group pins whole; `pinnable: false`; shadows at the edges | `core/useDataGrid.ts`, `components/layout.ts` | 4.2 | ◐ `components/ColumnMoveResize`; edge shadows with the visual suite (6) |
+| **Fit columns** | `fitColumns` on first render and when the width or the visible columns change, within min and max; `meta.fit: false`; no undo steps; `sizeColumnsToFit` records one; stable scrollbar gutter; correct on high-DPI screens | `DataGrid.tsx` | 4.2 | ☑ `components/FitColumns`, `e2e/fit-scrollbars` |
+| **Grid size** | `height` 480 and `width` `'100%'`; numbers are pixels; works in a flex row | `DataGrid.tsx` | 4.2 | ☑ `components/ColumnMoveResize`, `e2e/grid-size` |
+| **Column colours** | `headerBgColor`, `cellBgColor` (colour or function); not on group rows or totals; hover, selection and range paint over it | `Body/Cell.tsx`, `Header/HeaderCell.tsx` | 4.2 | ◐ `components/ColumnColors`; group rows and totals in 4.9 |
+| **Column renaming** | `columnRenaming`: from the header menu or `F2`; saved in `config.columnLabels`; used by menus, filters, exports; an empty name restores the original; `meta.renamable` | `Header/RenameInput.tsx`, `HeaderCell.tsx` | 4.2 | ◐ `components/ColumnRename`; the menu in 4.5, export in 4.6 |
 | **Filters** | Text, number, date and set editors; floating row (debounced); chips; quick search (debounced); `getFilterOptions` with abort; set options derived on the client; searches ignore accents, column text filters don't | `features/filter` | 4.3 | ☐ |
 | **Filter drafts** | An operator chosen before its value is kept; sidebar sections stay open when their value is emptied | `features/filter`, `Sidebar/FiltersPanel.tsx` | 4.3 | ☐ |
 | **Two-condition filters** | `filterConditions={2}`: a second condition joined by "and" or "or", stored in `join` and `more`; chips join them the way each language writes it; the popup stays inside the window as it grows | `features/filter/conditions.ts`, `filters/shared.tsx` | 4.3 | ☐ |
@@ -1406,10 +1406,10 @@ Same path and same name as React's, so a file can be compared with its twin at a
 | `src/components/GridContext.tsx` | 67 | `src/components/GridContext.tsx` | rewrite as a Solid component | 4.1 | ◐ `components/GridShell`; members added by later groups |
 | `src/components/Header/FilterRow.tsx` | 107 | `src/components/Header/FilterRow.tsx` | rewrite as a Solid component | 4.3 | ☐ |
 | `src/components/Header/Header.tsx` | 38 | `src/components/Header/Header.tsx` | rewrite as a Solid component | 4.1 | ◐ `components/DataGrid`; filter row in 4.3 |
-| `src/components/Header/HeaderCell.tsx` | 212 | `src/components/Header/HeaderCell.tsx` | rewrite as a Solid component | 4.1 | ◐ `components/DataGridBehaviour`; menu, filter, rename in 4.2–4.5 |
+| `src/components/Header/HeaderCell.tsx` | 212 | `src/components/Header/HeaderCell.tsx` | rewrite as a Solid component | 4.1 | ◐ `components/ColumnMoveResize`; filter and menu in 4.3–4.5 |
 | `src/components/Header/HeaderGroupRow.tsx` | 108 | `src/components/Header/HeaderGroupRow.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/DataGrid` |
 | `src/components/Header/HeaderMenu.tsx` | 145 | `src/components/Header/HeaderMenu.tsx` | rewrite as a Solid component | 4.5 | ☐ |
-| `src/components/Header/RenameInput.tsx` | 53 | `src/components/Header/RenameInput.tsx` | rewrite as a Solid component | 4.2 | ☐ |
+| `src/components/Header/RenameInput.tsx` | 53 | `src/components/Header/RenameInput.tsx` | rewrite as a Solid component | 4.2 | ☑ `components/ColumnRename` |
 | `src/components/Icons.tsx` | 91 | `src/components/Icons.tsx` | rewrite as a Solid component | 4.1 | ☐ |
 | `src/components/Menu/Menu.tsx` | 82 | `src/components/Menu/Menu.tsx` | rewrite as a Solid component | 4.5 | ☐ |
 | `src/components/Menu/Popover.tsx` | 159 | `src/components/Menu/Popover.tsx` | rewrite as a Solid component | 4.5 | ☐ |
@@ -1429,7 +1429,7 @@ Same path and same name as React's, so a file can be compared with its twin at a
 | `src/core/warnOnce.ts` | 10 | `src/core/warnOnce.ts` | rewrite on signals, same exports and names | 2 | ☑ `unit/useWarnOnce` |
 | `src/features/detail/DetailRow.tsx` | 58 | `src/features/detail/DetailRow.tsx` | rewrite as a Solid component | 4.11 | ☐ |
 | `src/features/detail/useMasterDetail.tsx` | 116 | `src/features/detail/useMasterDetail.tsx` | rewrite as a Solid component | 4.11 | ☐ |
-| `src/features/dnd/HeaderDndContext.tsx` | 146 | `src/features/dnd/HeaderDndContext.tsx` | rewrite as a Solid component | 4.2 | ☐ |
+| `src/features/dnd/HeaderDndContext.tsx` | 146 | `src/features/dnd/HeaderDndContext.tsx` | rewrite as a Solid component | 4.2 | ☑ `e2e/column-drag` |
 | `src/features/editing/CellEditor.tsx` | 167 | `src/features/editing/CellEditor.tsx` | rewrite as a Solid component | 4.8 | ☐ |
 | `src/features/editing/editorKind.ts` | 6 | `src/features/editing/editorKind.ts` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
 | `src/features/editing/useCellEditing.ts` | 798 | `src/features/editing/useCellEditing.ts` | rewrite on signals, same exports and names | 3 | ◐ `unit/createDataGrid`; React's tests in 4.8 |
@@ -1461,14 +1461,14 @@ Same path and same name as React's, so a file can be compared with its twin at a
 | `src/features/persistence/views.ts` | 111 | `src/features/persistence/views.ts` | rewrite on signals, same exports and names | 3 | ☑ `unit/views` |
 | `src/features/pinnedRows/PinnedRows.tsx` | 82 | `src/features/pinnedRows/PinnedRows.tsx` | rewrite as a Solid component | 4.13 | ☐ |
 | `src/features/pinnedRows/useStickyStacks.ts` | 37 | `src/features/pinnedRows/useStickyStacks.ts` | rewrite on signals, same exports and names | 4.13 | ☐ |
-| `src/features/resize/ResizeHandle.tsx` | 42 | `src/features/resize/ResizeHandle.tsx` | rewrite as a Solid component | 4.2 | ☐ |
+| `src/features/resize/ResizeHandle.tsx` | 42 | `src/features/resize/ResizeHandle.tsx` | rewrite as a Solid component | 4.2 | ☑ `components/ColumnMoveResize` |
 | `src/features/rowDrag/DragColumn.tsx` | 56 | `src/features/rowDrag/DragColumn.tsx` | rewrite as a Solid component | 4.12 | ☐ |
 | `src/features/rowDrag/RowDragPreview.tsx` | 31 | `src/features/rowDrag/RowDragPreview.tsx` | rewrite as a Solid component | 4.12 | ☐ |
 | `src/features/rowDrag/useRowDrag.ts` | 313 | `src/features/rowDrag/useRowDrag.ts` | rewrite on signals, same exports and names | 4.12 | ☐ |
 | `src/features/selection/SelectionColumn.tsx` | 100 | `src/features/selection/SelectionColumn.tsx` | rewrite as a Solid component | 4.4 | ☐ |
 | `src/features/selection/SelectionSummary.tsx` | 30 | `src/features/selection/SelectionSummary.tsx` | rewrite as a Solid component | 4.4 | ☐ |
 | `src/features/selection/useRowSelection.ts` | 101 | `src/features/selection/useRowSelection.ts` | rewrite on signals, same exports and names | 3 | ☑ `unit/selection` |
-| `src/features/sort/SortIndicator.tsx` | 15 | `src/features/sort/SortIndicator.tsx` | rewrite as a Solid component | 4.2 | ◐ `components/DataGridBehaviour` |
+| `src/features/sort/SortIndicator.tsx` | 15 | `src/features/sort/SortIndicator.tsx` | rewrite as a Solid component | 4.2 | ☑ `components/ColumnMoveResize` |
 | `src/features/tree/treeColumns.tsx` | 132 | `src/features/tree/treeColumns.tsx` | rewrite as a Solid component | 4.10 | ☐ |
 | `src/features/tree/useTreeData.ts` | 185 | `src/features/tree/useTreeData.ts` | rewrite on signals, same exports and names | 3 | ◐ `unit/createDataGrid`; React's tests in 4.10 |
 | `src/features/virtual/useGridVirtualizer.ts` | 85 | `src/features/virtual/useGridVirtualizer.ts` | rewrite on signals, same exports and names | 4.1 | ☑ `contracts/virtualizer` |
@@ -1494,8 +1494,8 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 | `tests/components/CellEditing.test.tsx` | 25 | 4.8 | ☐ |
 | `tests/components/CellMenu.test.tsx` | 11 | 4.5 | ☐ |
 | `tests/components/ClassNames.test.tsx` | 2 | 4.3, 4.5 | ☐ |
-| `tests/components/ColumnColors.test.tsx` | 5 | 4.2 | ☐ |
-| `tests/components/ColumnRename.test.tsx` | 16 | 4.2 | ☐ |
+| `tests/components/ColumnColors.test.tsx` | 5 | 4.2 | ◐ one test waits for 4.9 |
+| `tests/components/ColumnRename.test.tsx` | 16 | 4.2 | ◐ six tests wait for 4.5, 4.6 and 4.8 |
 | `tests/components/DataGrid.test.tsx` | 5 | 4.1 | ☑ |
 | `tests/components/DataGridBehaviour.test.tsx` | 25 | 4.1–4.5 | ◐ the rest with their groups |
 | `tests/components/DatePresets.test.tsx` | 7 | 4.3 | ☐ |
@@ -1509,7 +1509,7 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 | `tests/components/FillHandle.test.tsx` | 25 | 4.8 | ☐ |
 | `tests/components/FilterConditions.test.tsx` | 22 | 4.3 | ☐ |
 | `tests/components/FilterDraft.test.tsx` | 13 | 4.3 | ☐ |
-| `tests/components/FitColumns.test.tsx` | 7 | 4.2 | ☐ |
+| `tests/components/FitColumns.test.tsx` | 7 | 4.2 | ◐ two tests wait for 4.4 and 4.5 |
 | `tests/components/HeadlessHistory.test.tsx` | 4 | 3 | ◐ the rest in 4.7 |
 | `tests/components/InfiniteCursor.test.tsx` | 1 | 4.14 | ☐ |
 | `tests/components/Locales.test.tsx` | 6 | 4.15 | ☐ |
@@ -1611,11 +1611,11 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 
 <details><summary><code>tests/components/ColumnColors.test.tsx</code> (5)</summary>
 
-- ☐ column colours › a static cellBgColor colours every cell of the column and no other
-- ☐ column colours › a cellBgColor function gets the value and source row, and null leaves the cell uncoloured
-- ☐ column colours › cell colours follow new data
+- ☑ column colours › a static cellBgColor colours every cell of the column and no other
+- ☑ column colours › a cellBgColor function gets the value and source row, and null leaves the cell uncoloured
+- ☑ column colours › cell colours follow new data
 - ☐ column colours › group rows and footer totals are not coloured
-- ☐ column colours › headerBgColor colours the header cell
+- ☑ column colours › headerBgColor colours the header cell
 
 </details>
 
@@ -1623,19 +1623,19 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 
 - ☐ renaming a column › is off by default: no menu item, and F2 does nothing
 - ☐ renaming a column › from the header menu: the title becomes a focused text box, and Enter saves it
-- ☐ renaming a column › F2 on a header opens it, and Escape keeps the old title
+- ☑ renaming a column › F2 on a header opens it, and Escape keeps the old title
 - ☐ renaming a column › F2 on a header does not open the editor of the cell focused before
-- ☐ renaming a column › leaving the text box saves
-- ☐ renaming a column › Enter that confirms an IME composition does not save
-- ☐ renaming a column › an empty name restores the original
-- ☐ renaming a column › clicks and keys in the text box do not sort or reach the grid
-- ☐ renaming a column › column groups can be renamed
-- ☐ renaming a column › renamable: false locks a column, and a component header needs renamable: true
+- ☑ renaming a column › leaving the text box saves
+- ☑ renaming a column › Enter that confirms an IME composition does not save
+- ☑ renaming a column › an empty name restores the original
+- ☑ renaming a column › clicks and keys in the text box do not sort or reach the grid
+- ☑ renaming a column › column groups can be renamed
+- ☑ renaming a column › renamable: false locks a column, and a component header needs renamable: true
 - ☐ a renamed column › keeps its id, and the new title is used across the grid
-- ☐ a renamed column › shows without columnRenaming too, so a saved name survives turning the option off
-- ☐ a renamed column › is one undo step
+- ☑ a renamed column › shows without columnRenaming too, so a saved name survives turning the option off
+- ☑ a renamed column › is one undo step
 - ☐ a renamed column › "Reset this column" restores it, and only it
-- ☐ a renamed column › a view without renamed titles restores them
+- ☑ a renamed column › a view without renamed titles restores them
 - ☐ a renamed column › is exported with the new title
 
 </details>
@@ -1879,12 +1879,12 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 
 <details><summary><code>tests/components/FitColumns.test.tsx</code> (7)</summary>
 
-- ☐ size columns to fit › ref.sizeColumnsToFit() fills the grid width, keeping the columns in proportion
-- ☐ size columns to fit › never passes a column’s maxSize or goes under its minSize
+- ☑ size columns to fit › ref.sizeColumnsToFit() fills the grid width, keeping the columns in proportion
+- ☑ size columns to fit › never passes a column’s maxSize or goes under its minSize
 - ☐ size columns to fit › meta.fit false, unresizable and built-in columns keep their widths and leave the rest to the others
-- ☐ size columns to fit › hidden columns take no part
-- ☐ size columns to fit › fitColumns fits on first render without adding an undo step
-- ☐ size columns to fit › fitColumns fits again when a column is hidden
+- ☑ size columns to fit › hidden columns take no part
+- ☑ size columns to fit › fitColumns fits on first render without adding an undo step
+- ☑ size columns to fit › fitColumns fits again when a column is hidden
 - ☐ size columns to fit › the header menu’s "Size columns to fit" fits the columns, and undo restores the widths
 
 </details>
@@ -2382,19 +2382,19 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 | `e2e/a11y.spec.ts` | 2 | 5 | ☐ |
 | `e2e/brand.spec.ts` | 8 | 5 | ☐ |
 | `e2e/cell-menu.spec.ts` | 2 | 4.5 | ☐ |
-| `e2e/column-colors.spec.ts` | 2 | 4.2 | ☐ |
-| `e2e/column-renaming.spec.ts` | 3 | 4.2 | ☐ |
+| `e2e/column-colors.spec.ts` | 2 | 4.2 | ◐ one test waits for 4.4 |
+| `e2e/column-renaming.spec.ts` | 3 | 4.2 | ◐ two tests wait for 4.5 |
 | `e2e/date-presets.spec.ts` | 1 | 4.3 | ☐ |
 | `e2e/editing.spec.ts` | 5 | 4.8 | ☐ |
 | `e2e/export-options.spec.ts` | 2 | 4.6 | ☐ |
 | `e2e/external-controls.spec.ts` | 3 | 4.5 | ☐ |
 | `e2e/fill-handle.spec.ts` | 3 | 4.8 | ☐ |
 | `e2e/filter-conditions.spec.ts` | 1 | 4.3 | ☐ |
-| `e2e/fit-columns.spec.ts` | 1 | 4.2 | ☐ |
-| `e2e/fit-scrollbars.spec.ts` | 3 | 4.2 | ☐ |
+| `e2e/fit-columns.spec.ts` | 1 | 4.2 | ☑ |
+| `e2e/fit-scrollbars.spec.ts` | 3 | 4.2 | ◐ two tests wait for 4.5 |
 | `e2e/frameworks.spec.ts` | 4 | 5 | ☐ |
 | `e2e/getting-started.spec.ts` | 1 | 5 | ☐ |
-| `e2e/grid-size.spec.ts` | 1 | 4.2 | ☐ |
+| `e2e/grid-size.spec.ts` | 1 | 4.2 | ☑ |
 | `e2e/grid.spec.ts` | 19 | 4.1–4.15 | ◐ the rest with their groups |
 | `e2e/grouping.spec.ts` | 8 | 4.9 | ☐ |
 | `e2e/header.spec.ts` | 2 | 5 | ☐ |
@@ -2440,7 +2440,7 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 
 <details><summary><code>e2e/column-colors.spec.ts</code> (2)</summary>
 
-- ☐ column colours paint headers and cells, and row hover still shows over them
+- ☑ column colours paint headers and cells, and row hover still shows over them
 - ☐ a selected row is highlighted, and the hover colour differs from it
 
 </details>
@@ -2448,7 +2448,7 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 <details><summary><code>e2e/column-renaming.spec.ts</code> (3)</summary>
 
 - ☐ rename from the header menu, then restore the title with F2 and an empty name
-- ☐ selecting text in the box with the mouse neither drags nor sorts the column
+- ☑ selecting text in the box with the mouse neither drags nor sorts the column
 - ☐ clicking a cell saves the name, and a locked column has no menu item
 
 </details>
@@ -2500,7 +2500,7 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 
 <details><summary><code>e2e/fit-columns.spec.ts</code> (1)</summary>
 
-- ☐ fitColumns fills the grid width within each column’s limits, and refits when the window resizes
+- ☑ fitColumns fills the grid width within each column’s limits, and refits when the window resizes
 
 </details>
 
@@ -2508,7 +2508,7 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 
 - ☐ fitColumns keeps the vertical scrollbar’s room, so the fit doesn’t change when rows stop overflowing
 - ☐ a grid without fitColumns keeps no empty scrollbar room when its rows fit
-- ☐ at 150% display scale › fitColumns fits the true width, so a rounded-up clientWidth never makes the columns overflow
+- ☑ at 150% display scale › fitColumns fits the true width, so a rounded-up clientWidth never makes the columns overflow
 
 </details>
 
@@ -2529,7 +2529,7 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 
 <details><summary><code>e2e/grid-size.spec.ts</code> (1)</summary>
 
-- ☐ a grid fills its container by default, even in a flex row, and width sets it instead
+- ☑ a grid fills its container by default, even in a flex row, and width sets it instead
 
 </details>
 
@@ -2537,11 +2537,11 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 
 - ☑ sorts on header click and adds a secondary sort with shift
 - ☑ sorts with Enter on a focused header
-- ☐ drag moves a child among its siblings only
-- ☐ dragging a group moves all its children
-- ☐ locked column cannot be moved or passed
-- ☐ keyboard drag and drop
-- ☐ resizes a column by dragging its edge
+- ☑ drag moves a child among its siblings only
+- ☑ dragging a group moves all its children
+- ☑ locked column cannot be moved or passed
+- ☑ keyboard drag and drop
+- ☑ resizes a column by dragging its edge
 - ☐ pins a column from the header menu and it stays put on horizontal scroll
 - ☐ global search filters rows
 - ☐ sums up the selected cells

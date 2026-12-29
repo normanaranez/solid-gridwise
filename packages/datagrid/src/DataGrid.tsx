@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createSignal, For, Match, on, onCleanup, onMount, Show, Switch, children, untrack, type JSX, type Ref } from 'solid-js';
+import { createComputed, createEffect, createMemo, createSignal, For, Match, on, onCleanup, onMount, Show, Switch, children, untrack, type JSX, type Ref } from 'solid-js';
 import { isServer } from 'solid-js/web';
 import type { RowData } from '@tanstack/solid-table';
 import type { Align, DataGridProps, DataGridRef, GridColumn, GridLocale } from './types';
@@ -6,7 +6,7 @@ import type { TreeState } from './features/tree/useTreeData';
 import { action } from './core/action';
 import { createDataGrid } from './core/useDataGrid';
 import { isSystemColumn } from './core/columns';
-import { countVisible, defaultTheme, parseConfig, resolveTheme, themeToCssVars, TREE_COLUMN_ID, type NavigationKey } from '@gridwise/core';
+import { countVisible, defaultTheme, fitWidths, innerWidth, parseConfig, resolveTheme, themeToCssVars, TREE_COLUMN_ID, type NavigationKey } from '@gridwise/core';
 import { ownElement } from './components/ownElement';
 import { GridUiContext, type ElementRef, type GridUiContextValue } from './components/GridContext';
 import type { ColumnLayout } from './components/layout';
@@ -17,6 +17,7 @@ import { Empty, ErrorState, Loading } from './components/Overlay/Overlays';
 import { useGridVirtualizer } from './features/virtual/useGridVirtualizer';
 import { toggleGroupRow } from './features/grouping/toggleGroup';
 import { useGridHotkeys } from './features/hotkeys/useGridHotkeys';
+import { ColumnDndContext } from './features/dnd/HeaderDndContext';
 import { useStickyStacks } from './features/pinnedRows/useStickyStacks';
 import { LocaleProvider } from './features/i18n/LocaleProvider';
 import { useThemeContext } from './theme/ThemeProvider';
@@ -82,12 +83,15 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
 
   let rootElement!: HTMLDivElement;
   let scrollElement!: HTMLDivElement;
+  let portalElement!: HTMLDivElement;
   const rootRef = createRef<HTMLDivElement>();
   const scrollRef = createRef<HTMLDivElement>();
+  const portalRef = createRef<HTMLDivElement>();
   // Not from the `ref`s: those run before the elements are in the page (docs/DECISIONS.md S15).
   onMount(() => {
     rootRef.set(rootElement);
     scrollRef.set(scrollElement);
+    portalRef.set(portalElement);
   });
   /** The app's `onMount` runs before the grid's: a ref action that scrolls connects the scroller itself (S8). */
   const connectScroller = () => {
@@ -218,6 +222,25 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
     }),
   );
 
+  // Moving an element in the page takes its focus away. React gives it back after each render, Solid doesn't: note what
+  // has focus before the elements move, and give it back after (docs/DECISIONS.md S16).
+  if (!isServer) {
+    let held: HTMLElement | null = null;
+    const order: [typeof layout, typeof rows] = [layout, rows];
+    createComputed(
+      on(order, () => {
+        const active = rootRef.current && document.activeElement;
+        held = active instanceof HTMLElement && rootElement.contains(active) ? active : null;
+      }),
+    );
+    createEffect(
+      on(order, () => {
+        if (held?.isConnected && document.activeElement !== held) held.focus({ preventScroll: true });
+        held = null;
+      }),
+    );
+  }
+
   /** Focuses a cell. When its row is gone by then (filtered out by the edit), the row now at `fallbackIndex` gets it. */
   const focusCell = action((rowId: string, columnId: string, fallbackIndex?: number) => {
     keyboardNav = true;
@@ -297,6 +320,75 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
     if (row && c) table.setFocusedCell(row.id, c);
   });
 
+  /* ------------------------------- autosize ------------------------------ */
+
+  const autosize = action((columnIds?: string[]) => {
+    const ids = columnIds ?? navColumns().map((c) => c.id);
+    const sizes: Record<string, number> = {};
+    for (const id of ids) {
+      const col = table.getColumn(id);
+      if (!col || isSystemColumn(id) || col.columnDef.meta?.resizable === false) continue;
+      const selector = `[data-col-id="${CSS.escape(id)}"]`;
+      let max = 0;
+      scrollElement.querySelectorAll<HTMLElement>(`.dg-cell${selector} > .dg-cell-content`).forEach((el) => {
+        max = Math.max(max, el.scrollWidth);
+      });
+      const header = scrollElement.querySelector<HTMLElement>(`[role="columnheader"]${selector}`);
+      if (header) {
+        const label = header.firstElementChild?.nextElementSibling ?? header.firstElementChild;
+        max = Math.max(max, label?.scrollWidth ?? 0, 0) + 48;
+      }
+      const padding = theme().density[density()].cellPaddingX * 2 + 4;
+      const min = col.columnDef.minSize ?? 48;
+      const maxSize = col.columnDef.maxSize ?? 1000;
+      sizes[id] = Math.round(Math.min(maxSize, Math.max(min, max + padding)));
+    }
+    if (Object.keys(sizes).length) grid.actions.setColumnSizes(sizes);
+  });
+
+  /* ---------------------------- size to fit ----------------------------- */
+
+  // `record` adds an undo step (menu, ref); automatic fits (`fitColumns`) don't.
+  const fitToWidth = action((record: boolean) => {
+    let available = innerWidth(scrollElement);
+    if (!available) return;
+    const fit: { id: string; size: number; minSize?: number; maxSize?: number }[] = [];
+    for (const col of table.getVisibleLeafColumns()) {
+      const meta = col.columnDef.meta;
+      if (isSystemColumn(col.id) || meta?.fit === false || meta?.resizable === false) available -= col.getSize();
+      else fit.push({ id: col.id, size: col.getSize(), minSize: col.columnDef.minSize, maxSize: col.columnDef.maxSize });
+    }
+    const changed: Record<string, number> = {};
+    for (const [id, size] of Object.entries(fitWidths(fit, available))) {
+      if (size !== table.getColumn(id)?.getSize()) changed[id] = size;
+    }
+    const columnIds = Object.keys(changed);
+    if (!columnIds.length) return;
+    if (record) grid.actions.setColumnSizes(changed);
+    else {
+      grid.configApi.update((c) => ({ ...c, columnSizing: { ...c.columnSizing, ...changed } }), { type: 'resize', columnIds }, { history: false });
+    }
+  });
+
+  const fitColumns = createMemo(() => !!props.fitColumns);
+  const visibleLeafKey = createMemo(() => table.getVisibleLeafColumns().map((c) => c.id).join('\u0000'));
+  // Fit once the stored layout is read, then again when the grid's width or the visible columns change.
+  createEffect(
+    on([() => scrollRef.current, fitColumns, () => grid.configApi.hydrated, visibleLeafKey], ([el, fit, hydrated]) => {
+      if (!fit || !hydrated || !el) return;
+      fitToWidth(false);
+      let last = innerWidth(el);
+      const observer = new ResizeObserver(() => {
+        const width = innerWidth(el);
+        if (width === last) return;
+        last = width;
+        fitToWidth(false);
+      });
+      observer.observe(el);
+      onCleanup(() => observer.disconnect());
+    }),
+  );
+
   /* -------------------------------- hotkeys ------------------------------ */
 
   const focusedHeader = () => {
@@ -344,9 +436,8 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
   /* ------------------------------ ref API -------------------------------- */
 
   // Handed over while the grid is created, as Solid does with elements, so it is there in the app's `onMount` and
-  // effects (docs/DECISIONS.md S8). Still to come, each with its group: autosizeColumns and sizeColumnsToFit
-  // (4.2), copySelection (4.4), openSidebar and openShortcuts (4.5), exportData (4.6), and the detail panels'
-  // setDetailExpanded, expandAll and collapseAll (4.11).
+  // effects (docs/DECISIONS.md S8). Still to come, each with its group: copySelection (4.4), openSidebar and
+  // openShortcuts (4.5), exportData (4.6), and the detail panels' setDetailExpanded, expandAll and collapseAll (4.11).
   const handOver = () => {
     const api: Partial<DataGridRef<TData>> = {
       getConfig: action(() => grid.config),
@@ -368,6 +459,8 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
         options?.acrossPages ? grid.selection.selectAllAcrossPages() : grid.selection.setRows(grid.allRowIds, true),
       ),
       setSearch: action((text) => grid.actions.setGlobalFilter(text)),
+      autosizeColumns: autosize,
+      sizeColumnsToFit: () => fitToWidth(true),
       closeSidebar: action(() => grid.actions.toggleSidebar(false)),
       views: grid.views,
       setPagination: action((next) => grid.pagination?.setPagination(next)),
@@ -408,6 +501,10 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
     rowVirtualizer,
     columnVirtualizer,
     focusCell,
+    autosize,
+    get portal() {
+      return portalRef.current;
+    },
     get layout() {
       return layout();
     },
@@ -467,6 +564,7 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
           // border-box: the root has a border, and an app without a CSS reset would make '100%' overflow by 2px.
           style={{ ...(cssVars() as JSX.CSSProperties), height: px(props.height ?? 480), width: px(props.width ?? '100%'), 'box-sizing': 'border-box' }}
         >
+          <ColumnDndContext axis="horizontal" onMove={(activeId, overId) => grid.actions.moveColumn(activeId, overId)} getLabel={grid.getLabel}>
           <div class="flex min-h-0 flex-1">
             <div
               ref={scrollElement}
@@ -486,7 +584,10 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
                 table.setFocusedCell(r.id, c.id);
               }}
               class="relative min-w-0 flex-1 overflow-auto outline-none"
-              style={{ 'overflow-anchor': 'none' }}
+              // With fitColumns, always keep the vertical scrollbar's room: the fit follows this element's width, and a
+              // scrollbar coming and going changes it. When rows and columns both only just overflow, each scrollbar
+              // makes the other appear and disappear, and the columns would refit every frame (the grid blinks).
+              style={{ 'overflow-anchor': 'none', 'scrollbar-gutter': fitColumns() ? 'stable' : undefined }}
             >
               <Header />
               <Switch fallback={<VirtualBody threshold={props.loadMoreThreshold ?? 10} />}>
@@ -505,6 +606,7 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
               </Show>
             </div>
           </div>
+          </ColumnDndContext>
           <div class="flex items-center justify-between border-t border-dg-border px-2 py-1 text-xs text-dg-muted" aria-live="polite">
             <span>
               {grid.pagination
@@ -516,6 +618,7 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
               {grid.selection.count ? ` ${grid.locale.rowsSelected(grid.selection.count)}` : null}
             </span>
           </div>
+          <div ref={portalElement} />
         </div>
       </GridUiContext.Provider>
     </LocaleProvider>

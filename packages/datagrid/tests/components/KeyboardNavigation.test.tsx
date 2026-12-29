@@ -103,7 +103,7 @@ describe('shortcuts', () => {
   it('aligns the header of a group when the focus is on it', () => {
     let ref!: DataGridRef<Person>;
     render(() => <DataGrid ref={ref} columns={[{ id: 'g', header: 'Group', columns: [...flatColumns] }]} data={makePeople(2)} getRowId={(r) => r.id} />);
-    const header = screen.getByRole('columnheader', { name: 'Group' });
+    const header = screen.getByRole('columnheader', { name: /^Group/ });
     header.focus();
     fireEvent.keyDown(header, { key: 'L', code: 'KeyL', ctrlKey: true, shiftKey: true });
     expect(ref.getConfig().alignment).toEqual({ g: { headerAlign: 'left' } });

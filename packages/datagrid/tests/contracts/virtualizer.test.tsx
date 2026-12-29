@@ -20,7 +20,7 @@ describe('virtualizer contract', () => {
   it('follows sorting, new data and a shorter list', async () => {
     const [data, setData] = createSignal(make(10_000));
     render(() => <DataGrid aria-label="Rows" data={data()} getRowId={(r) => r.id} columns={[{ accessorKey: 'name', header: 'Name' }]} />);
-    const header = screen.getByRole('columnheader', { name: 'Name' });
+    const header = screen.getByRole('columnheader', { name: /^Name/ });
     await userEvent.click(header);
     await userEvent.click(header);
     expect(texts()[0]).toBe('Row 09999');

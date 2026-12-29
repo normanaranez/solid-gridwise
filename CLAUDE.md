@@ -6,7 +6,7 @@ How to work in this repo. Read it at the start of every session.
 
 `@gridwise/solid`: the SolidJS port of `@gridwise/react`, an AG Grid-style data grid on TanStack Table v9, TanStack Virtual, dnd-kit and Tailwind v4, with full feature parity. A pnpm monorepo, built and run like its siblings.
 
-**State:** Phase 4 (interface) is under way: group 4.1 (body, header, columns) is done, 4.2 (sort, move, size, pin, rename) is next. Until a group is done, its props do nothing and its ref members are missing. What is marked † doesn't exist yet.
+**State:** Phase 4 (interface) is under way: groups 4.1 (body, header, columns) and 4.2 (sort, move, size, pin, rename) are done, 4.3 (filters) is next. Until a group is done, its props do nothing and its ref members are missing. What is marked † doesn't exist yet.
 
 | Path | What |
 | --- | --- |
@@ -137,6 +137,8 @@ Dated, one or two lines each. Add one when a test failed for a reason you didn't
 
 - 2026-12-29: Solid runs a parent's `onMount` and effects before its children's; React does the reverse. Anything an app may use in its own `onMount`, such as the ref, must work before the grid has mounted (S8).
 - 2026-12-29: A grid prop written as `columns={[…]}` or `data={load()}` can be a new object on every read. Read each one through a single memo.
+- 2026-12-29: Reordering a `<For>` blurs the focused element, and Chrome fires `blur` on it. The grid restores focus itself (S16); an input that commits on blur must not commit because its row or column moved.
+- 2026-12-29: To settle what React really does, serve `react-gridwise/apps/docs/dist` read-only beside our docs build and send both the same keys. It showed two focus rules that the source didn't make obvious.
 - 2026-12-29: The server renders rows for a 600 px scroll area. A page that compares server and client HTML needs a grid of that height.
 - 2026-12-29: jsdom's `scrollHeight` is 0, so the virtualizer clamps every scroll target to 0. Mock it to test a scroll target.
 - 2026-12-29: `@tanstack/solid-table` 9.3.8 sets its options again on every state change. That wakes every reader of the table, and reading an `undefined` option doubles in cost each time (622 ms after 24 changes). Always use the wrapper (S5).

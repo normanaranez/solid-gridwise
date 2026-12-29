@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { exampleSection, header, openExample } from './helpers';
+import { drag, exampleSection, header, leafOrder, openExample } from './helpers';
 
 test.beforeEach(async ({ page }) => {
   // Start each test with empty storage, but keep it across reloads within a test.
@@ -30,6 +30,56 @@ test('sorts with Enter on a focused header', async ({ page }) => {
   await header(grid, 'email').focus();
   await page.keyboard.press('Enter');
   await expect(header(grid, 'email')).toHaveAttribute('aria-sort', 'ascending');
+});
+
+test('drag moves a child among its siblings only', async ({ page }) => {
+  const grid = await openExample(page, '/features/grouped-columns', 'GroupedColumns');
+  expect((await leafOrder(grid)).slice(0, 3)).toEqual(['firstName', 'lastName', 'email']);
+  // Within the Name group: allowed.
+  await drag(page, header(grid, 'lastName'), header(grid, 'firstName'), 0.1);
+  await expect.poll(async () => (await leafOrder(grid)).slice(0, 2)).toEqual(['lastName', 'firstName']);
+  // Out of the group, onto a top-level column: refused.
+  await drag(page, header(grid, 'firstName'), header(grid, 'email'), 0.75);
+  await page.waitForTimeout(200);
+  expect((await leafOrder(grid)).slice(0, 3)).toEqual(['lastName', 'firstName', 'email']);
+});
+
+test('dragging a group moves all its children', async ({ page }) => {
+  const grid = await openExample(page, '/features/grouped-columns', 'GroupedColumns');
+  await drag(page, header(grid, 'name'), header(grid, 'email'), 0.9);
+  await expect.poll(async () => (await leafOrder(grid)).slice(0, 3)).toEqual(['email', 'firstName', 'lastName']);
+});
+
+test('locked column cannot be moved or passed', async ({ page }) => {
+  const grid = await openExample(page, '/features/drag-and-drop', 'DragAndDrop');
+  await drag(page, header(grid, 'email'), header(grid, 'id'), 0.1);
+  await page.waitForTimeout(200);
+  expect((await leafOrder(grid))[0]).toBe('id');
+});
+
+test('keyboard drag and drop', async ({ page }) => {
+  const grid = await openExample(page, '/features/grouped-columns', 'GroupedColumns');
+  await header(grid, 'firstName').focus();
+  // dnd-kit needs a frame between pick-up, move and drop.
+  await page.keyboard.press('Space');
+  await page.waitForTimeout(100);
+  await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(100);
+  await page.keyboard.press('Space');
+  await expect.poll(async () => (await leafOrder(grid)).slice(0, 2)).toEqual(['lastName', 'firstName']);
+});
+
+test('resizes a column by dragging its edge', async ({ page }) => {
+  const grid = await openExample(page, '/features/resizing', 'Resizing');
+  const email = header(grid, 'email');
+  const before = (await email.boundingBox())!.width;
+  const handle = email.getByRole('separator');
+  const box = (await handle.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 80, box.y + box.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await expect.poll(async () => (await email.boundingBox())!.width).toBeGreaterThan(before + 60);
 });
 
 test('infinite scroll loads more rows', async ({ page }) => {
