@@ -10,6 +10,7 @@ export const allPages: NavPage[] = [
   { slug: 'features/row-selection', title: 'Row Selection' },
   { slug: 'features/virtualization', title: 'Virtualization' },
   { slug: 'features/infinite-scroll', title: 'Infinite Scroll' },
+  { slug: 'features/tree-data', title: 'Tree Data' },
   { slug: 'features/grouped-columns', title: 'Grouped Columns' },
   { slug: 'features/cell-range', title: 'Cell Range & Clipboard' },
   { slug: 'features/export', title: 'Export' },
