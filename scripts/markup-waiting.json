@@ -1,8 +1,5 @@
 {
   "waiting": {
-    "4.14": [
-      "features/pagination/Pager.tsx"
-    ],
     "4.16": [
       "DataGrid.tsx"
     ]

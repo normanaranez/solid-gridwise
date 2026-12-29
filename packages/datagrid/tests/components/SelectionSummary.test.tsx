@@ -1,4 +1,4 @@
-import { fireEvent, render } from '@solidjs/testing-library';
+import { fireEvent, render, screen } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
 import { describe, expect, test } from 'vitest';
 import { DataGrid, de, type DataGridProps, type GridColumnDef } from '../../src';
@@ -87,6 +87,13 @@ describe('selection summary', () => {
     expect(texts()).toContain('Sum: 1,001');
   });
 
+  test('counts the rows of the current page', () => {
+    renderGrid({ pagination: true, pageSize: 2 });
+    fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+    focusCell(cellEl('c', 'stock'));
+    extend('ArrowDown');
+    expect(texts()).toContain('Sum: 7');
+  });
   test('group rows are not counted on top of their rows', () => {
     renderGrid({ initialConfig: { grouping: ['dept'] }, groupDefaultExpanded: -1 });
     focusCell(cellEl('b', 'price'));

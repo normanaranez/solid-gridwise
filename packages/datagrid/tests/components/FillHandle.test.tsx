@@ -194,6 +194,15 @@ describe('fill handle', () => {
     expect(edits.every((e) => /^[a-d]\./.test(e))).toBe(true);
   });
 
+  test('Mod+D on the first row of a page does not copy from the page before', async () => {
+    const { onCellsEdit } = renderGrid({ pagination: true, pageSize: 2 } as Partial<DataGridProps<Item>>);
+    fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+    await waitFor(() => expect(cellEl('c', 'price')).toBeTruthy());
+    focusCell(cellEl('c', 'price'));
+    fireEvent.keyDown(gridEl(), { key: 'd', ctrlKey: true });
+    await flush();
+    expect(onCellsEdit).not.toHaveBeenCalled();
+  });
   test('no handle while a cell is being edited', () => {
     renderGrid();
     focusCell(cellEl('a', 'name'));
