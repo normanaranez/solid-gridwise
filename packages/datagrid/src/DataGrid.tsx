@@ -364,17 +364,26 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
   // A new page: start at its top, and keep keyboard focus on a row that is on screen.
   if (!isServer) {
     const pageKey = createMemo(() => (grid.pagination ? `${grid.pagination.pageIndex}:${grid.pagination.pageSize}` : ''));
-    // Noted before the rows change: by the time the effect runs, the focused row has left the page and taken focus with it.
-    let gridHadFocus = false;
-    createComputed(on(pageKey, () => (gridHadFocus = !!scrollRef.current?.contains(document.activeElement)), { defer: true }));
+    // Noted before the rows change: by the time the effect runs, the focused row has left the page and taken focus with it,
+    // and a server grid has cleared its rows.
+    let target: { rowId: string; columnId: string } | null = null;
+    createComputed(
+      on(
+        pageKey,
+        () => {
+          const cell = scrollRef.current?.contains(document.activeElement) && table.getFocusedCell();
+          const first = rows()[0];
+          target = cell && first ? { rowId: first.id, columnId: cell.column.id } : null;
+        },
+        { defer: true },
+      ),
+    );
     createEffect(
       on(
         pageKey,
         () => {
           scrollElement.scrollTop = 0;
-          const cell = table.getFocusedCell();
-          const first = rows()[0];
-          if (cell && first && gridHadFocus) focusCell(first.id, cell.column.id, 0);
+          if (target) focusCell(target.rowId, target.columnId, 0);
         },
         { defer: true },
       ),

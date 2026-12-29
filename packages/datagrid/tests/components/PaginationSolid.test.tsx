@@ -1,8 +1,8 @@
 // No React twin: the pager's elements across pages, and pages with other features.
 import { createSignal } from 'solid-js';
 import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library';
-import { describe, expect, it } from 'vitest';
-import { DataGrid, type DataGridProps, type DataGridRef, type GridColumnDef } from '../../src';
+import { describe, expect, it, vi } from 'vitest';
+import { DataGrid, type DataGridProps, type DataGridRef, type FetchPageParams, type FetchPageResult, type GridColumnDef } from '../../src';
 
 interface Item {
   id: string;
@@ -82,5 +82,27 @@ describe('a new page', () => {
     expect(firstRow()).toBe('r25');
     await new Promise((r) => setTimeout(r, 40));
     expect(button('Next page')).toHaveFocus();
+  });
+
+  it('of another size keeps focus in the grid while the server loads it', async () => {
+    const fetchPage = vi.fn(
+      ({ pageIndex, pageSize }: FetchPageParams) =>
+        new Promise<FetchPageResult<Item>>((done) =>
+          setTimeout(() => done({ rows: items.slice(pageIndex * pageSize, (pageIndex + 1) * pageSize), nextCursor: pageIndex + 1, totalCount: 60 }), 40),
+        ),
+    );
+    const ref = renderGrid({ data: undefined, fetchPage, pageSize: 10 });
+    await waitFor(() => expect(firstRow()).toBe('r0'));
+    ref.current!.setPagination({ pageIndex: 1 });
+    await waitFor(() => expect(firstRow()).toBe('r10'));
+    const cell = document.querySelector<HTMLElement>('[data-row-id="r12"] [data-col-id="n"]')!;
+    fireEvent.mouseDown(cell);
+    fireEvent.mouseUp(cell);
+    cell.focus();
+    expect(cell).toHaveFocus();
+    ref.current!.setPagination({ pageSize: 25 });
+    await waitFor(() => expect(firstRow()).toBe('r0'));
+    // The first row of the page that was left, as in React.
+    await waitFor(() => expect(document.activeElement?.closest('[data-row-id]')).toHaveAttribute('data-row-id', 'r10'));
   });
 });

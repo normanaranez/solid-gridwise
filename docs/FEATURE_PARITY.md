@@ -393,7 +393,7 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `exportable?` | `boolean` | `true` | Set to `false` to leave the column out of CSV/Excel exports and copied rows. | same | 4.6 | ☑ `components/ExportOptions` |
 | `valueFormatter?` | `BivariantFn<[value: unknown, row: unknown], string>` |  | Formats the value for display, copy and export. | same | 4.1 | ☑ `components/KeyboardNavigation` |
 | `exportValue?` | `BivariantFn<[value: unknown, row: unknown], ExportCellValue>` |  | Overrides the value written to CSV/Excel and copied. | same | 4.6 | ☑ `components/DatesAndSearch` |
-| `dataType?` | `'text' \| 'number' \| 'date' \| 'boolean'` |  | Marks the value as numeric for default alignment, filters and Excel output. | same | 4.1 | ☑ `components/DataGridBehaviour` |
+| `dataType?` | `'text' \| 'number' \| 'date' \| 'boolean'` |  | Marks the value as numeric for default alignment, filters and Excel output. | same | 4.1 | ☑ `components/EditingSolid`, `components/NumberDateFilters` |
 | `editable?` | `boolean \| BivariantFn<[row: unknown], boolean>` |  | Lets users edit this column's cells. A function decides per row (it gets the app's source row). Group rows, auto-created tree parents and server group rows are never editable. | same | 4.8 | ☑ `components/CellEditing` |
 | `editor?` | `'text' \| 'number' \| 'select' \| 'date' \| 'checkbox' \| ComponentType<CellEditorProps>` |  | Built-in editor, or your own component. Default: from `dataType` (number → 'number', date → 'date', boolean → 'checkbox', otherwise 'text'). | `'text' \| 'number' \| 'select' \| 'date' \| 'checkbox' \| Component<CellEditorProps>` | 4.8 | ☑ `components/CellEditing` |
 | `editorOptions?` | `ReadonlyArray<{ label: string; value: unknown }>` |  | Choices for the 'select' editor (also passed to custom editors as `options`). | same | 4.8 | ☑ `components/CellEditing` |
@@ -402,7 +402,7 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `aggregation?` | `AggregationKind \| BivariantFn<[values: unknown[]], unknown>` |  | How the column is summarized in group rows, tree parents and footer totals (`showFooterTotals`): a built-in kind, or a function that gets the values and returns the summary. | same | 4.9 | ☑ `components/RowGrouping`, `components/ServerGrouping`, `components/DatesAndSearch`, `components/TreeData` |
 | `headerBgColor?` | `string` |  | Background of the column's header cell: any CSS colour, such as `'#eef2ff'`, `'var(--brand-50)'` or `light-dark(…)`. | same | 4.2 | ☑ `components/ColumnColors` |
 | `cellBgColor?` | `string \| BivariantFn<[value: unknown, row: unknown], string \| null \| undefined>` |  | Background of the column's cells: one CSS colour, or a function that gets the value and the app's source row and returns a colour (null or undefined for none). Applies to data rows, not group rows or footer totals. Row hover, selected rows and selected ranges still show over it. | same | 4.2 | ☑ `components/ColumnColors` |
-| `fit?` | `boolean` | `true` | Set to `false` to keep the column at its own width when columns are sized to fit the grid (`fitColumns`). | same | 4.2 | ☑ `e2e/fit-columns` |
+| `fit?` | `boolean` | `true` | Set to `false` to keep the column at its own width when columns are sized to fit the grid (`fitColumns`). | same | 4.2 | ☑ `components/FitColumns` |
 
 ### 2.4 Column renderers (TanStack column definition)
 
@@ -522,7 +522,7 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `getDraft` | `(rowId: string, columnId: string) => unknown` |  | The draft value of a cell being edited. | same | 3 | ☑ `unit/headlessApi` |
 | `setDraft` | `(rowId: string, columnId: string, value: unknown) => void` |  | Updates the draft value of a cell being edited. | same | 3 | ☑ `unit/headlessApi` |
 | `getError` | `(rowId: string, columnId: string) => string \| undefined` |  | Validation or save error for a cell, if any. | same | 3 | ☑ `unit/headlessApi` |
-| `getStatus` | `(rowId: string, columnId: string) => 'saving' \| 'saved' \| undefined` |  | Save state of a cell while `onCellEdit` runs (`'saving'`) and just after it succeeds (`'saved'`). | same | 3 | ☑ `unit/headlessApi` |
+| `getStatus` | `(rowId: string, columnId: string) => 'saving' \| 'saved' \| undefined` |  | Save state of a cell while `onCellEdit` runs (`'saving'`) and just after it succeeds (`'saved'`). | same | 3 | ☑ `unit/createDataGrid`, `components/EditingReviewFixes` |
 | `paste` | `(text: string) => void` |  | Pastes TSV text at the range or focused cell, as the paste event does. | same | 3 | ☑ `unit/createDataGrid` |
 | `clear` | `() => void` |  | Clears the range or focused cell, as Delete does. | same | 3 | ☑ `unit/headlessApi` |
 
@@ -998,7 +998,7 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | `loading` | Loading… | 4.1 | ☑ `components/GridStatesSolid` |
 | `loadingMore` | Loading more rows… | 4.1 | ☑ `components/GridStatesSolid` |
 | `noRows` | No rows to show | 4.1 | ☑ `components/KeyboardNavigation` |
-| `noRowsFiltered` | No rows match the current filters | 4.3 | ☑ `components/GridShell` |
+| `noRowsFiltered` | No rows match the current filters | 4.3 | ☑ `components/GridStatesSolid` |
 | `error` | Could not load data | 4.1 | ☑ `components/GridStatesSolid` |
 | `retry` | Retry | 4.1 | ☑ `components/GridShell` |
 | `endOfData` | End of data | 4.1 | ☑ `components/GridShell` |
@@ -1345,7 +1345,7 @@ What the user sees, and the details that are easy to lose in a port. The tests i
 | **Sorting** | Click and Enter sort; Shift adds a column in priority order; `sortable: false`; `sortDescFirst: false`; `onSortChange`; indicator with priority | `features/sort`, `core/useDataGrid.ts` | 4.2 | ☑ `components/ColumnMoveResize` |
 | **Column reorder** | Pointer (6 px before it starts) and keyboard; `movable`, `lockPosition`, same-parent rule; top-level columns cross pin zones and take the target's pin state; announcements | `core/columnTree` (core), `features/dnd` | 4.2 | ☑ `e2e/grid`, `e2e/column-drag` |
 | **Resizing** | Drag throttled at 16 ms, `onColumnSizingChange` debounced at 200 ms; double-click autosizes; the handle is a `separator` with its width in `aria-valuenow`; direction flips in RTL | `features/resize` | 4.2 | ☑ `components/ColumnMoveResize` |
-| **Pinning** | Pin, unpin and cycle; a group pins whole; `pinnable: false`; shadows at the edges | `core/useDataGrid.ts`, `components/layout.ts` | 4.2 | ◐ `components/ColumnMoveResize`; edge shadows with the visual suite (6) |
+| **Pinning** | Pin, unpin and cycle; a group pins whole; `pinnable: false`; shadows at the edges | `core/useDataGrid.ts`, `components/layout.ts` | 4.2 | ☑ `components/ColumnMoveResize`; edge shadows `e2e/visual` |
 | **Fit columns** | `fitColumns` on first render and when the width or the visible columns change, within min and max; `meta.fit: false`; no undo steps; `sizeColumnsToFit` records one; stable scrollbar gutter; correct on high-DPI screens | `DataGrid.tsx` | 4.2 | ☑ `components/FitColumns`, `e2e/fit-scrollbars` |
 | **Grid size** | `height` 480 and `width` `'100%'`; numbers are pixels; works in a flex row | `DataGrid.tsx` | 4.2 | ☑ `components/ColumnMoveResize`, `e2e/grid-size` |
 | **Column colours** | `headerBgColor`, `cellBgColor` (colour or function); not on group rows or totals; hover, selection and range paint over it | `Body/Cell.tsx`, `Header/HeaderCell.tsx` | 4.2 | ☑ `components/ColumnColors` |
@@ -1385,7 +1385,7 @@ What the user sees, and the details that are easy to lose in a port. The tests i
 | **Render errors** | A cell that throws shows a mark; the rest of the grid keeps working; `onRenderError(error, { rowId, columnId })` | `Body/CellErrorBoundary.tsx` | 4.1 | ☑ `components/DataGridBehaviour`, `contracts/boundary` |
 | **Portals** | Menus, popovers, the dialog and drag previews render inside the grid root, so theme variables apply | `Menu/Popover.tsx`, `DataGrid.tsx` | 4.3, 4.5 | ☑ `components/Filters`, `components/MenuTexts` |
 | **Server rendering** | No DOM, storage or requests; client, server-data, grouped, RTL and themed grids render; hydrates without a mismatch | `tests/ssr` | 1, 3, 4.1 | ☑ `ssr/render`, `ssr/ssr`, `e2e/spikes/hydration` |
-| **Performance** | Throttled scroll and pointer work, debounced saves, O(1) row checks; React's benchmark budgets | `bench/run.ts` | 6 | ☐ |
+| **Performance** | Throttled scroll and pointer work, debounced saves, O(1) row checks; React's benchmark budgets | `bench/run.ts` | 6 | ☑ `pnpm bench`; scroll test on the landing page |
 | **Development warnings** | Once each, never in production, prefix `[solid-gridwise]` | `core/warnOnce.ts` | 2 | ☑ `unit/useWarnOnce`, `unit/createDataGrid` |
 
 ---
@@ -1396,7 +1396,7 @@ Same path and same name as React's, so a file can be compared with its twin at a
 
 | React file | Lines | Solid file | How | Phase | Status |
 | --- | --- | --- | --- | --- | --- |
-| `bench/run.ts` | 84 | `bench/run.ts` | copy, tracked by the drift check | 6 | ☐ |
+| `bench/run.ts` | 84 | `bench/run.ts` | copy, tracked by the drift check | 6 | ☑ `pnpm bench` |
 | `src/DataGrid.tsx` | 1209 | `src/DataGrid.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/GridShell`, `components/GridStatesSolid`, `unit/markupParity` |
 | `src/components/Announcer.tsx` | 27 | `src/components/Announcer.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/RowDrag`, `components/CellEditing` |
 | `src/components/Body/Cell.tsx` | 173 | `src/components/Body/Cell.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/GridShell`, `components/CellEditing` |
@@ -1473,7 +1473,7 @@ Same path and same name as React's, so a file can be compared with its twin at a
 | `src/features/tree/useTreeData.ts` | 185 | `src/features/tree/useTreeData.ts` | rewrite on signals, same exports and names | 3 | ☑ `unit/createDataGrid`, `components/TreeData` |
 | `src/features/virtual/useGridVirtualizer.ts` | 85 | `src/features/virtual/useGridVirtualizer.ts` | rewrite on signals, same exports and names | 4.1 | ☑ `contracts/virtualizer` |
 | `src/headless.ts` | 37 | `src/headless.ts` | copy, tracked by the drift check | 3 | ☑ `unit/entryExports` |
-| `src/index.ts` | 31 | `src/index.ts` | rewrite (drift `exempt`) | 2 | ◐ `unit/entryExports`; grows with each phase |
+| `src/index.ts` | 31 | `src/index.ts` | rewrite (drift `exempt`) | 2 | ☑ `unit/entryExports` |
 | `src/publicTypes.ts` | 15 | `src/publicTypes.ts` | copy, tracked by the drift check | 3 | ☑ `types/exports` |
 | `src/reactQuery.ts` | 97 | `src/solidQuery.ts` | rewrite on signals, same exports and names | 3 | ☑ `components/SolidQueryAdapter` |
 | `src/styles.css` | 170 | `src/styles.css` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
@@ -2409,7 +2409,7 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 | `e2e/sidebar-strip.spec.ts` | 3 | 4.5 | ☑ |
 | `e2e/tree.spec.ts` | 3 | 4.10 | ☑ |
 | `e2e/views.spec.ts` | 1 | 4.7 | ☑ |
-| `e2e/visual.spec.ts` | 1 | 6 | ☐ |
+| `e2e/visual.spec.ts` | 1 | 6 | ☑ against React's own pictures |
 
 <details><summary><code>e2e/a11y.spec.ts</code> (2)</summary>
 
@@ -2679,7 +2679,7 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 
 <details><summary><code>e2e/visual.spec.ts</code> (1)</summary>
 
-- ☐ theme ${theme} ${mode} *(×n)*
+- ☑ theme ${theme} ${mode} *(×n)*
 
 </details>
 
@@ -2914,7 +2914,7 @@ Shared: `columns.ts`, `mockApi.ts`, `toolbar.ts` (drift-tracked copies).
 | `.github/assets/tree-light.png` | taken from the Solid docs | 5 | ☑ |
 | `.github/labels.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
 | `.github/workflows/ci.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
-| `.github/workflows/docs.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 5 | ☐ |
+| `.github/workflows/docs.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 5 | ⛔ PR #22 waits for the first npm release |
 | `.github/workflows/labels.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
 | `.github/workflows/needs-repro.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
 | `.github/workflows/release.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
@@ -2926,7 +2926,7 @@ Shared: `columns.ts`, `mockApi.ts`, `toolbar.ts` (drift-tracked copies).
 | `examples/repro-template/src/main.tsx` | Solid version, same path | 1 | ☑ type-checked in CI |
 | `examples/repro-template/tsconfig.json` | Solid version, same path | 1 | ☑ type-checked in CI |
 | `examples/repro-template/vite.config.ts` | Solid version, same path | 1 | ☑ type-checked in CI |
-| `packages/datagrid/.size-limit.json` | Solid version, same path | 1, 6 | ☐ |
+| `packages/datagrid/.size-limit.json` | Solid version, same path | 1, 6 | ☑ `pnpm size` |
 
 | Site item | Phase | Status |
 | --- | --- | --- |
@@ -2935,6 +2935,6 @@ Shared: `columns.ts`, `mockApi.ts`, `toolbar.ts` (drift-tracked copies).
 | Prerendered HTML, sitemap, 404 page, canonical links | 5 | ☑ `e2e/seo` |
 | Search, table of contents, copy buttons, light and dark | 5 | ☑ `e2e/docs-shell`, `e2e/brand`, `e2e/install` |
 | Playground with a generator that writes Solid code | 5 | ☑ `e2e/docs-examples` |
-| Benchmark page and `bench/run.ts` budgets | 6 | ☐ |
-| Repro template (StackBlitz) | 1, 6 | ☐ |
-| `docs.yml` deploy (needs the owner's yes) | 5 | ☐ |
+| Benchmark page and `bench/run.ts` budgets | 6 | ☑ `pnpm bench` |
+| Repro template (StackBlitz) | 1, 6 | ◐ built and opened outside the monorepo from the packed file; StackBlitz itself needs the npm release |
+| `docs.yml` deploy | 5 | ⛔ PR #22 waits for the first npm release (owner, 2026-12-30) |

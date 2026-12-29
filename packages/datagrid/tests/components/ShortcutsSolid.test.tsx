@@ -145,3 +145,57 @@ describe('shortcuts stay in their grid', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 });
+
+describe('a control in the header', () => {
+  const setupGrid = () => {
+    const ref: { current: DataGridRef<Person> | null } = { current: null };
+    render(() => (
+      <DataGrid<Person> ref={(api) => (ref.current = api)} columns={flatColumns} data={makePeople(5)} getRowId={(r) => r.id} height={400} floatingFilters />
+    ));
+    const cell = screen.getAllByRole('gridcell').find((c) => c.closest('[data-row-id]'))!;
+    fireEvent.mouseDown(cell);
+    fireEvent.mouseUp(cell);
+    return ref;
+  };
+  const controls: [string, () => HTMLElement][] = [
+    ['the filter button', () => screen.getAllByRole('button', { name: /^Filter / }).find((b) => b.closest('[role="columnheader"]'))!],
+    ['the menu button', () => screen.getAllByRole('button', { name: / column menu$/ })[0]!],
+    ['a floating filter box', () => screen.getAllByRole('textbox', { name: /^Filter / })[0]!],
+  ];
+
+  it.each(controls)('%s keeps its keys from the grid’s shortcuts', async (_, find) => {
+    setupGrid();
+    const control = find();
+    control.focus();
+    for (const key of [KEYS.help, KEYS.toggleSidebar, KEYS.openFilter, KEYS.undo, { key: 'ArrowDown', code: 'ArrowDown' }, { key: 'PageDown', code: 'PageDown' }]) {
+      expect(fireEvent.keyDown(control, key), JSON.stringify(key)).toBe(true);
+    }
+    await new Promise((r) => setTimeout(r, 40));
+    expect(control).toHaveFocus();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});
+
+describe('a cell editor', () => {
+  it('made of buttons keeps its keys from the grid’s shortcuts', async () => {
+    const ref: { current: DataGridRef<Person> | null } = { current: null };
+    render(() => (
+      <DataGrid<Person>
+        ref={(api) => (ref.current = api)}
+        columns={[{ accessorKey: 'firstName', header: 'First', meta: { editable: true, editor: () => <button type="button">Pick</button> } }]}
+        data={makePeople(5)}
+        getRowId={(r) => r.id}
+        height={400}
+      />
+    ));
+    ref.current!.startEditing(makePeople(1)[0]!.id, 'firstName');
+    const button = await screen.findByRole('button', { name: 'Pick' });
+    button.focus();
+    for (const key of [KEYS.help, KEYS.toggleSidebar, KEYS.undo, KEYS.selectAll, { key: 'ArrowDown', code: 'ArrowDown' }, { key: 'PageDown', code: 'PageDown' }]) {
+      expect(fireEvent.keyDown(button, key), JSON.stringify(key)).toBe(true);
+    }
+    await new Promise((r) => setTimeout(r, 40));
+    expect(button).toHaveFocus();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});

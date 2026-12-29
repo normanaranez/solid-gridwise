@@ -62,4 +62,32 @@ describe('cell error boundary contract', () => {
     setPrice('a', 4);
     expect(screen.getByText('$4.00')).toBeInTheDocument();
   });
+
+  it.each([
+    ['a string', 'plain text'],
+    ['an object', { code: 7 }],
+    ['undefined', undefined],
+  ])('reports %s thrown by a cell as it was thrown, not in an Error around it', (_, thrown) => {
+    const onRenderError = vi.fn();
+    const Bad = () => {
+      throw thrown;
+    };
+    render(() => (
+      <DataGrid aria-label="Items" data={[{ id: 'a' }]} getRowId={(r) => r.id} onRenderError={onRenderError} columns={[{ id: 'bad', header: 'Bad', cell: () => <Bad /> }]} />
+    ));
+    expect(marks()).toHaveLength(1);
+    expect(onRenderError.mock.calls).toEqual([[thrown, { rowId: 'a', columnId: 'bad' }]]);
+  });
+
+  it("keeps an app's own error with a cause", () => {
+    const error = new Error('could not draw', { cause: 'no price' });
+    const onRenderError = vi.fn();
+    const Bad = () => {
+      throw error;
+    };
+    render(() => (
+      <DataGrid aria-label="Items" data={[{ id: 'a' }]} getRowId={(r) => r.id} onRenderError={onRenderError} columns={[{ id: 'bad', header: 'Bad', cell: () => <Bad /> }]} />
+    ));
+    expect(onRenderError.mock.calls[0]![0]).toBe(error);
+  });
 });

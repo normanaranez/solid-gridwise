@@ -219,7 +219,7 @@ With Solid Query, `createGridInfiniteQuery` from `@gridwise/solid/solid-query` w
 import { createGridInfiniteQuery } from '@gridwise/solid/solid-query';
 
 const query = createGridInfiniteQuery(() => ({ queryKey: ['people'], fetchPage, pageSize: 100 }));
-return <DataGrid columns={columns} getRowId={(row) => row.id} dataSource={query.dataSource} />;
+return <DataGrid columns={columns} getRowId={(row) => row.id} dataSource={query.dataSource} {...query.gridProps} />;
 ```
 
 ### Imperative API
@@ -252,7 +252,7 @@ import { DataGrid, DataGridThemeProvider, materialTheme } from '@gridwise/solid'
 />
 
 // Every grid below the provider (a grid's own `theme` prop wins)
-<DataGridThemeProvider theme={materialTheme} colorMode="light" density="compact">
+<DataGridThemeProvider theme={materialTheme} colorMode="light">
   <App />
 </DataGridThemeProvider>
 ```
