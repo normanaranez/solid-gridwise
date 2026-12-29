@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { drag, exampleSection, header } from './helpers';
+import { drag, exampleSection, header, leafOrder } from './helpers';
 
 // Solid-only: what React gets from the older dnd-kit and the group panel rebuilds on the newer one (docs/DECISIONS.md S12).
 
@@ -115,6 +115,7 @@ test('the panel lights up under a dragged header, and the header lands between t
 test('by keyboard a header moves among the columns only, never onto the panel', async ({ page }) => {
   const { bar, grid } = await panel(page);
   const said = await recordAnnouncements(page);
+  const before = await leafOrder(grid);
   await header(grid, 'firstName').focus();
   await page.keyboard.press('Space');
   await expect.poll(async () => (await said()).length).toBe(1);
@@ -122,8 +123,11 @@ test('by keyboard a header moves among the columns only, never onto the panel', 
   await page.waitForTimeout(200);
   await expect(bar).not.toHaveClass(/bg-dg-range/);
   await page.keyboard.press('Space');
+  await expect.poll(async () => (await said()).at(-1)).toBe('Dropped column First name at First name.');
+  expect(await said()).toHaveLength(2);
   await expect(header(grid, 'firstName')).toHaveCSS('opacity', '1');
   expect(await order(bar)).toEqual(['department', 'country']);
+  expect(await leafOrder(grid)).toEqual(before);
 });
 
 test('in the sidebar, the button that moved a group keeps focus', async ({ page }) => {

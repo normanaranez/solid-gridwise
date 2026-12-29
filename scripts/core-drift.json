@@ -68,7 +68,9 @@
     "tests/unit/selectionPerf.test.ts": "patch",
     "tests/unit/useGridConfig.test.ts": "patch",
     "tests/unit/useInfiniteRows.test.ts": "patch",
-    "tests/unit/views.test.ts": "patch"
+    "tests/unit/views.test.ts": "patch",
+    "tests/components/RowGrouping.test.tsx": "patch",
+    "tests/components/ServerGrouping.test.tsx": "patch"
   },
   "exempt": {
     "src/DataGrid.tsx": "A React component, rewritten with signals; its classes and attributes are compared once every group is in.",
@@ -124,6 +126,11 @@
     "src/features/sort/SortIndicator.tsx": "A React component, rewritten for Solid; the markup recording compares its classes and attributes.",
     "src/features/tree/useTreeData.ts": "A React hook, rewritten with signals and memos.",
     "src/features/virtual/useGridVirtualizer.ts": "A React hook, rewritten with signals and memos.",
-    "src/theme/ThemeProvider.tsx": "A React context, rewritten with getters."
+    "src/theme/ThemeProvider.tsx": "A React context, rewritten with getters.",
+    "src/components/Sidebar/RowGroupsSection.tsx": "A React component, rewritten for Solid; the markup recording compares its classes and attributes.",
+    "src/features/grouping/FooterTotals.tsx": "A React component, rewritten for Solid; the markup recording compares its classes and attributes.",
+    "src/features/grouping/GroupPanel.tsx": "A React component, rewritten for Solid; the markup recording compares its classes and attributes.",
+    "src/features/grouping/GroupRow.tsx": "A React component, rewritten for Solid; the markup recording compares its classes and attributes.",
+    "src/features/grouping/GroupStatusRow.tsx": "A React component, rewritten for Solid; the markup recording compares its classes and attributes."
   }
 }

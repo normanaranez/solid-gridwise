@@ -6,7 +6,7 @@ How to work in this repo. Read it at the start of every session.
 
 `@gridwise/solid`: the SolidJS port of `@gridwise/react`, an AG Grid-style data grid on TanStack Table v9, TanStack Virtual, dnd-kit and Tailwind v4, with full feature parity. A pnpm monorepo, built and run like its siblings.
 
-**State:** Phase 4 (interface) is under way: groups 4.1 (body, header, columns), 4.2 (sort, move, size, pin, rename), 4.3 (filters), 4.4 (selection, copying), 4.5 (toolbar, sidebar, menus), 4.6 (export), 4.7 (persistence, views) and 4.8 (editing, paste, fill) are done, 4.9 (row grouping) is next. Until a group is done, its props do nothing and its ref members are missing. What is marked † doesn't exist yet.
+**State:** Phase 4 (interface) is under way: groups 4.1 (body, header, columns), 4.2 (sort, move, size, pin, rename), 4.3 (filters), 4.4 (selection, copying), 4.5 (toolbar, sidebar, menus), 4.6 (export), 4.7 (persistence, views), 4.8 (editing, paste, fill) and 4.9 (row grouping) are done, 4.10 (tree data) is next. Until a group is done, its props do nothing and its ref members are missing. What is marked † doesn't exist yet.
 
 | Path | What |
 | --- | --- |
@@ -137,6 +137,10 @@ Allowed without asking, once Phase 0 is approved: commit, push, open the PR and 
 
 Dated, one or two lines each. Add one when a test failed for a reason you didn't expect, a tool surprised you, CI broke, or the user corrected you. Merge duplicates and delete what no longer applies. Skim before starting work.
 
+- 2026-12-29: Solid runs a parent's effects before those of children made in the same update; React does the reverse. When both start requests, the order on screen flips: the body loaded server groups below the window before the visible ones. Start them from one effect.
+- 2026-12-29: jsdom keeps focus on an element that is moved in the page, browsers don't. Test focus after a reorder in `e2e/`, and check that the test fails without the fix.
+- 2026-12-29: A drag near the edge of the window scrolls the page, and the spot it started from is somewhere else afterwards. Centre the example first.
+- 2026-12-29: A script that compares with React's docs closes each page and keeps about six open, in a container with `--memory=4g`. With all of them open at once, the whole machine went down, twice.
 - 2026-12-29: Two computations on the same sources don't always run in pairs: an update that arrives while effects run reached the `createComputed` and not its `createEffect`. Let the first set a signal the second follows.
 - 2026-12-29: A React handler that changes rows and then looks something up in them sees the old rows. Find the target first, then write (S16).
 - 2026-12-29: `on:keydown` with `stopPropagation` on a wrapper keeps the event from every Solid handler inside it, because those are delegated to the document. Where an app's component sits inside, use `onKeyDown`.

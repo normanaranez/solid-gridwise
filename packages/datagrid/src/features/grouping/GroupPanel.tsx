@@ -1,5 +1,5 @@
 import { createMemo, createSignal, createUniqueId, For, onCleanup, Show } from 'solid-js';
-import { CollisionPriority, CollisionType, type CollisionDetector } from '@dnd-kit/abstract';
+import { CollisionPriority, CollisionType, type CollisionDetector, type Draggable } from '@dnd-kit/abstract';
 import { DragDropManager, type DragEndEvent } from '@dnd-kit/dom';
 import { DragDropProvider, DragOverlay, useDroppable } from '@dnd-kit/solid';
 import { useSortable } from '@dnd-kit/solid/sortable';
@@ -24,12 +24,11 @@ type SizeClasses = (typeof SIZES)[keyof typeof SIZES];
 /** `dg-group-chip` (styles.css) tints a chip with the theme's text colour, so it stands out in every theme. */
 const CHIP = 'dg-group-chip inline-flex items-center rounded-full border';
 
-/**
- * The panel takes a header as soon as the pointer is over it, before any column does. By keyboard there is no pointer:
- * a header then only moves among columns, as in React.
- */
+/** By keyboard there is no pointer to be over the panel: a lifted header moves among the columns only. */
+const byPointer = (source: Draggable): boolean => !(source.manager?.dragOperation.activatorEvent instanceof KeyboardEvent);
+
+/** The panel takes a header as soon as the pointer is over it, before any column does. */
 const pointerOver: CollisionDetector = ({ dragOperation, droppable }) => {
-  if (dragOperation.activatorEvent instanceof KeyboardEvent) return null;
   if (!droppable.shape?.containsPoint(dragOperation.position.current)) return null;
   return { id: droppable.id, value: 1, type: CollisionType.PointerIntersection, priority: CollisionPriority.Highest };
 };
@@ -96,7 +95,7 @@ export function GroupPanel() {
   const describedBy = `DndDescribedBy-${uid}`;
   let panel!: HTMLDivElement;
   // In the header's drag context: the chips' own starts below.
-  const droppable = useDroppable({ id: GROUP_PANEL_ID, data: { target: 'group-panel' }, collisionDetector: pointerOver });
+  const droppable = useDroppable({ id: GROUP_PANEL_ID, data: { target: 'group-panel' }, accept: byPointer, collisionDetector: pointerOver });
   const [outside, setOutside] = createSignal(false);
   const [announcement, setAnnouncement] = createSignal('');
 

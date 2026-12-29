@@ -12,17 +12,21 @@ const src = join(repo, 'packages/datagrid/src');
 const read = (path: string) => JSON.parse(readFileSync(join(repo, path), 'utf8')) as unknown;
 const recording = read('scripts/react-markup.json') as { react: string; files: Markup };
 const drift = read('scripts/core-drift.json') as { react: string };
-const { waiting, words } = read('scripts/markup-waiting.json') as {
+const { waiting, words, added } = read('scripts/markup-waiting.json') as {
   /** React files whose Solid file isn't finished yet, by phase. Empty before Phase 6 ends. */
   waiting: Record<string, string[]>;
   /** React files whose tokens aren't classes, with the reason. */
   words: Record<string, string>;
+  /** Classes a Solid file has on purpose and React's doesn't. They are expected, so an entry can't outlive its class. */
+  added: Record<string, { classes: string[]; why: string }>;
 };
 
 const paths = readdirSync(src, { recursive: true, encoding: 'utf8' }).map((p) => p.split('\\').join('/')).filter((p) => /\.tsx?$/.test(p));
 const sources = () => paths.map((path) => ({ path, text: readFileSync(join(src, path), 'utf8') }));
 const open = new Set(Object.values(waiting).flat());
 const finished = (files: Markup) => Object.fromEntries(Object.entries(files).filter(([path]) => !open.has(path) && !(path in words)));
+const expected = (files: Markup): Markup =>
+  Object.fromEntries(Object.entries(files).map(([path, m]) => [path, { ...m, classes: [...m.classes, ...(added[path]?.classes ?? [])].sort() }]));
 
 describe('markup parity with React', () => {
   it("the recording is React's at the pinned commit", () => {
@@ -31,11 +35,11 @@ describe('markup parity with React', () => {
   });
 
   it("every finished file uses React's class tokens and data attributes", async () => {
-    expect(compareMarkup(finished(recording.files), finished(await extractMarkup(sources())))).toEqual([]);
+    expect(compareMarkup(expected(finished(recording.files)), finished(await extractMarkup(sources())))).toEqual([]);
   });
 
   it('every waiting file is one React has markup in', () => {
-    expect([...open, ...Object.keys(words)].filter((path) => !(path in recording.files))).toEqual([]);
+    expect([...open, ...Object.keys(words), ...Object.keys(added)].filter((path) => !(path in recording.files))).toEqual([]);
   });
 
   it('notices a dropped class', async () => {

@@ -1,0 +1,100 @@
+@@ -1,8 +1,8 @@
+-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
++import { fireEvent, render, screen, waitFor, within } from '@solidjs/testing-library';
+ import { afterEach, describe, expect, it, vi } from 'vitest';
+-import { createRef } from 'react';
+-import { DataGrid, useDataGrid, type DataGridInstance } from '../../src';
+-import type { DataGridRef, FetchGroupsParams, FetchPageParams, GridColumnDef, GroupResult } from '../../src';
++import { createDataGrid, DataGrid, type DataGridInstance } from '../../src';
++import { act } from '../helpers/hooks';
++import type { DataGridProps, DataGridRef, FetchGroupsParams, FetchPageParams, GridColumnDef, GroupResult } from '../../src';
+ 
+ interface Person {
+   id: string;
+@@ -56,19 +56,21 @@ const rowWith = (text: string) => {
+ };
+ const expand = (text: string) => fireEvent.click(within(rowWith(text)).getByRole('button', { name: 'Expand row' }));
+ 
+-function renderServer(api: ReturnType<typeof fakeApi>, extra: Partial<Parameters<typeof DataGrid<Person>>[0]> = {}) {
+-  return render(
++function renderServer(api: ReturnType<typeof fakeApi>, extra: Partial<DataGridProps<Person>> & { ref?: (api: DataGridRef<Person>) => void } = {}) {
++  // Solid's spread skips a prop that is `undefined`, where React's turns `fetchGroups` off.
++  const fetchGroups = 'fetchGroups' in extra ? extra.fetchGroups : api.fetchGroups;
++  return render(() => (
+     <DataGrid<Person>
+       columns={columns}
+       fetchPage={api.fetchPage}
+-      fetchGroups={api.fetchGroups}
++      fetchGroups={fetchGroups}
+       getRowId={(r) => r.id}
+       height={500}
+       showGroupPanel
+       initialConfig={{ grouping: ['dept'] }}
+       {...extra}
+-    />,
+-  );
++    />
++  ));
+ }
+ 
+ afterEach(() => vi.restoreAllMocks());
+@@ -383,8 +385,8 @@ describe('server grouping: 0.6 fixes', () => {
+     Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: (b: Blob) => (blobs.push(b), 'blob:test') });
+     Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: () => undefined });
+     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+-    const ref = createRef<DataGridRef<Person>>();
+-    renderServer(fakeApi(), { ref });
++    const ref: { current: DataGridRef<Person> | null } = { current: null };
++    renderServer(fakeApi(), { ref: (api) => (ref.current = api) });
+     await waitFor(() => rowWith('Tech'));
+     expand('Tech');
+     await waitFor(() => rowWith('Flo'));
+@@ -436,21 +438,21 @@ describe('server grouping: 0.6 fixes', () => {
+ 
+   it('undo of an edit inside a group that has since been collapsed undoes that edit, not an older one', async () => {
+     const onCellEdit = vi.fn();
+-    const ref = createRef<DataGridRef<Person>>();
++    const ref: { current: DataGridRef<Person> | null } = { current: null };
+     const editable = columns.map((c) => ('accessorKey' in c && c.accessorKey === 'name' ? { ...c, meta: { editable: true } } : c));
+-    renderServer(fakeApi(), { ref, columns: editable, onCellEdit });
++    renderServer(fakeApi(), { ref: (api) => (ref.current = api), columns: editable, onCellEdit });
+     await waitFor(() => rowWith('Sales'));
+     expand('Tech');
+     await waitFor(() => rowWith('Di'));
+     act(() => ref.current!.startEditing('d', 'name'));
+     const di = await screen.findByRole('textbox', { name: 'Edit Name' });
+-    fireEvent.change(di, { target: { value: 'Di 2' } });
++    fireEvent.input(di, { target: { value: 'Di 2' } });
+     fireEvent.keyDown(di, { key: 'Enter' });
+     expand('Sales');
+     await waitFor(() => rowWith('Ada'));
+     act(() => ref.current!.startEditing('a', 'name'));
+     const ada = await screen.findByRole('textbox', { name: 'Edit Name' });
+-    fireEvent.change(ada, { target: { value: 'Ada 2' } });
++    fireEvent.input(ada, { target: { value: 'Ada 2' } });
+     fireEvent.keyDown(ada, { key: 'Enter' });
+     await waitFor(() => expect(onCellEdit).toHaveBeenCalledTimes(2));
+     fireEvent.click(within(rowWith('Sales')).getByRole('button', { name: 'Collapse row' }));
+@@ -528,18 +530,18 @@ describe('server grouping: headless', () => {
+   function renderHeadless(api: ReturnType<typeof fakeApi>) {
+     const current: { grid: DataGridInstance<Person> | null } = { grid: null };
+     function Probe() {
+-      const grid = useDataGrid<Person>({
++      const grid = createDataGrid<Person>(() => ({
+         columns,
+         fetchPage: api.fetchPage,
+         fetchGroups: api.fetchGroups,
+         getRowId: (r) => r.id,
+         initialConfig: { grouping: ['dept', 'team'] },
+-      });
++      }));
+       current.grid = grid;
+       // Rendering group status rows is what loads them; headless code does it by reading the rows.
+-      return <div>{grid.rows.map((r) => <span key={r.id}>{r.id}</span>)}</div>;
++      return <div>{grid.rows.map((r) => <span>{r.id}</span>)}</div>;
+     }
+-    render(<Probe />);
++    render(() => <Probe />);
+     return () => current.grid!;
+   }
+   // Headless code loads a group by asking for its placeholder row, as the styled grid does when one renders.

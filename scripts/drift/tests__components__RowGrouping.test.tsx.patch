@@ -1,0 +1,93 @@
+@@ -1,6 +1,7 @@
+-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+-import { createRef } from 'react';
++import { createSignal } from 'solid-js';
++import { fireEvent, render, screen, waitFor, within } from '@solidjs/testing-library';
+ import { DataGrid, type DataGridRef, type GridColumnDef } from '../../src';
++import { act } from '../helpers/hooks';
+ 
+ interface Person {
+   id: string;
+@@ -29,11 +30,11 @@ const columns: GridColumnDef<Person>[] = [
+ type Props = Partial<Parameters<typeof DataGrid<Person>>[0]>;
+ 
+ function renderGrid(extra: Props = {}) {
+-  const ref = createRef<DataGridRef<Person>>();
++  const ref: { current: DataGridRef<Person> | null } = { current: null };
+   const onSelectionChange = vi.fn();
+-  const utils = render(
++  const utils = render(() => (
+     <DataGrid<Person>
+-      ref={ref}
++      ref={(api) => (ref.current = api)}
+       columns={columns}
+       data={people}
+       getRowId={(r) => r.id}
+@@ -44,8 +45,8 @@ function renderGrid(extra: Props = {}) {
+       initialConfig={{ grouping: ['dept'] }}
+       onSelectionChange={onSelectionChange}
+       {...extra}
+-    />,
+-  );
++    />
++  ));
+   return { ref, onSelectionChange, ...utils };
+ }
+ 
+@@ -123,19 +124,15 @@ describe('row grouping: expansion, keyboard and ARIA', () => {
+   });
+ 
+   it('a group the user collapses stays collapsed when data changes', () => {
+-    const { rerender } = renderGrid({ groupDefaultExpanded: -1 });
++    const [rows, setRows] = createSignal(people);
++    renderGrid({
++      groupDefaultExpanded: -1,
++      get data() {
++        return rows();
++      },
++    });
+     fireEvent.click(within(rowWith('Sales')).getByRole('button', { name: 'Collapse row' }));
+-    rerender(
+-      <DataGrid<Person>
+-        columns={columns}
+-        data={[...people, { id: 'g', name: 'Gus', dept: 'Sales', team: 'A', salary: 70 }]}
+-        getRowId={(r) => r.id}
+-        height={500}
+-        showGroupPanel
+-        initialConfig={{ grouping: ['dept'] }}
+-        groupDefaultExpanded={-1}
+-      />,
+-    );
++    setRows([...people, { id: 'g', name: 'Gus', dept: 'Sales', team: 'A', salary: 70 }]);
+     expect(rowWith('Sales')).toHaveAttribute('aria-expanded', 'false');
+     expect(screen.queryByText('Gus')).not.toBeInTheDocument();
+   });
+@@ -187,7 +184,7 @@ describe('row grouping: expansion, keyboard and ARIA', () => {
+   });
+ 
+   it('grouping UI is hidden with treeData, and rows are not grouped', () => {
+-    render(
++    render(() => (
+       <DataGrid<Person>
+         columns={columns}
+         data={people}
+@@ -196,8 +193,8 @@ describe('row grouping: expansion, keyboard and ARIA', () => {
+         showGroupPanel
+         initialConfig={{ grouping: ['dept'] }}
+         treeData={{ getDataPath: (r) => [r.dept ?? '', r.name] }}
+-      />,
+-    );
++      />
++    ));
+     expect(screen.queryByText('Drag a column header here to group by it')).not.toBeInTheDocument();
+     expect(screen.queryByRole('region', { name: 'Group by this column' })).not.toBeInTheDocument();
+   });
+@@ -277,7 +274,7 @@ describe('row grouping: export', () => {
+     const name = lines[0]!.split(',').indexOf('Name');
+     expect(lines.slice(1).map((l) => l.split(',')[name])).toEqual(['Ada', 'Bob', 'Cy']);
+     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => undefined } });
+-    const copied = await act(() => ref.current!.copySelection());
++    const copied = await ref.current!.copySelection();
+     expect(copied.split('\n').filter(Boolean).map((l) => l.split('\t').find((v) => ['Ada', 'Bob', 'Cy'].includes(v)))).toEqual(['Ada', 'Bob', 'Cy']);
+     vi.restoreAllMocks();
+   });

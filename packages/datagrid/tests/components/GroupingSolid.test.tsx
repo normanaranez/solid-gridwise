@@ -1,6 +1,6 @@
 // No React twin: what Solid's effect order, keyed rows and live reads could get wrong with grouped rows.
 import { createSignal } from 'solid-js';
-import { render, screen, waitFor, within } from '@solidjs/testing-library';
+import { fireEvent, render, screen, waitFor, within } from '@solidjs/testing-library';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DataGrid, type DataGridProps, type FetchGroupsParams, type GridColumnDef } from '../../src';
 
@@ -77,5 +77,26 @@ describe('group rows', () => {
     expect(footer).toHaveTextContent('60');
     setData(people.slice(0, 1));
     expect(footer).toHaveTextContent('10');
+  });
+});
+
+describe('keyboard and screen readers', () => {
+  it('Alt+Enter opens and closes the focused group', async () => {
+    renderGrid();
+    const cell = rowWith('Sales').querySelector<HTMLElement>('[data-col-id="salary"]')!;
+    fireEvent.mouseDown(cell);
+    await waitFor(() => expect(cell).toHaveAttribute('tabindex', '0'));
+    const press = () => fireEvent.keyDown(screen.getByRole('treegrid'), { key: 'Enter', code: 'Enter', altKey: true });
+    press();
+    expect(rowWith('Sales')).toHaveAttribute('aria-expanded', 'true');
+    press();
+    expect(rowWith('Sales')).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('a chip says how to move it, apart from the headers', () => {
+    renderGrid();
+    const chip = within(screen.getByRole('region', { name: 'Group by this column' })).getByRole('button', { name: 'Dept' });
+    expect(chip).toHaveAccessibleDescription(/^To move a row group, press Space\./);
+    expect(screen.getByRole('columnheader', { name: /Name/ })).toHaveAccessibleDescription(/^To pick up a column, press Space\./);
   });
 });

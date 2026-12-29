@@ -19,7 +19,7 @@ React decides **what** the grid does. An entry here says **how** Solid does it, 
 | [S9](#s9) | Native listeners where order matters | Proven for headers: `components/ColumnMoveResize`, `e2e/column-drag` |
 | [S10](#s10) | Element props are read once | Proven: `components/GridShell` |
 | [S11](#s11) | Portals mount inside the grid root | Proven: `components/ColumnMoveResize`, `components/MenuTexts` |
-| [S12](#s12) | Drag and drop on `@dnd-kit/solid`; siblings don't slide | Proven: `e2e/column-drag`, `e2e/spikes/dnd` |
+| [S12](#s12) | Drag and drop on `@dnd-kit/solid`; siblings don't slide | Proven: `e2e/column-drag`, `e2e/grouping-solid`, `e2e/spikes/dnd` |
 | [S13](#s13) | Hotkeys on 0.25.3 with contract tests | Proven: `contracts/hotkeys` |
 | [S14](#s14) | Pacer flushes the config save on unmount | Proven: `contracts/pacer` |
 | [S15](#s15) | Virtualizer wrapper | Proven: `contracts/virtualizer`, `e2e/spikes/table` |
@@ -209,7 +209,13 @@ Open until Phase 6: Solid wraps a thrown value that isn't an `Error` in one, wit
 
 **Difference:** in the sidebar, one press of an arrow key moves a column one place. In React, a column can't pass a taller group that way (Email never gets past Work), and a group needs two presses for its first place.
 
-**Difference:** a screen reader hears "Picked up column …". React writes it, then replaces it at once with "… is over" the same column.
+**Difference:** a screen reader hears "Picked up column …". React writes it, then replaces it at once with "… is over" the same column. Row group chips do the same.
+
+**The group panel** has two drag contexts, as in React: it is a drop target of the headers' one, and its chips have their own. It takes a header as soon as the pointer is over it, before any column does, and only from a pointer. A chip is outside when the middle of the small title is; nothing is marked then, and letting go removes the group. Chips are marked with a ring instead of sliding aside.
+
+**Difference:** Up on a header lifted by keyboard does nothing. In React it aims at the group panel, can't land there, and moves the column to whichever header is nearest to the panel's place.
+
+37 flows on the grouping page (chips by pointer in steps, out of the panel, by keyboard; headers onto the panel; arrow keys on group rows; totals; server groups) ran next to React's docs. The only differences were the two above.
 
 The spike runs in a real browser, by mouse and by keyboard. Passing `sensors` to the provider is enough: Enter never lifted, on a header there from the start or one added later. Svelte needed its own manager for that; Solid doesn't.
 
@@ -251,7 +257,7 @@ Vite, `@solidjs/router` 1.0.3 and MDX through `@mdx-js/rollup` with JSX kept, co
 <a id="s26"></a>
 ### S26. Size budgets
 
-React's rule: measure, round up to a whole kB, add 1 kB. React's own budgets are 134 kB, 48 kB and 4.5 kB. Set in Phase 6, with a temporary budget by the same rule until then. Each phase raises it with what it adds. After group 4.8: 149 kB (147.47 measured), 48 kB and 4.5 kB. The Excel writer is not in them: it loads on the first export, and `test:pack` checks that.
+React's rule: measure, round up to a whole kB, add 1 kB. React's own budgets are 134 kB, 48 kB and 4.5 kB. Set in Phase 6, with a temporary budget by the same rule until then. Each phase raises it with what it adds. After group 4.9: 153 kB (151.21 measured), 48 kB and 4.5 kB. The Excel writer is not in them: it loads on the first export, and `test:pack` checks that.
 
 <a id="s27"></a>
 ### S27. First release version
@@ -297,7 +303,7 @@ Compared with React's core over US, German, French, Spanish and Russian layouts,
 <a id="s22"></a>
 ### S22. Drift check and markup recording
 
-Vue's `check-core-drift.mjs` with Svelte's markup recording. Copied files must equal React's at the pin after `@tanstack/react-table` → `@tanstack/solid-table`, apart from recorded patches. Class names and data attributes are compared file by file. Files still to come are listed by phase in `scripts/markup-waiting.json`, which must be empty before Phase 6 ends.
+Vue's `check-core-drift.mjs` with Svelte's markup recording. Copied files must equal React's at the pin after `@tanstack/react-table` → `@tanstack/solid-table`, apart from recorded patches. Class names and data attributes are compared file by file; a class added on purpose is listed under `added` in `markup-waiting.json` with its reason. Files still to come are listed by phase in `scripts/markup-waiting.json`, which must be empty before Phase 6 ends.
 
 <a id="s23"></a>
 ### S23. E2e specs arrive with their feature
