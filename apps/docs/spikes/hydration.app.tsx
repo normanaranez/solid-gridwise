@@ -12,8 +12,8 @@ export function HydrationSpike() {
       </button>
       <DataGrid
         aria-label="People"
-        // Leaves 600px for the rows and header, the height the server assumes: a shorter grid drops a row once it is measured.
-        height={627}
+        // Leaves 600px for the rows and header under the toolbar, the height the server assumes: a shorter grid drops a row once it is measured.
+        height={676}
         data={people()}
         getRowId={(p) => p.id}
         columns={[

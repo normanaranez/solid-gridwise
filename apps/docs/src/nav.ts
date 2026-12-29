@@ -6,13 +6,19 @@ export interface NavPage {
 /** The pages that exist so far. Phase 5 brings React's full list, in its order. */
 export const allPages: NavPage[] = [
   { slug: 'getting-started', title: 'Getting started' },
-  { slug: 'features/grouped-columns', title: 'Grouped Columns' },
-  { slug: 'features/cell-range', title: 'Cell Range & Clipboard' },
-  { slug: 'features/infinite-scroll', title: 'Infinite Scroll' },
   { slug: 'features/filtering', title: 'Filtering' },
   { slug: 'features/row-selection', title: 'Row Selection' },
+  { slug: 'features/virtualization', title: 'Virtualization' },
+  { slug: 'features/infinite-scroll', title: 'Infinite Scroll' },
+  { slug: 'features/grouped-columns', title: 'Grouped Columns' },
+  { slug: 'features/cell-range', title: 'Cell Range & Clipboard' },
+  { slug: 'features/export', title: 'Export' },
+  { slug: 'features/header-menu', title: 'Header Menu' },
   { slug: 'features/drag-and-drop', title: 'Drag & Drop' },
   { slug: 'features/resizing', title: 'Resizing' },
-  { slug: 'features/column-colors', title: 'Column Colors' },
   { slug: 'features/column-renaming', title: 'Column Renaming' },
+  { slug: 'features/column-colors', title: 'Column Colors' },
+  { slug: 'features/sidebar', title: 'Columns Sidebar' },
+  { slug: 'features/toolbar', title: 'Toolbar' },
+  { slug: 'features/external-controls', title: 'External Controls' },
 ];

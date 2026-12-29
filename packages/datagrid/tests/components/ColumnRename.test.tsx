@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@solidjs/testing-library';
+import { fireEvent, render, screen, waitFor, within } from '@solidjs/testing-library';
 import { describe, expect, test, vi } from 'vitest';
 import { DataGrid, type ConfigChangeMeta, type DataGridProps, type DataGridRef, type GridColumnDef, type GridConfig } from '../../src';
 import { act } from '../helpers/hooks';
@@ -19,16 +19,21 @@ const columns: GridColumnDef<Item>[] = [
   { accessorKey: 'salary', header: () => <em>Pay</em>, meta: { label: 'Salary' } },
 ];
 
+// Solid's spread skips `undefined`, so a prop turned off with it is read here.
 function renderGrid(props: Partial<DataGridProps<Item>> = {}) {
   const ref: { current: DataGridRef<Item> | null } = { current: null };
   const onConfigChange = vi.fn<(c: GridConfig, change: ConfigChangeMeta) => void>();
   const utils = render(() => (
-    <DataGrid<Item> ref={(api) => (ref.current = api)} columns={columns} data={data} getRowId={(r) => r.id} height={400} columnRenaming onConfigChange={onConfigChange} {...props} />
+    <DataGrid<Item> ref={(api) => (ref.current = api)} columns={columns} data={data} getRowId={(r) => r.id} height={400} columnRenaming={'columnRenaming' in props ? props.columnRenaming : true} onConfigChange={onConfigChange} {...props} />
   ));
   return { ref, onConfigChange, ...utils };
 }
 const header = (id: string) => document.querySelector<HTMLElement>(`[role="columnheader"][data-col-id="${id}"]`)!;
 const input = () => screen.queryByRole('textbox', { name: /^New name for/ }) as HTMLInputElement | null;
+const openMenu = (id: string) => {
+  fireEvent.contextMenu(header(id));
+  return within(screen.getByRole('menu'));
+};
 const startRename = (id: string) => {
   act(() => header(id).focus());
   fireEvent.keyDown(header(id), { key: 'F2' });
@@ -41,6 +46,34 @@ const rename = (id: string, text: string) => {
 };
 
 describe('renaming a column', () => {
+  test('is off by default: no menu item, and F2 does nothing', () => {
+    renderGrid({ columnRenaming: undefined });
+    expect(openMenu('email').queryByRole('menuitem', { name: /Rename column/ })).toBeNull();
+    fireEvent.keyDown(header('email'), { key: 'F2' });
+    expect(input()).toBeNull();
+  });
+
+  test('from the header menu: the title becomes a focused text box, and Enter saves it', async () => {
+    const { onConfigChange } = renderGrid();
+    fireEvent.click(openMenu('email').getByRole('menuitem', { name: /Rename column/ }));
+    const box = input()!;
+    expect(box).toHaveAccessibleName('New name for Email');
+    expect(box.value).toBe('Email');
+    await waitFor(() => expect(box).toHaveFocus());
+    fireEvent.change(box, { target: { value: '  Work email ' } });
+    fireEvent.keyDown(box, { key: 'Enter' });
+    expect(input()).toBeNull();
+    expect(header('email')).toHaveTextContent('Work email');
+    expect(header('email')).toHaveFocus();
+    expect(onConfigChange).toHaveBeenCalledTimes(1);
+    expect(onConfigChange).toHaveBeenCalledWith(expect.objectContaining({ columnLabels: { email: 'Work email' } }), {
+      type: 'rename',
+      columnId: 'email',
+      from: 'Email',
+      to: 'Work email',
+    });
+  });
+
   test('F2 on a header opens it, and Escape keeps the old title', () => {
     const { onConfigChange } = renderGrid();
     const box = startRename('email');
@@ -110,6 +143,14 @@ describe('renaming a column', () => {
 describe('a renamed column', () => {
   const renamed = { initialConfig: { columnLabels: { email: 'Work email' } } };
 
+  test('keeps its id, and the new title is used across the grid', () => {
+    renderGrid({ initialConfig: { ...renamed.initialConfig, columnFilters: [{ id: 'email', value: { kind: 'text', op: 'contains', value: 'a' } }], sidebarOpen: true } });
+    expect(header('email')).toBeInTheDocument();
+    expect(within(header('email')).getByRole('button', { name: 'Filter Work email' })).toBeInTheDocument();
+    expect(within(screen.getByRole('complementary')).getByText('Work email')).toBeInTheDocument();
+    expect(screen.queryByText('Email')).toBeNull();
+  });
+
   test('shows without columnRenaming too, so a saved name survives turning the option off', () => {
     renderGrid({ ...renamed, columnRenaming: false });
     expect(header('email')).toHaveTextContent('Work email');
@@ -124,11 +165,30 @@ describe('a renamed column', () => {
     expect(header('email')).toHaveTextContent('Mail');
   });
 
+  test('"Reset this column" restores it, and only it', () => {
+    renderGrid({ initialConfig: { columnLabels: { email: 'Work email', name: 'Who' } } });
+    fireEvent.click(openMenu('email').getByRole('menuitem', { name: 'Reset this column' }));
+    expect(header('email')).toHaveTextContent('Email');
+    expect(header('name')).toHaveTextContent('Who');
+  });
+
   test('a view without renamed titles restores them', () => {
     const { ref } = renderGrid();
     const view = ref.current!.getConfig();
     rename('email', 'Mail');
     act(() => ref.current!.setConfig(view));
     expect(header('email')).toHaveTextContent('Email');
+  });
+
+  test('is exported with the new title', async () => {
+    // jsdom has neither.
+    const blobs: Blob[] = [];
+    Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: (b: Blob) => (blobs.push(b), 'blob:test') });
+    Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: () => {} });
+    const { ref } = renderGrid(renamed);
+    await act(async () => ref.current!.exportData({ format: 'csv' }));
+    const csv = await blobs[0]!.text();
+    expect(csv).toContain('Work email');
+    expect(csv).not.toContain('Email');
   });
 });

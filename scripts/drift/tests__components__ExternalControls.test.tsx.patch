@@ -1,0 +1,18 @@
+@@ -1,13 +1,13 @@
+-import { act, createRef } from 'react';
+-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
++import { fireEvent, render, screen, waitFor, within } from '@solidjs/testing-library';
+ import { describe, expect, it } from 'vitest';
+ import { DataGrid, type DataGridProps, type DataGridRef } from '../../src';
++import { act } from '../helpers/hooks';
+ import { flatColumns, makePeople, type Person } from '../fixtures';
+ 
+ const people = makePeople(5);
+ const renderGrid = (props: Partial<DataGridProps<Person>> = {}) => {
+-  const ref = createRef<DataGridRef<Person>>();
+-  const utils = render(<DataGrid ref={ref} columns={flatColumns} data={people} getRowId={(r) => r.id} {...props} />);
++  const ref: { current: DataGridRef<Person> | null } = { current: null };
++  const utils = render(() => <DataGrid ref={(api) => (ref.current = api)} columns={flatColumns} data={people} getRowId={(r) => r.id} {...props} />);
+   return { ref, ...utils };
+ };
+ const dataRows = () => screen.getAllByRole('row').filter((r) => r.hasAttribute('data-row-id'));

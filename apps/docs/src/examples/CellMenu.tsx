@@ -1,0 +1,16 @@
+import { DataGrid, type ContextMenuParams } from '@gridwise/solid';
+import { personColumns } from './columns';
+import { people, type Person } from './mockApi';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
+
+const data = people(200);
+
+// Right-click a cell (or press Shift+F10 on it). The menu is extended with one item of our own.
+const items = ({ kind, row, defaultItems }: ContextMenuParams<Person>) =>
+  kind === 'cell' && row
+    ? [...defaultItems, { id: 'email', label: `Email ${row.original.firstName}`, separatorBefore: true, onSelect: () => window.open(`mailto:${row.original.email}`) }]
+    : defaultItems;
+
+export default function CellMenu() {
+  return <DataGrid columns={personColumns} data={data} getRowId={(r) => r.id} height={420} cellContextMenu getContextMenuItems={items} toolbarControls={allToolbarControls} sidebar={allSidebarTabs} />;
+}

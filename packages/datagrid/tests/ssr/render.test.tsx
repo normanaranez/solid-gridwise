@@ -46,6 +46,24 @@ describe('server rendering', () => {
     expect(html).not.toContain('Ada');
   });
 
+  it('renders the toolbar, also inside the app’s own, and an open sidebar', () => {
+    const html = renderToString(() => (
+      <DataGrid
+        aria-label="People"
+        data={data}
+        getRowId={(r) => r.id}
+        columns={[{ accessorKey: 'name', header: 'Name' }]}
+        toolbar={(builtIn) => <section>{builtIn}</section>}
+        toolbarControls={{ undoRedo: true, density: true, export: true, shortcuts: true }}
+        sidebar={{ filters: true }}
+        initialConfig={{ sidebarOpen: true, globalFilter: 'Gra' }}
+      />
+    ));
+    expect(html).toMatch(/<section[\s\S]*role="toolbar"[\s\S]*value="Gra"[\s\S]*<\/section>/);
+    expect(html).toContain('role="complementary"');
+    expect(html).toContain('Search columns');
+  });
+
   it('contains a failing cell on the server too', () => {
     const html = renderToString(() => (
       <DataGrid

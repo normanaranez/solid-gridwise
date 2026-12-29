@@ -104,7 +104,6 @@
   },
   "dependencies": {
     "@dnd-kit/abstract": "0.5.4",
-    "@dnd-kit/collision": "0.5.4",
     "@dnd-kit/dom": "0.5.4",
     "@dnd-kit/solid": "0.5.4",
     "@gridwise/core": "^0.10.0",

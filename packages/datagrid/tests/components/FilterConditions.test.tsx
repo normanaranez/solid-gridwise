@@ -170,6 +170,13 @@ describe('filterConditions', () => {
     expect(field('Age Condition 2 Condition')).toHaveValue('blank');
   });
 
+  it('works in the sidebar, which shares the editor', () => {
+    renderTwo({ sidebar: { columns: false, filters: true }, initialConfig: { sidebarOpen: true, columnFilters: between } });
+    expect(second()).toBeInTheDocument();
+    removeSecond();
+    expect(rows()).toEqual(['b', 'c', 'd']);
+  });
+
   it('set filters have no second condition', async () => {
     renderTwo({ initialConfig: { columnFilters: [{ id: 'city', value: { kind: 'set', values: ['Lima'] } }] } });
     fireEvent.click(screen.getByRole('button', { name: 'Filter City' }));

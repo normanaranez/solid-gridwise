@@ -3,7 +3,7 @@ import { RestrictToHorizontalAxis, RestrictToVerticalAxis } from '@dnd-kit/abstr
 import { Accessibility, defaultPreset, DragDropManager, PointerActivationConstraints, type DragEndEvent } from '@dnd-kit/dom';
 import { DragDropProvider, DragOverlay, KeyboardSensor, PointerSensor } from '@dnd-kit/solid';
 import { useGridUi } from '../../components/GridContext';
-import { getDragData, type DropRect } from './columnDrag';
+import { draggedRect, getDragData, type DropRect } from './columnDrag';
 import { DndLiveRegion } from './DndLiveRegion';
 import { DndAnnouncer, type DndAnnouncerOptions } from './DndAnnouncer';
 
@@ -77,7 +77,8 @@ export function ColumnDndContext(props: {
   const manager = new DragDropManager({ sensors, plugins });
   onCleanup(() => manager.destroy());
 
-  const onDragEnd = ({ canceled, operation: { source, target, shape, activatorEvent } }: DragEndEvent) => {
+  const onDragEnd = ({ canceled, operation }: DragEndEvent) => {
+    const { source, target, activatorEvent } = operation;
     // The arrow keys also move the grid's focused cell. After a keyboard drag the column gets focus back, as in React;
     // dnd-kit does that itself only after a drop animation.
     const element = source?.element;
@@ -87,7 +88,7 @@ export function ColumnDndContext(props: {
       });
     }
     if (canceled || !source || !target || source.id === target.id) return;
-    props.onMove(String(source.id), String(target.id), shape?.current.boundingRectangle ?? null);
+    props.onMove(String(source.id), String(target.id), draggedRect(operation, manager));
   };
 
   return (

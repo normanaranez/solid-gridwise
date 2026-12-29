@@ -110,35 +110,28 @@
      fireEvent.click(await screen.findByRole('button', { name: 'Filter A' }));
      await waitFor(() => expect(getFilterOptions).toHaveBeenCalledTimes(1));
      expect(getFilterOptions.mock.calls[0]![0]).toBe('a');
-@@ -149,31 +128,3 @@ describe('getFilterOptions context', () => {
-     await waitFor(() => expect(seen.signal?.aborted).toBe(true));
-   });
- });
--
--describe('getFilterOptions context stays current', () => {
--  test('an open set filter asks again when another filter or the search changes', async () => {
--    const getFilterOptions = vi.fn((_id: string, _ctx: { columnFilters: unknown; globalFilter: string }) => ['A1', 'A2']);
+@@ -153,10 +132,10 @@ describe('getFilterOptions context', () => {
+ describe('getFilterOptions context stays current', () => {
+   test('an open set filter asks again when another filter or the search changes', async () => {
+     const getFilterOptions = vi.fn((_id: string, _ctx: { columnFilters: unknown; globalFilter: string }) => ['A1', 'A2']);
 -    const ref = createRef<DataGridRef<Item>>();
 -    render(
--      <DataGrid
++    const ref: { current: DataGridRef<Item> | null } = { current: null };
++    render(() => (
+       <DataGrid
 -        ref={ref}
--        columns={[
--          { accessorKey: 'a', header: 'A', meta: { filterType: 'set' } },
--          { accessorKey: 'b', header: 'B' },
--        ]}
--        // A data source that keeps its rows while it refetches (React Query's placeholderData): the row count never changes.
--        dataSource={{ rows: data, hasNextPage: false, isFetching: false, isLoading: false, error: null, fetchNextPage: () => undefined, retry: () => undefined }}
--        getRowId={(r) => r.id}
--        getFilterOptions={getFilterOptions}
--        sidebar={{ filters: true, defaultTab: 'filters' }}
--        initialConfig={{ sidebarOpen: true }}
++        ref={(api) => (ref.current = api)}
+         columns={[
+           { accessorKey: 'a', header: 'A', meta: { filterType: 'set' } },
+           { accessorKey: 'b', header: 'B' },
+@@ -167,8 +146,8 @@ describe('getFilterOptions context stays current', () => {
+         getFilterOptions={getFilterOptions}
+         sidebar={{ filters: true, defaultTab: 'filters' }}
+         initialConfig={{ sidebarOpen: true }}
 -      />,
 -    );
--    await waitFor(() => expect(getFilterOptions).toHaveBeenCalled());
--    const bFilter = { id: 'b', value: { kind: 'text' as const, op: 'contains' as const, value: 'B' } };
--    act(() => ref.current!.setConfig({ columnFilters: [bFilter], globalFilter: 'q' }));
--    await waitFor(() =>
--      expect(getFilterOptions).toHaveBeenLastCalledWith('a', expect.objectContaining({ columnFilters: [bFilter], globalFilter: 'q' })),
--    );
--  });
--});
++      />
++    ));
+     await waitFor(() => expect(getFilterOptions).toHaveBeenCalled());
+     const bFilter = { id: 'b', value: { kind: 'text' as const, op: 'contains' as const, value: 'B' } };
+     act(() => ref.current!.setConfig({ columnFilters: [bFilter], globalFilter: 'q' }));

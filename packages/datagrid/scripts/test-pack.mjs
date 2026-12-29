@@ -42,15 +42,21 @@ async function install(app, tarball) {
   return dir;
 }
 
-/** Runs a one-chunk app bundle in a DOM, and fails on any error it throws. */
+/** Runs an app bundle in a DOM, and fails on any error it throws. */
 function open(/** @type {string} */ out) {
   const files = readdirSync(join(out, 'assets')).filter((f) => f.endsWith('.js'));
-  assert.equal(files.length, 1, `one chunk in ${out}, so there is one copy of Solid`);
+  // Only the Excel writer and its zip library load later; everything else is in one chunk, with one copy of Solid.
+  const [entry, ...others] = files.filter((f) => !/^(export-excel|browser)-/.test(f));
+  assert.deepEqual(others, [], `one chunk besides Excel's in ${out}`);
+  assert.equal(files.length, 3, `Excel's two chunks are apart in ${out}`);
+  const code = readFileSync(join(out, 'assets', entry), 'utf8');
+  assert.doesNotMatch(code, /[;}\n]import(\{| ?["'`])/, 'nothing else loads at the start');
   const { window } = new JSDOM('<!doctype html><div id="app"></div>', { runScripts: 'outside-only', pretendToBeVisual: true });
   window.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
   // jsdom has no layout; without a size the virtualizer shows no rows.
   for (const side of ['offsetHeight', 'offsetWidth', 'clientHeight', 'clientWidth']) Object.defineProperty(window.HTMLElement.prototype, side, { get: () => 600 });
-  window.eval(readFileSync(join(out, 'assets', files[0]), 'utf8'));
+  // `eval` runs a script, not a module: without the exports for the Excel chunk, and the `import.meta` that loads it.
+  window.eval(code.replaceAll('import.meta', '({})').replace(/export\{[^}]*\};?\s*(\/\/# sourceMappingURL.*)?\s*$/, ''));
   return window.document;
 }
 

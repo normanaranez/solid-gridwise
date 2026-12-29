@@ -1,15 +1,15 @@
 import { createEffect, createMemo, createSignal, onCleanup, Show, type JSX } from 'solid-js';
-import { closestCenter } from '@dnd-kit/collision';
 import { useSortable } from '@dnd-kit/solid/sortable';
 import type { RowData } from '@tanstack/solid-table';
 import type { GridHeader } from '../../types';
 import { useGridUi } from '../GridContext';
 import { px } from '../px';
-import { IconFilter } from '../Icons';
+import { IconFilter, IconMenu } from '../Icons';
 import { Popover } from '../Menu/Popover';
 import { HeaderContent } from './HeaderContent';
+import { HeaderMenu } from './HeaderMenu';
 import { RenameInput } from './RenameInput';
-import { acceptsSibling, SORTABLE_PLUGINS } from '../../features/dnd/columnDrag';
+import { acceptsSibling, nearestCenter, SORTABLE_PLUGINS } from '../../features/dnd/columnDrag';
 import { useDndDescribedBy } from '../../features/dnd/HeaderDndContext';
 import { ColumnFilter } from '../../features/filter/ColumnFilter';
 import { ResizeHandle } from '../../features/resize/ResizeHandle';
@@ -25,9 +25,7 @@ export interface HeaderCellProps<TData extends RowData> {
   rowSpan: number;
 }
 
-/**
- * One header. The column menu arrives with its group in Phase 4 (4.5).
- */
+/** One header. */
 export function HeaderCell<TData extends RowData>(props: HeaderCellProps<TData>) {
   const ui = useGridUi<TData>();
   // A header keeps its column for life; only the objects around it are replaced.
@@ -49,6 +47,8 @@ export function HeaderCell<TData extends RowData>(props: HeaderCellProps<TData>)
   const filterOpen = createMemo(() => ui.filterOpenFor === id);
   const filterLabel = () => `${ui.grid.locale.filter} ${label()}`;
   let filterButton: HTMLButtonElement | undefined;
+  const [menuOpen, setMenuOpen] = createSignal(false);
+  let menuButton: HTMLButtonElement | undefined;
   const multiSort = createMemo(() => ui.grid.config.sorting.length > 1);
   const ariaColIndex = () => ui.layout.ariaColIndex.get(props.header.getLeafHeaders()[0]?.column.id ?? id);
 
@@ -72,7 +72,7 @@ export function HeaderCell<TData extends RowData>(props: HeaderCellProps<TData>)
     get accept() {
       return acceptsSibling(parentId());
     },
-    collisionDetector: closestCenter,
+    collisionDetector: nearestCenter,
     plugins: SORTABLE_PLUGINS,
   });
   const describedBy = useDndDescribedBy();
@@ -111,6 +111,9 @@ export function HeaderCell<TData extends RowData>(props: HeaderCellProps<TData>)
     } else if (e.key === 'ArrowDown' && e.altKey && canFilter()) {
       e.preventDefault();
       ui.setFilterOpenFor(id);
+    } else if ((e.key === 'F10' && e.shiftKey) || e.key === 'ContextMenu') {
+      e.preventDefault();
+      setMenuOpen(true);
     }
   };
 
@@ -136,6 +139,11 @@ export function HeaderCell<TData extends RowData>(props: HeaderCellProps<TData>)
       data-header-group={isGroup() || undefined}
       onClick={onClick}
       onKeyDown={onKeyDown}
+      onContextMenu={(e) => {
+        if (isSystem) return;
+        e.preventDefault();
+        setMenuOpen(true);
+      }}
       class={`dg-cell group/header relative flex h-full shrink-0 items-center gap-1 border-e border-b border-dg-border bg-dg-header text-dg-header-text select-none ${canSort() ? 'cursor-pointer' : ''} ${over() ? 'bg-dg-hover' : ''} ${ui.classNames.headerCell ?? ''}`}
       style={{
         ...span(),
@@ -169,24 +177,40 @@ export function HeaderCell<TData extends RowData>(props: HeaderCellProps<TData>)
           <IconFilter fill="currentColor" width={12} height={12} />
         </span>
       </Show>
-      <Show when={!renaming() && canFilter()}>
+      <Show when={!renaming() && !isSystem}>
         <span
-          class={`absolute inset-y-0 end-1.5 flex items-center gap-0.5 bg-dg-header ps-1 opacity-0 group-hover/header:opacity-100 focus-within:opacity-100 ${filterOpen() ? 'opacity-100' : ''}`}
+          class={`absolute inset-y-0 end-1.5 flex items-center gap-0.5 bg-dg-header ps-1 opacity-0 group-hover/header:opacity-100 focus-within:opacity-100 ${menuOpen() || filterOpen() ? 'opacity-100' : ''}`}
           style={{ 'background-color': headerBg() }}
         >
+          <Show when={canFilter()}>
+            <button
+              ref={filterButton}
+              type="button"
+              aria-label={filterLabel()}
+              aria-haspopup="dialog"
+              aria-expanded={filterOpen()}
+              onClick={(e) => {
+                e.stopPropagation();
+                ui.setFilterOpenFor(filterOpen() ? null : id);
+              }}
+              class={`rounded p-0.5 hover:bg-dg-hover ${filtered() ? 'text-dg-accent' : 'text-dg-muted'}`}
+            >
+              <IconFilter fill={filtered() ? 'currentColor' : 'none'} />
+            </button>
+          </Show>
           <button
-            ref={filterButton}
+            ref={menuButton}
             type="button"
-            aria-label={filterLabel()}
-            aria-haspopup="dialog"
-            aria-expanded={filterOpen()}
+            aria-label={ui.grid.locale.columnMenu(label())}
+            aria-haspopup="menu"
+            aria-expanded={menuOpen()}
             onClick={(e) => {
               e.stopPropagation();
-              ui.setFilterOpenFor(filterOpen() ? null : id);
+              setMenuOpen((o) => !o);
             }}
-            class={`rounded p-0.5 hover:bg-dg-hover ${filtered() ? 'text-dg-accent' : 'text-dg-muted'}`}
+            class="rounded p-0.5 text-dg-muted hover:bg-dg-hover"
           >
-            <IconFilter fill={filtered() ? 'currentColor' : 'none'} />
+            <IconMenu />
           </button>
         </span>
       </Show>
@@ -195,6 +219,16 @@ export function HeaderCell<TData extends RowData>(props: HeaderCellProps<TData>)
           header={props.header}
           label={ui.grid.locale.resizeColumn(label())}
           onAutosize={() => ui.autosize(props.header.getLeafHeaders().map((h) => h.column.id))}
+        />
+      </Show>
+      <Show when={menuOpen()}>
+        <HeaderMenu
+          column={column()}
+          isGroup={isGroup()}
+          anchor={menuButton ?? null}
+          open
+          onClose={() => setMenuOpen(false)}
+          onRename={canRename() ? () => setRenaming(true) : undefined}
         />
       </Show>
       <Popover open={filterOpen()} anchor={filterButton ?? null} container={ui.portal} onClose={() => ui.setFilterOpenFor(null)} label={filterLabel()}>

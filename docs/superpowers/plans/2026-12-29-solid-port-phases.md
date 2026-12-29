@@ -66,7 +66,7 @@ A React test file that renders `<DataGrid>` waits for its group in Phase 4, even
 | 4.3 Filters | editors, floating row, chips, search, **two conditions**, **date presets** | FilterConditions, FilterDraft, DatePresets, DatesAndSearch, NumberDateFilters, describeFilter |
 | 4.4 Selection and range | checkboxes, select all, ranges, copy, **selection summary** | SelectionSummary |
 | 4.5 Toolbar, sidebar, menus | toolbar, panels, header and cell menus, dialog, external controls | CellMenu, SidebarTabs, ToolbarControls, ExternalControls |
-| 4.6 Export | menu, progress, **export options** | ExportOptions |
+| 4.6 Export (done with 4.5: both menus need it) | menu, progress, **export options** | ExportOptions |
 | 4.7 Persistence and views | views panel, undo and redo buttons | ViewsPanel |
 | 4.8 Editing | editors, row mode, paste, clear, fill, **series** | CellEditing, RowEditing, EditingCore, EditingDataModes, EditingReviewFixes, EditUndo, PasteClear, FillHandle |
 | 4.9 Grouping | panel, group rows, totals, server groups | RowGrouping, ServerGrouping |
