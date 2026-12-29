@@ -1,0 +1,16 @@
+packages:
+  - packages/*
+  - apps/*
+  - examples/*
+allowBuilds:
+  '@parcel/watcher': true
+  esbuild: true
+minimumReleaseAgeExclude:
+  - '@gridwise/core'
+  - '@tanstack/solid-virtual@3.14.5'
+  - '@tanstack/virtual-core@3.22.3'
+permissions:
+  '@tanstack/solid-hotkeys':
+    skills: false
+  '@tanstack/solid-table':
+    skills: false

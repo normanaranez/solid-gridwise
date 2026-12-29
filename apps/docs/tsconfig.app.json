@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
+    "types": ["vite/client", "mdx"],
+    "noEmit": true,
+    "paths": {
+      "@gridwise/solid": ["../../packages/datagrid/src/index.ts"],
+      "@gridwise/solid/headless": ["../../packages/datagrid/src/headless.ts"]
+    }
+  },
+  "include": ["src", "spikes"],
+  "exclude": ["spikes/build.mjs"]
+}

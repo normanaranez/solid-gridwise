@@ -39,6 +39,10 @@
 | 7 | Cell error boundary | one failing cell shows the mark, its neighbours render, the error is reported once, and the cell recovers when its value changes |
 | 8 | Package and MDX | the packed file type-checks, builds and runs in a new Vite app and a new SolidStart app; an MDX page renders a Solid component in the docs build |
 
+**Result, 2026-12-29:** all eight pass, and no fallback was needed. The tests are in `packages/datagrid/tests/{contracts,ssr}`, `packages/datagrid/scripts/test-pack.mjs` and `e2e/`. What they changed is in `DECISIONS.md`.
+
+CI steps arrive with what they run: `check:drift` and `check:twins` in Phase 2, `bench` in Phase 3.
+
 If a spike fails and its fallback in the design doesn't work, stop and tell the owner. Afterwards, `DECISIONS.md` gets the results and "Spike" becomes "Proven" or a new decision.
 
 ## Phase 2: core

@@ -1,0 +1,15 @@
+import BasicGrid from '../examples/BasicGrid'
+
+# Getting started
+
+A grid needs `columns`, `data` and `getRowId`:
+
+<BasicGrid />
+
+```tsx
+<DataGrid columns={columns} data={people} getRowId={(person) => person.id} />
+```
+
+| Prop | What it does |
+| --- | --- |
+| `getRowId` | Gives each row a stable id |

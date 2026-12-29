@@ -1,0 +1,7 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "rules": {
+    // Solid assigns `let el` through `ref={el}`, which the rule can't see.
+    "no-unassigned-vars": "off"
+  }
+}

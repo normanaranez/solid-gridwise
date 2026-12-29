@@ -1,0 +1,4 @@
+{
+  "extends": "./tsconfig.shared.json",
+  "compilerOptions": { "lib": ["ESNext", "DOM", "DOM.Iterable"], "types": ["vite/client", "@solidjs/start/env", "node"] }
+}

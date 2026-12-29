@@ -1,6 +1,6 @@
 # GridWise for SolidJS (`@gridwise/solid`): design
 
-**Status:** waiting for the owner's approval.
+**Status:** approved on 2026-12-29.
 
 ## 1. What this is
 
