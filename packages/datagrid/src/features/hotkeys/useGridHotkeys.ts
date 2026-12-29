@@ -1,6 +1,7 @@
 import { createMemo } from 'solid-js';
 import { EDITING_KEYS, NAVIGATION, resolveHotkeys, type NavigationKey } from '@gridwise/core';
 import { createHotkeys, type CreateHotkeyDefinition } from '@tanstack/solid-hotkeys';
+import { hotkeySpellings } from './shiftedSymbol';
 import type { ElementRef } from '../../components/GridContext';
 import type { GridHotkeyAction, HotkeysOptions } from '../../types';
 
@@ -27,7 +28,8 @@ export function useGridHotkeys(
 ): void {
   // Keys from inside one of this grid's detail panels belong to the panel (a form, a nested grid). Hotkeys share one
   // listener, so the grid checks this itself, and leaves such keys' default action alone.
-  const run = (fn: () => void) => (event: KeyboardEvent) => {
+  const run = (fn: () => void, accepts?: (event: KeyboardEvent) => boolean) => (event: KeyboardEvent) => {
+    if (accepts && !accepts(event)) return;
     const panel = (event.target as Element | null)?.closest?.('[data-dg-detail]');
     if (panel && bodyTarget.current?.contains(panel)) return;
     // A row's drag grip handles its own keys (Space lifts the row).
@@ -54,19 +56,21 @@ export function useGridHotkeys(
       const hotkey = bindings[action];
       const handler = actions[action];
       if (!hotkey || !handler) continue;
-      list.push({
-        hotkey: hotkey as CreateHotkeyDefinition['hotkey'],
-        callback: run(handler),
-        options: {
-          target: BODY_ONLY.has(action) ? bodyTarget.current : target.current,
-          enabled,
-          ignoreInputs: true,
-          preventDefault: false,
-          stopPropagation: false,
-          conflictBehavior: 'allow',
-          meta: { name: action },
-        },
-      } as CreateHotkeyDefinition);
+      for (const spelling of hotkeySpellings(hotkey)) {
+        list.push({
+          hotkey: spelling.hotkey as CreateHotkeyDefinition['hotkey'],
+          callback: run(handler, spelling.accepts),
+          options: {
+            target: BODY_ONLY.has(action) ? bodyTarget.current : target.current,
+            enabled,
+            ignoreInputs: true,
+            preventDefault: false,
+            stopPropagation: false,
+            conflictBehavior: 'allow',
+            meta: { name: action },
+          },
+        } as CreateHotkeyDefinition);
+      }
     }
     return list;
   });

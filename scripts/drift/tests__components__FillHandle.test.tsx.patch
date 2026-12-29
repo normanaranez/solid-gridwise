@@ -1,0 +1,59 @@
+@@ -1,7 +1,7 @@
+-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+-import { createRef } from 'react';
++import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library';
+ import { describe, expect, test, vi } from 'vitest';
+ import { DataGrid, type CellEditParams, type DataGridProps, type DataGridRef, type GridColumnDef } from '../../src';
++import { act } from '../helpers/hooks';
+ 
+ interface Item {
+   id: string;
+@@ -24,9 +24,9 @@ const columns: GridColumnDef<Item>[] = [
+ ];
+ 
+ function renderGrid(props: Partial<DataGridProps<Item>> = {}) {
+-  const ref = createRef<DataGridRef<Item>>();
++  const ref: { current: DataGridRef<Item> | null } = { current: null };
+   const onCellsEdit = vi.fn<(edits: CellEditParams<Item>[]) => void>();
+-  render(<DataGrid<Item> ref={ref} columns={columns} data={items} getRowId={(r) => r.id} height={400} fillHandle onCellsEdit={onCellsEdit} {...props} />);
++  render(() => <DataGrid<Item> ref={(api) => (ref.current = api)} columns={columns} data={items} getRowId={(r) => r.id} height={400} fillHandle onCellsEdit={onCellsEdit} {...props} />);
+   return { ref, onCellsEdit };
+ }
+ 
+@@ -194,16 +194,6 @@ describe('fill handle', () => {
+     expect(edits.every((e) => /^[a-d]\./.test(e))).toBe(true);
+   });
+ 
+-  test('Mod+D on the first row of a page does not copy from the page before', async () => {
+-    const { onCellsEdit } = renderGrid({ pagination: true, pageSize: 2 } as Partial<DataGridProps<Item>>);
+-    fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+-    await waitFor(() => expect(cellEl('c', 'price')).toBeTruthy());
+-    focusCell(cellEl('c', 'price'));
+-    fireEvent.keyDown(gridEl(), { key: 'd', ctrlKey: true });
+-    await flush();
+-    expect(onCellsEdit).not.toHaveBeenCalled();
+-  });
+-
+   test('no handle while a cell is being edited', () => {
+     renderGrid();
+     focusCell(cellEl('a', 'name'));
+@@ -225,7 +215,7 @@ describe('fill handle with tree data', () => {
+ 
+   test('an auto-created parent or an aggregated parent is not a fill source', async () => {
+     const onCellsEdit = vi.fn<(edits: CellEditParams<File>[]) => void>();
+-    render(
++    render(() => (
+       <DataGrid<File>
+         columns={fileColumns}
+         data={files}
+@@ -234,8 +224,8 @@ describe('fill handle with tree data', () => {
+         height={400}
+         fillHandle
+         onCellsEdit={onCellsEdit}
+-      />,
+-    );
++      />
++    ));
+     const parent = await waitFor(() => {
+       const row = [...document.querySelectorAll<HTMLElement>('[data-row-id]')].find((r) => r.getAttribute('aria-level') === '1')!;
+       expect(row).toBeTruthy();

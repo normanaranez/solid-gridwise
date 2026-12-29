@@ -23,4 +23,6 @@ export const allPages: NavPage[] = [
   { slug: 'features/external-controls', title: 'External Controls' },
   { slug: 'features/persistence', title: 'Config Persistence' },
   { slug: 'features/saved-views', title: 'Saved Views' },
+  { slug: 'advanced/cell-editing', title: 'Cell Editing' },
+  { slug: 'advanced/fill-handle', title: 'Fill Handle' },
 ];

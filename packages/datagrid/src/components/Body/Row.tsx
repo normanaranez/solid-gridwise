@@ -1,6 +1,7 @@
 import { createEffect, createMemo, For, on, onCleanup, onMount, Show } from 'solid-js';
 import type { RowData } from '@tanstack/solid-table';
 import type { GridCell, GridColumn, GridRow } from '../../types';
+import type { EditingInternal } from '../../features/editing/useCellEditing';
 import { useGridUi } from '../GridContext';
 import { px } from '../px';
 import { Cell } from './Cell';
@@ -63,6 +64,7 @@ export function Row<TData extends RowData>(props: RowProps<TData>) {
       aria-selected={selectable() ? ui.grid.selection.isSelected(rowId) : undefined}
       // Rows may only be aria-expanded in a treegrid; master-detail puts it on the expand button.
       aria-expanded={nested() && props.row.getCanExpand() ? props.row.getIsExpanded() : undefined}
+      aria-busy={(ui.grid.editing as EditingInternal<TData>).isRowSaving(rowId) || undefined}
       data-index={props.index}
       data-row-id={rowId}
       onClick={onClick}
@@ -72,6 +74,8 @@ export function Row<TData extends RowData>(props: RowProps<TData>) {
         transform: `translateY(${props.start}px)`,
         width: px(ui.layout.totalWidth),
         height: ui.dynamicRowHeight ? undefined : px(ui.rowHeight),
+        // The editing row stays above its neighbours, so an error message under a cell isn't covered.
+        'z-index': ui.grid.editing.active?.rowId === rowId ? 30 : undefined,
       }}
     >
       <div class="flex" style={{ 'min-height': px(ui.rowHeight), height: ui.dynamicRowHeight ? undefined : px(ui.rowHeight) }}>

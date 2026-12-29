@@ -1,9 +1,5 @@
 {
   "waiting": {
-    "4.8": [
-      "features/editing/CellEditor.tsx",
-      "components/Body/Cell.tsx"
-    ],
     "4.9": [
       "components/Sidebar/RowGroupsSection.tsx",
       "features/grouping/FooterTotals.tsx",

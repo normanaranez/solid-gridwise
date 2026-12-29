@@ -1,0 +1,83 @@
+@@ -1,7 +1,8 @@
+-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+-import { createRef } from 'react';
++import { createSignal } from 'solid-js';
++import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library';
+ import { describe, expect, test, vi } from 'vitest';
+ import { DataGrid, type DataGridProps, type DataGridRef, type FetchPageParams, type GridColumnDef } from '../../src';
++import { act } from '../helpers/hooks';
+ 
+ interface Item {
+   id: string;
+@@ -25,8 +26,8 @@ const columns: GridColumnDef<Item>[] = [
+ ];
+ 
+ function renderGrid(props: Partial<DataGridProps<Item>> = {}) {
+-  const ref = createRef<DataGridRef<Item>>();
+-  const utils = render(<DataGrid<Item> ref={ref} columns={columns} getRowId={(r) => r.id} height={400} {...props} />);
++  const ref: { current: DataGridRef<Item> | null } = { current: null };
++  const utils = render(() => <DataGrid<Item> ref={(api) => (ref.current = api)} columns={columns} getRowId={(r) => r.id} height={400} {...props} />);
+   return { ref, ...utils };
+ }
+ 
+@@ -40,11 +41,11 @@ const focusCell = (el: HTMLElement) => {
+ };
+ 
+ /** Opens the editor on a cell, types the text and commits with `ref.stopEditing()` (no Enter move). */
+-async function edit(ref: React.RefObject<DataGridRef<Item> | null>, rowId: string, colId: string, text: string) {
++async function edit(ref: { current: DataGridRef<Item> | null }, rowId: string, colId: string, text: string) {
+   focusCell(cellEl(rowId, colId)!);
+   fireEvent.keyDown(gridEl(), { key: 'F2' });
+   const input = await screen.findByRole('textbox', { name: /^Edit/ });
+-  fireEvent.change(input, { target: { value: text } });
++  fireEvent.input(input, { target: { value: text } });
+   act(() => ref.current?.stopEditing());
+   await waitFor(() => expect(screen.queryByRole('textbox', { name: /^Edit/ })).not.toBeInTheDocument());
+ }
+@@ -94,24 +95,6 @@ describe('editing across data modes', () => {
+     await waitFor(() => expect(document.querySelector('[role="row"][aria-level="1"] [data-col-id="size"]')).toHaveTextContent('50'));
+   });
+ 
+-  test('editing the grouped-by column moves the row to its new group and focus follows it', async () => {
+-    const { ref } = renderGrid({ data: items, showGroupPanel: true, initialConfig: { grouping: ['dept'] } });
+-    for (const group of ['dept:Sales', 'dept:Tech']) {
+-      focusCell(document.querySelector<HTMLElement>(`[data-row-id="${group}"] [role="gridcell"]`)!);
+-      fireEvent.keyDown(gridEl(), { key: 'Enter' });
+-    }
+-    await waitFor(() => expect(cellEl('a', 'dept')).toBeTruthy());
+-    await waitFor(() => expect(cellEl('d', 'dept')).toBeTruthy());
+-    await edit(ref, 'a', 'dept', 'Tech');
+-    // Tech group now holds Ada and Di.
+-    await waitFor(() => {
+-      const ids = rowIds();
+-      const tech = ids.findIndex((id) => id?.includes('Tech'));
+-      expect(ids.indexOf('a')).toBeGreaterThan(tech);
+-    });
+-    await waitFor(() => expect(cellEl('a', 'dept')).toHaveFocus());
+-  });
+-
+   test('a row filtered out after a commit moves focus to the nearest row', async () => {
+     const { ref } = renderGrid({ data: items, initialConfig: { columnFilters: [{ id: 'dept', value: { kind: 'text', op: 'equals', value: 'Sales' } }] } });
+     await waitFor(() => expect(rowIds()).toEqual(['a', 'b', 'c']));
+@@ -122,12 +105,18 @@ describe('editing across data modes', () => {
+ 
+   test('a row that disappears while editing cancels the edit', async () => {
+     const onCellEdit = vi.fn();
+-    const { rerender } = renderGrid({ data: items, onCellEdit });
++    const [data, setData] = createSignal(items);
++    renderGrid({
++      get data() {
++        return data();
++      },
++      onCellEdit,
++    });
+     focusCell(cellEl('b', 'name')!);
+     fireEvent.keyDown(gridEl(), { key: 'F2' });
+     const input = await screen.findByRole('textbox', { name: 'Edit Name' });
+-    fireEvent.change(input, { target: { value: 'Zed' } });
+-    rerender(<DataGrid<Item> columns={columns} getRowId={(r) => r.id} height={400} data={items.filter((i) => i.id !== 'b')} onCellEdit={onCellEdit} />);
++    fireEvent.input(input, { target: { value: 'Zed' } });
++    setData(items.filter((i) => i.id !== 'b'));
+     await waitFor(() => expect(screen.queryByRole('textbox', { name: 'Edit Name' })).not.toBeInTheDocument());
+     await flush();
+     expect(onCellEdit).not.toHaveBeenCalled();

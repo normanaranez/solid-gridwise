@@ -36,8 +36,11 @@ type BatchListener<TData> = (edits: CellEditParams<TData>[], result: BatchResult
 export interface EditingInternal<TData extends RowData> extends GridEditingApi<TData> {
   /** Writes edits to the overlay and saves them. `history` is false for undo/redo replays. */
   applyBatch: (edits: CellEditParams<TData>[], history: boolean) => Promise<BatchResult<TData>>;
-  /** Called after a commit closes an editor, to move focus as Enter/Tab would. */
-  setMoveHandler: (fn: ((move: EditMove, from: CellRef) => void) | null) => void;
+  /**
+   * Moves focus as Enter/Tab would after a commit. Called before the edit changes the rows, so the target comes from the
+   * rows the user saw; the function it returns runs once the editor has closed.
+   */
+  setMoveHandler: (fn: ((move: EditMove, from: CellRef) => () => void) | null) => void;
   /** Screen-reader announcements (the grid's live region). */
   setAnnouncer: (fn: ((text: string) => void) | null) => void;
   /** Runs after each batch settles; the undo history keeps only what saved. */
@@ -146,7 +149,7 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
   const drafts = createMemo(() => state().drafts);
   const errors = createMemo(() => state().errors);
 
-  let moveHandler: ((move: EditMove, from: CellRef) => void) | null = null;
+  let moveHandler: ((move: EditMove, from: CellRef) => () => void) | null = null;
   let announcer: ((text: string) => void) | null = null;
   let batchListener: BatchListener<TData> | null = null;
   let lastToken = 0;
@@ -444,6 +447,7 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
     const s = state();
     const from = s.active;
     if (!from) return;
+    const moveOn = moveFocus ? moveHandler?.(move, from) : undefined;
     if (mode === 'row' && s.activeRowId) {
       const cells = [...s.drafts.keys()].map((k) => k.split('\u0000') as [string, string]);
       const edits: CellEditParams<TData>[] = [];
@@ -475,7 +479,7 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
       close();
       if (r) void applyBatch([r], true);
     }
-    if (moveFocus) moveHandler?.(move, from);
+    moveOn?.();
   });
   const commit = (move: EditMove = 'none') => commitWith(move, true);
 

@@ -1,0 +1,71 @@
+@@ -1,9 +1,10 @@
+-import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
+-import { createRef } from 'react';
++import { createSignal } from 'solid-js';
++import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library';
+ import { describe, expect, test, vi } from 'vitest';
+ import { DataGrid, type CellEditParams, type DataGridProps, type DataGridRef, type GridColumnDef } from '../../src';
++import { act, renderHook } from '../helpers/hooks';
+ import type { EditingInternal } from '../../src/features/editing/useCellEditing';
+-import { useDataGrid } from '../../src/core/useDataGrid';
++import { createDataGrid } from '../../src/core/useDataGrid';
+ 
+ interface Item {
+   id: string;
+@@ -22,8 +23,8 @@ const columns: GridColumnDef<Item>[] = [
+ ];
+ 
+ function renderGrid(props: Partial<DataGridProps<Item>> = {}) {
+-  const ref = createRef<DataGridRef<Item>>();
+-  render(<DataGrid<Item> ref={ref} columns={columns} data={items} getRowId={(r) => r.id} height={400} {...props} />);
++  const ref: { current: DataGridRef<Item> | null } = { current: null };
++  render(() => <DataGrid<Item> ref={(api) => (ref.current = api)} columns={columns} data={items} getRowId={(r) => r.id} height={400} {...props} />);
+   return ref;
+ }
+ 
+@@ -36,7 +37,7 @@ async function editCell(rowId: string, colId: string, text: string) {
+   fireEvent.mouseUp(el);
+   fireEvent.keyDown(screen.getByRole('grid'), { key: 'Enter' });
+   const input = await screen.findByRole('textbox', { name: /^Edit/ });
+-  fireEvent.change(input, { target: { value: text } });
++  fireEvent.input(input, { target: { value: text } });
+   fireEvent.keyDown(input, { key: 'Enter' });
+   await waitFor(() => expect(screen.queryByRole('textbox', { name: /^Edit/ })).not.toBeInTheDocument());
+ }
+@@ -112,7 +113,7 @@ describe('undo and redo of edits', () => {
+ 
+   test('a batch with one failed cell undoes only the cells that saved', async () => {
+     const onCellEdit = vi.fn((p: CellEditParams<Item>) => (p.rowId === 'b' && p.source !== 'undo' ? Promise.reject(new Error('no')) : undefined));
+-    const h = renderHook(() => useDataGrid<Item>({ columns, data: items, getRowId: (r) => r.id, onCellEdit }));
++    const h = renderHook(() => createDataGrid<Item>(() => ({ columns, data: items, getRowId: (r) => r.id, onCellEdit })));
+     const editing = () => h.result.current.editing as EditingInternal<Item>;
+     const batch: CellEditParams<Item>[] = [
+       { row: items[0] as Item, rowId: 'a', columnId: 'price', oldValue: 10, newValue: 11, source: 'paste' },
+@@ -161,11 +162,12 @@ describe('undo and redo of edits', () => {
+ describe('undo and redo: gone rows and partial failures (0.6)', () => {
+   test('undo skips a step whose rows are gone and undoes the one before, in one press', async () => {
+     const onCellEdit = vi.fn();
+-    const ref = createRef<DataGridRef<Item>>();
+-    const { rerender } = render(<DataGrid<Item> ref={ref} columns={columns} data={items} getRowId={(r) => r.id} height={400} onCellEdit={onCellEdit} />);
++    const ref: { current: DataGridRef<Item> | null } = { current: null };
++    const [data, setData] = createSignal(items);
++    render(() => <DataGrid<Item> ref={(api) => (ref.current = api)} columns={columns} data={data()} getRowId={(r) => r.id} height={400} onCellEdit={onCellEdit} />);
+     await editCell('a', 'name', 'Ada L.');
+     await editCell('b', 'name', 'Bob L.');
+-    rerender(<DataGrid<Item> ref={ref} columns={columns} data={[items[0]!]} getRowId={(r) => r.id} height={400} onCellEdit={onCellEdit} />);
++    setData([items[0]!]);
+     act(() => ref.current?.undo());
+     await flush();
+     expect(cellEl('a', 'name')).toHaveTextContent('Ada');
+@@ -180,9 +182,9 @@ describe('undo and redo: gone rows and partial failures (0.6)', () => {
+     fireEvent.mouseDown(name);
+     fireEvent.mouseUp(name);
+     fireEvent.keyDown(screen.getByRole('grid'), { key: 'F2' });
+-    fireEvent.change(await screen.findByRole('textbox', { name: 'Edit Name' }), { target: { value: 'Changed' } });
++    fireEvent.input(await screen.findByRole('textbox', { name: 'Edit Name' }), { target: { value: 'Changed' } });
+     const price = screen.getByRole('textbox', { name: 'Edit Price' });
+-    fireEvent.change(price, { target: { value: '11' } });
++    fireEvent.input(price, { target: { value: '11' } });
+     fireEvent.keyDown(price, { key: 'Enter' });
+     await flush();
+     act(() => ref.current?.undo());
