@@ -224,12 +224,27 @@ importers:
       '@dnd-kit/solid':
         specifier: 0.5.4
         version: 0.5.4(solid-js@1.9.21)
+      '@fontsource-variable/inter':
+        specifier: ^5.3.1
+        version: 5.3.2
+      '@fontsource-variable/jetbrains-mono':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/plus-jakarta-sans':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@gridwise/solid':
         specifier: workspace:*
         version: link:../../packages/datagrid
       '@solidjs/router':
         specifier: ^1.0.3
         version: 1.0.3(solid-js@1.9.21)
+      '@tanstack/solid-query':
+        specifier: 5.109.0
+        version: 5.109.0(solid-js@1.9.21)
+      shiki:
+        specifier: ^4.6.1
+        version: 4.8.2
       solid-js:
         specifier: ^1.9.21
         version: 1.9.21
@@ -255,15 +270,15 @@ importers:
       remark-gfm:
         specifier: ^4.0.1
         version: 4.0.1
-      shiki:
-        specifier: ^4.6.1
-        version: 4.8.2
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
       typescript:
         specifier: ^7.0.2
         version: 7.1.2
+      typescript5:
+        specifier: npm:typescript@5.9.3
+        version: typescript@5.9.3
       vite:
         specifier: ^8.4.2
         version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
@@ -723,6 +738,15 @@ packages:
     peerDependenciesMeta:
       '@noble/hashes':
         optional: true
+
+  '@fontsource-variable/inter@5.3.2':
+    resolution: {integrity: sha512-uCZvVMkXSHx/ZIfx4ahVFFH1iyI+Lm2utPI5X12NXXfoAjWBm50tC6N9clm5vBrAl0Fm0sa5Vrnr1qYGcEs67A==}
+
+  '@fontsource-variable/jetbrains-mono@5.3.1':
+    resolution: {integrity: sha512-vMT6GZLekHGSS+WxmiIcIiA7rStudDPKVMNezDVonS/8cVB12vyF0bhGAHWWBJuTq4c8VYf36/N+eMLhlPsQBg==}
+
+  '@fontsource-variable/plus-jakarta-sans@5.3.1':
+    resolution: {integrity: sha512-gAU0yNCltN+rvUKNdc5KkVfI8fli4yNd9LFvxQd+EQ7qArbV9CmcfrrDQMZvKYQat6XDqpQSOVZr0OKOJopqEg==}
 
   '@gridwise/core@0.10.0':
     resolution: {integrity: sha512-C10R/x5hgiKQxgTf+HAEQm8lWPck5hDAFoEqzeGhw8URa3LwlTSMnWadaXOhkwXsvKVkvD/P8w/Qs6wLhOCSqQ==}
@@ -3299,6 +3323,12 @@ snapshots:
     optional: true
 
   '@exodus/bytes@1.16.0': {}
+
+  '@fontsource-variable/inter@5.3.2': {}
+
+  '@fontsource-variable/jetbrains-mono@5.3.1': {}
+
+  '@fontsource-variable/plus-jakarta-sans@5.3.1': {}
 
   '@gridwise/core@0.10.0(bare-buffer@3.7.4)':
     dependencies:

@@ -8,6 +8,10 @@
     [
       "useGridInfiniteQuery",
       "createGridInfiniteQuery"
+    ],
+    [
+      "getting started points Vue, Angular and Svelte users to their docs",
+      "getting started points React, Vue, Angular and Svelte users to their docs"
     ]
   ],
   "renamedFiles": {
@@ -15,14 +19,11 @@
   },
   "waiting": {
     "5": [
-      "e2e/brand.spec.ts",
-      "e2e/frameworks.spec.ts",
-      "e2e/getting-started.spec.ts",
-      "e2e/header.spec.ts",
-      "e2e/install.spec.ts",
+      "e2e/brand.spec.ts > visitors can ask for priority support by email",
+      "e2e/frameworks.spec.ts > the overview lists every supported framework with its package and docs",
+      "e2e/install.spec.ts > the chosen package manager is remembered on other pages",
       "e2e/landing.spec.ts",
-      "e2e/overview.spec.ts",
-      "e2e/seo.spec.ts"
+      "e2e/overview.spec.ts"
     ],
     "6": [
       "e2e/visual.spec.ts"

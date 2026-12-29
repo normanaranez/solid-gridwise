@@ -1,19 +1,73 @@
-import BasicGrid from '../examples/BasicGrid'
+# Getting Started
 
-# Getting started
+## Install
 
-A grid needs `columns`, `data` and `getRowId`:
+<InstallTabs />
 
-<BasicGrid />
+Solid 1.9.5 or newer is required; Solid 2 is not supported yet. It works in SolidStart and in a plain Vite + Solid app. `@tanstack/solid-query` is an optional peer dependency, needed only for the Solid Query adapter.
+
+<OtherFrameworks />
+
+## Import the styles
+
+The grid ships one stylesheet. It contains only the classes the grid uses and no global reset, so it won't change the rest of your app:
 
 ```tsx
-<DataGrid columns={columns} data={people} getRowId={(person) => person.id} />
+import '@gridwise/solid/styles.css';
 ```
 
-| Prop | What it does |
-| --- | --- |
-| `getRowId` | Gives each row a stable id |
+If your app uses Tailwind v4 and you want to restyle the grid with utility classes, you can let your build scan the package as well:
+
+```css
+@import 'tailwindcss';
+@source '../node_modules/@gridwise/solid/dist';
+```
+
+## Your first grid
+
+Define the columns **outside** the component, or in a `createMemo` when they depend on something, so they keep the same identity. Keep the rows in a signal, not in a store: the grid compares rows by identity, and a store hands out proxies.
+
+<Example name="BasicGrid" />
+
+Every row needs a stable id: pass `getRowId`. The grid uses it for selection, persistence and virtualization.
 
 ## Size
 
+The grid is 480px tall and as wide as its container. Set either with `height` and `width`: a number is pixels, a string is any CSS length.
+
 <Example name="GridSize" />
+
+```tsx
+<DataGrid columns={columns} data={rows} getRowId={(r) => r.id} width={360} height="100%" />
+```
+
+- The default width is `'100%'`, so the grid fills its container even inside a flex row. Pass `width="auto"` to size it by its content there instead.
+- `height="100%"` fills a container that has a height of its own, such as a flex column.
+- With [`fitColumns`](/features/resizing), the columns fit whatever width the grid gets.
+
+## Server data
+
+Replace `data` with `fetchPage` to load pages as the user scrolls. See [Infinite Scroll](/features/infinite-scroll).
+
+## Server-side rendering
+
+The grid renders a skeleton on the server and measures itself after hydration. With `fetchPage`, nothing is fetched on the server: the first page loads in the browser. Storage adapters do nothing on the server.
+
+In SolidStart, import the stylesheet once in the root component and use the grid in any route:
+
+```tsx
+// src/routes/people.tsx
+import { PeopleGrid } from '~/components/PeopleGrid'; // renders <DataGrid>
+export default function Page() {
+  return <PeopleGrid />;
+}
+```
+
+## Entry points
+
+| Import | What it gives you |
+| --- | --- |
+| `@gridwise/solid` | `DataGrid`, themes, storage adapters, types |
+| `@gridwise/solid/headless` | `createDataGrid` and the pure helpers, with no UI |
+| `@gridwise/solid/solid-query` | `createGridInfiniteQuery` |
+| `@gridwise/solid/styles.css` | The stylesheet |

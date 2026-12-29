@@ -1,7 +1,63 @@
 # Filtering
 
+Each column gets a filter based on `meta.filterType` or, failing that, `meta.dataType`:
+
+| Type | Operators |
+| --- | --- |
+| text | contains, does not contain, equals, starts with, ends with, blank, not blank |
+| number | `=`, `≠`, `<`, `≤`, `>`, `≥`, between, blank, not blank |
+| date | on, before, after, between, blank, not blank, and [presets](#date-presets) such as today |
+| set | pick values from a list (searchable, with select all) |
+
+Active filters show as chips above the grid. The search box in the toolbar searches every column and ignores accents: `jose` finds `José`. The searches in set filters and the column list do too.
+
 <Example name="Filtering" />
 
-## Server filters
+## Two conditions
+
+With `filterConditions={2}`, a text, number or date filter can hold two conditions, such as "greater than 30 and less than 50". The second one appears once the first has a value. **And** needs both to match, **Or** needs one.
+
+Such a filter keeps its first condition where it always was, and the others in `more`:
+
+```json
+{ "id": "age", "value": { "kind": "number", "op": "greaterThan", "value": 30, "join": "and", "more": [{ "op": "lessThan", "value": 50 }] } }
+```
+
+- You can set `join` and `more` yourself in a view, in `initialConfig` or with `setColumnFilter`, with more than two conditions too. The grid always applies and shows them, with or without `filterConditions`.
+- Blank cells don't match "not equal". To keep them, use "not equal 5 **or** blank".
+- A column with its own `filterFn` isn't offered a second condition, because the function wouldn't know about it. If you set `more` on such a column yourself, the function has to handle it, for example with `matchFilter`.
+
+## Date presets
+
+A date filter also offers presets that need no date. They are worked out from the current day each time, so a saved view with "Last month" stays up to date. `dateFilterPresets` chooses which ones users see, and in which order:
+
+```tsx
+<DataGrid dateFilterPresets={['today', 'last30Days', 'lastMonth', 'thisYear', 'lastYear']} />
+```
+
+| Preset | Covers |
+| --- | --- |
+| `today`, `yesterday` | that day |
+| `last7Days`, `last30Days` | that many days, today included |
+| `thisMonth`, `thisQuarter`, `thisYear` | all of it, the days still to come included |
+| `lastMonth`, `lastYear` | the calendar month or year before this one |
+
+- Without `dateFilterPresets`, users see `today`, `last7Days` and `thisMonth`. An empty list shows none.
+- A filter that uses a preset you don't offer still works, and its preset is in the menu while it is in use.
+- **On a server grid, offer only the presets your server knows.** It gets the name, as in `{ "kind": "date", "op": "lastMonth" }`, and works out the days itself. If the filter also has a `value`, ignore it: it is a date entered before the preset was picked. A JavaScript server can use `matchFilter`, which uses the server's time zone.
+
+## On the server
+
+With `fetchPage`, filters are sent to the server. Set filter options can come from `meta.filterOptions` or from `getFilterOptions(columnId, { signal, columnFilters, globalFilter })`, which may be async. `columnFilters` holds the other columns' filters, so the list can narrow to what they allow, and `signal` aborts when the filter closes.
 
 <Example name="ServerFilters" />
+
+The server receives each filter's `op` by name. Number ops are `equals`, `notEquals`, `lessThan`, `lessThanOrEqual`, `greaterThan`, `greaterThanOrEqual`, `between`, `blank` and `notBlank`. Before 0.6 they were `eq`, `ne`, `lt`, `lte`, `gt` and `gte`; saved configs (storage, views, imports) are upgraded automatically.
+
+Filter values are plain JSON, so they persist and travel in the URL:
+
+<PropsTable of="NumberFilterValue" />
+
+### Two conditions on the server
+
+**Use `filterConditions={2}` on a server grid only when the server handles `join` and `more`.** A server that ignores them applies the first condition only, and nothing reports an error. A JavaScript server can use `matchFilter(cellValue, filter)`, which reads them.

@@ -2380,7 +2380,7 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 | File | Tests | Phase | Status |
 | --- | --- | --- | --- |
 | `e2e/a11y.spec.ts` | 2 | 5 | ◐ `/` in Phase 5 |
-| `e2e/brand.spec.ts` | 8 | 5 | ☐ |
+| `e2e/brand.spec.ts` | 8 | 5 | ◐ the landing page test with the landing page |
 | `e2e/cell-menu.spec.ts` | 2 | 4.5 | ☑ |
 | `e2e/column-colors.spec.ts` | 2 | 4.2 | ☑ |
 | `e2e/column-renaming.spec.ts` | 3 | 4.2 | ☑ |
@@ -2392,20 +2392,20 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 | `e2e/filter-conditions.spec.ts` | 1 | 4.3 | ☑ |
 | `e2e/fit-columns.spec.ts` | 1 | 4.2 | ☑ |
 | `e2e/fit-scrollbars.spec.ts` | 3 | 4.2 | ☑ |
-| `e2e/frameworks.spec.ts` | 4 | 5 | ☐ |
-| `e2e/getting-started.spec.ts` | 1 | 5 | ☐ |
+| `e2e/frameworks.spec.ts` | 4 | 5 | ◐ the landing page test with the landing page |
+| `e2e/getting-started.spec.ts` | 1 | 5 | ☑ |
 | `e2e/grid-size.spec.ts` | 1 | 4.2 | ☑ |
 | `e2e/grid.spec.ts` | 19 | 4.1–4.15 | ☑ |
 | `e2e/grouping.spec.ts` | 8 | 4.9 | ☑ |
-| `e2e/header.spec.ts` | 2 | 5 | ☐ |
-| `e2e/install.spec.ts` | 2 | 5 | ☐ |
+| `e2e/header.spec.ts` | 2 | 5 | ☑ |
+| `e2e/install.spec.ts` | 2 | 5 | ◐ the landing page test with the landing page |
 | `e2e/landing.spec.ts` | 10 | 5 | ☐ |
 | `e2e/master-detail.spec.ts` | 5 | 4.11 | ☑ |
 | `e2e/overview.spec.ts` | 5 | 5 | ☐ |
 | `e2e/pagination.spec.ts` | 3 | 4.14 | ☑ |
 | `e2e/pinned-rows.spec.ts` | 3 | 4.13 | ☑ |
 | `e2e/row-drag.spec.ts` | 4 | 4.12 | ☑ |
-| `e2e/seo.spec.ts` | 6 | 5 | ☐ |
+| `e2e/seo.spec.ts` | 6 | 5 | ☑ |
 | `e2e/sidebar-strip.spec.ts` | 3 | 4.5 | ☑ |
 | `e2e/tree.spec.ts` | 3 | 4.10 | ☑ |
 | `e2e/views.spec.ts` | 1 | 4.7 | ☑ |
@@ -2420,13 +2420,13 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 
 <details><summary><code>e2e/brand.spec.ts</code> (8)</summary>
 
-- ☐ brand theme › dark system preference is applied before the app script runs (no flash)
-- ☐ brand theme › a stored light choice wins over a dark system preference
-- ☐ brand theme › dark mode uses the logo navy background
-- ☐ site shell › the header links to GitHub Sponsors and to Buy Me a Coffee
-- ☐ site shell › the theme toggle cycles system, light and dark and remembers the choice
-- ☐ site shell › the favicon set is served
-- ☐ site shell › the footer links to GitHub, npm and both sponsor pages
+- ☑ brand theme › dark system preference is applied before the app script runs (no flash)
+- ☑ brand theme › a stored light choice wins over a dark system preference
+- ☑ brand theme › dark mode uses the logo navy background
+- ☑ site shell › the header links to GitHub Sponsors and to Buy Me a Coffee
+- ☑ site shell › the theme toggle cycles system, light and dark and remembers the choice
+- ☑ site shell › the favicon set is served
+- ☑ site shell › the footer links to GitHub, npm and both sponsor pages
 - ☐ visitors can ask for priority support by email
 
 </details>
@@ -2514,16 +2514,16 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 
 <details><summary><code>e2e/frameworks.spec.ts</code> (4)</summary>
 
-- ☐ the header switches to the same page in another framework
-- ☐ the switcher is in the menu on small screens
+- ☑ the header switches to the same page in another framework
+- ☑ the switcher is in the menu on small screens
 - ☐ the overview lists every supported framework with its package and docs
-- ☐ getting started points Vue, Angular and Svelte users to their docs
+- ☑ getting started points Vue, Angular and Svelte users to their docs
 
 </details>
 
 <details><summary><code>e2e/getting-started.spec.ts</code> (1)</summary>
 
-- ☐ Getting Started has the sections every GridWise package shares, and names only this package
+- ☑ Getting Started has the sections every GridWise package shares, and names only this package
 
 </details>
 
@@ -2572,14 +2572,14 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 
 <details><summary><code>e2e/header.spec.ts</code> (2)</summary>
 
-- ☐ header links to npm and GitHub with live download and star counts
-- ☐ header links still show when the counts are unavailable
+- ☑ header links to npm and GitHub with live download and star counts
+- ☑ header links still show when the counts are unavailable
 
 </details>
 
 <details><summary><code>e2e/install.spec.ts</code> (2)</summary>
 
-- ☐ install tabs show npm, pnpm, yarn and bun commands and copy the chosen one
+- ☑ install tabs show npm, pnpm, yarn and bun commands and copy the chosen one
 - ☐ the chosen package manager is remembered on other pages
 
 </details>
@@ -2646,12 +2646,12 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 
 <details><summary><code>e2e/seo.spec.ts</code> (6)</summary>
 
-- ☐ each route has its own built HTML with title, description and canonical URL
-- ☐ the home page keeps the site title and gets a canonical URL
-- ☐ sitemap.xml lists every docs page
-- ☐ the 404 fallback page is kept out of search results
-- ☐ the tab title follows client-side navigation
-- ☐ a link to a route’s .html file opens the route
+- ☑ each route has its own built HTML with title, description and canonical URL
+- ☑ the home page keeps the site title and gets a canonical URL
+- ☑ sitemap.xml lists every docs page
+- ☑ the 404 fallback page is kept out of search results
+- ☑ the tab title follows client-side navigation
+- ☑ a link to a route’s .html file opens the route
 
 </details>
 
@@ -2694,52 +2694,52 @@ Same slug, title, order and headings. Phase 5, except that an example is written
 | # | Section | Slug | Title | Examples | Props tables | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Getting Started | `/` | Overview |  |  | ☐ |
-| 2 | Getting Started | `/getting-started` | Getting Started | `BasicGrid`, `GridSize` |  | ☐ |
-| 3 | Getting Started | `/playground` | Playground | `Playground` |  | ☐ |
-| 4 | Features | `/features/sorting` | Sorting | `MultiSort` |  | ☐ |
-| 5 | Features | `/features/filtering` | Filtering | `Filtering`, `ServerFilters` | `NumberFilterValue` | ☐ |
-| 6 | Features | `/features/row-selection` | Row Selection | `RowSelection`, `SelectAcrossPages` |  | ☐ |
-| 7 | Features | `/features/virtualization` | Virtualization | `Virtualization` |  | ☐ |
-| 8 | Features | `/features/infinite-scroll` | Infinite Scroll | `InfiniteScroll`, `InfiniteReactQuery` | `FetchPageParams`, `FetchPageResult`, `ExternalDataSource` | ☐ |
-| 9 | Features | `/features/pagination` | Pagination | `Pagination`, `ServerPagination` | `PaginationState`, `GridPaginationApi` | ☐ |
-| 10 | Features | `/features/tree-data` | Tree Data | `TreeData`, `TreeDataOrgChart` |  | ☐ |
-| 11 | Features | `/features/grouped-columns` | Grouped Columns | `GroupedColumns` |  | ☐ |
-| 12 | Features | `/features/cell-range` | Cell Range & Clipboard | `CellRange` |  | ☐ |
-| 13 | Features | `/features/export` | Export | `Export`, `ExportAll` | `ExportOptions` | ☐ |
-| 14 | Features | `/features/header-menu` | Header Menu | `HeaderMenu`, `CellMenu` | `ContextMenuItem`, `ContextMenuParams` | ☐ |
-| 15 | Features | `/features/drag-and-drop` | Drag & Drop | `DragAndDrop` |  | ☐ |
-| 16 | Features | `/features/resizing` | Resizing | `Resizing`, `FitColumns` |  | ☐ |
-| 17 | Features | `/features/pinning` | Pinning | `Pinning` |  | ☐ |
-| 18 | Features | `/features/pinned-rows` | Pinned Rows | `PinnedRows` |  | ☐ |
-| 19 | Features | `/features/row-drag` | Row Drag | `RowDrag`, `TreeRowDrag` |  | ☐ |
-| 20 | Features | `/features/alignment` | Alignment | `Alignment` |  | ☐ |
-| 21 | Features | `/features/column-renaming` | Column Renaming | `ColumnRenaming` |  | ☐ |
-| 22 | Features | `/features/column-colors` | Column Colors | `ColumnColors` |  | ☐ |
-| 23 | Features | `/features/sidebar` | Columns Sidebar | `Sidebar` | `SidebarOptions` | ☐ |
-| 24 | Features | `/features/toolbar` | Toolbar | `ToolbarControls` | `ToolbarControls` | ☐ |
-| 25 | Features | `/features/external-controls` | External Controls | `ExternalControls` |  | ☐ |
-| 26 | Features | `/features/persistence` | Config Persistence | `Persistence` |  | ☐ |
-| 27 | Features | `/features/saved-views` | Saved Views | `SavedViews` | `GridView` | ☐ |
-| 28 | Features | `/features/error-handling` | Error Handling | `ErrorHandling`, `EmptyLoading` |  | ☐ |
-| 29 | Features | `/advanced/cell-editing` | Cell Editing | `CellEditing`, `SpreadsheetEditing`, `RowEditing`, `CustomEditor` | `CellEditorProps`, `GridEditingApi` | ☐ |
-| 30 | Features | `/advanced/fill-handle` | Fill Handle | `FillHandle` |  | ☐ |
-| 31 | Features | `/advanced/row-grouping` | Row Grouping & Aggregation | `RowGroupingGrid`, `GroupPanelSizes`, `ServerGroupingGrid` |  | ☐ |
-| 32 | Features | `/advanced/master-detail` | Master-Detail | `MasterDetail`, `MasterDetailSingle`, `MasterDetailForm` |  | ☐ |
-| 33 | Customization | `/theming` | Theming | `Theming`, `CustomTheme` | `GridTokens` | ☐ |
-| 34 | Customization | `/features/i18n-rtl` | i18n & RTL |  | `GridLocale` | ☐ |
-| 35 | Customization | `/hotkeys` | Hotkeys | `Hotkeys` | `HotkeysOptions` | ☐ |
-| 36 | Customization | `/headless` | Headless | `Headless` | `DataGridInstance`, `GridActions` | ☐ |
-| 37 | API Reference | `/api/props` | Props |  | `DataGridProps` | ☐ |
-| 38 | API Reference | `/api/column-def` | ColumnDef & meta |  | `GridColumnMeta` | ☐ |
-| 39 | API Reference | `/api/events` | Events |  | `DataGridProps`, `CellEventParams` | ☐ |
-| 40 | API Reference | `/api/ref` | Ref methods | `Export` | `DataGridRef` | ☐ |
-| 41 | API Reference | `/api/config` | GridConfig schema | `ControlledConfig` | `GridConfig` | ☐ |
-| 42 | API Reference | `/api/storage` | Storage adapter | `ApiStorage` | `StorageAdapter` | ☐ |
-| 43 | Examples | `/recipes` | Recipes | `UrlState` |  | ☐ |
-| 44 | Guides | `/performance` | Performance | `PerfBench` |  | ☐ |
-| 45 | Guides | `/contributing` | Contributing & Support |  |  | ☐ |
-| 46 | Guides | `/changelog` | Changelog |  |  | ☐ |
-| 47 | Guides | `/versioning` | Versioning & Upgrading |  |  | ☐ |
+| 2 | Getting Started | `/getting-started` | Getting Started | `BasicGrid`, `GridSize` |  | ☑ `e2e/docs-examples` |
+| 3 | Getting Started | `/playground` | Playground | `Playground` |  | ☑ `e2e/docs-examples` |
+| 4 | Features | `/features/sorting` | Sorting | `MultiSort` |  | ☑ `e2e/docs-examples` |
+| 5 | Features | `/features/filtering` | Filtering | `Filtering`, `ServerFilters` | `NumberFilterValue` | ☑ `e2e/docs-examples` |
+| 6 | Features | `/features/row-selection` | Row Selection | `RowSelection`, `SelectAcrossPages` |  | ☑ `e2e/docs-examples` |
+| 7 | Features | `/features/virtualization` | Virtualization | `Virtualization` |  | ☑ `e2e/docs-examples` |
+| 8 | Features | `/features/infinite-scroll` | Infinite Scroll | `InfiniteScroll`, `InfiniteReactQuery` | `FetchPageParams`, `FetchPageResult`, `ExternalDataSource` | ☑ `e2e/docs-examples` |
+| 9 | Features | `/features/pagination` | Pagination | `Pagination`, `ServerPagination` | `PaginationState`, `GridPaginationApi` | ☑ `e2e/docs-examples` |
+| 10 | Features | `/features/tree-data` | Tree Data | `TreeData`, `TreeDataOrgChart` |  | ☑ `e2e/docs-examples` |
+| 11 | Features | `/features/grouped-columns` | Grouped Columns | `GroupedColumns` |  | ☑ `e2e/docs-examples` |
+| 12 | Features | `/features/cell-range` | Cell Range & Clipboard | `CellRange` |  | ☑ `e2e/docs-examples` |
+| 13 | Features | `/features/export` | Export | `Export`, `ExportAll` | `ExportOptions` | ☑ `e2e/docs-examples` |
+| 14 | Features | `/features/header-menu` | Header Menu | `HeaderMenu`, `CellMenu` | `ContextMenuItem`, `ContextMenuParams` | ☑ `e2e/docs-examples` |
+| 15 | Features | `/features/drag-and-drop` | Drag & Drop | `DragAndDrop` |  | ☑ `e2e/docs-examples` |
+| 16 | Features | `/features/resizing` | Resizing | `Resizing`, `FitColumns` |  | ☑ `e2e/docs-examples` |
+| 17 | Features | `/features/pinning` | Pinning | `Pinning` |  | ☑ `e2e/docs-examples` |
+| 18 | Features | `/features/pinned-rows` | Pinned Rows | `PinnedRows` |  | ☑ `e2e/docs-examples` |
+| 19 | Features | `/features/row-drag` | Row Drag | `RowDrag`, `TreeRowDrag` |  | ☑ `e2e/docs-examples` |
+| 20 | Features | `/features/alignment` | Alignment | `Alignment` |  | ☑ `e2e/docs-examples` |
+| 21 | Features | `/features/column-renaming` | Column Renaming | `ColumnRenaming` |  | ☑ `e2e/docs-examples` |
+| 22 | Features | `/features/column-colors` | Column Colors | `ColumnColors` |  | ☑ `e2e/docs-examples` |
+| 23 | Features | `/features/sidebar` | Columns Sidebar | `Sidebar` | `SidebarOptions` | ☑ `e2e/docs-examples` |
+| 24 | Features | `/features/toolbar` | Toolbar | `ToolbarControls` | `ToolbarControls` | ☑ `e2e/docs-examples` |
+| 25 | Features | `/features/external-controls` | External Controls | `ExternalControls` |  | ☑ `e2e/docs-examples` |
+| 26 | Features | `/features/persistence` | Config Persistence | `Persistence` |  | ☑ `e2e/docs-examples` |
+| 27 | Features | `/features/saved-views` | Saved Views | `SavedViews` | `GridView` | ☑ `e2e/docs-examples` |
+| 28 | Features | `/features/error-handling` | Error Handling | `ErrorHandling`, `EmptyLoading` |  | ☑ `e2e/docs-examples` |
+| 29 | Features | `/advanced/cell-editing` | Cell Editing | `CellEditing`, `SpreadsheetEditing`, `RowEditing`, `CustomEditor` | `CellEditorProps`, `GridEditingApi` | ☑ `e2e/docs-examples` |
+| 30 | Features | `/advanced/fill-handle` | Fill Handle | `FillHandle` |  | ☑ `e2e/docs-examples` |
+| 31 | Features | `/advanced/row-grouping` | Row Grouping & Aggregation | `RowGroupingGrid`, `GroupPanelSizes`, `ServerGroupingGrid` |  | ☑ `e2e/docs-examples` |
+| 32 | Features | `/advanced/master-detail` | Master-Detail | `MasterDetail`, `MasterDetailSingle`, `MasterDetailForm` |  | ☑ `e2e/docs-examples` |
+| 33 | Customization | `/theming` | Theming | `Theming`, `CustomTheme` | `GridTokens` | ☑ `e2e/docs-examples` |
+| 34 | Customization | `/features/i18n-rtl` | i18n & RTL |  | `GridLocale` | ☑ `e2e/docs-examples` |
+| 35 | Customization | `/hotkeys` | Hotkeys | `Hotkeys` | `HotkeysOptions` | ☑ `e2e/docs-examples` |
+| 36 | Customization | `/headless` | Headless | `Headless` | `DataGridInstance`, `GridActions` | ☑ `e2e/docs-examples` |
+| 37 | API Reference | `/api/props` | Props |  | `DataGridProps` | ☑ `e2e/docs-examples` |
+| 38 | API Reference | `/api/column-def` | ColumnDef & meta |  | `GridColumnMeta` | ☑ `e2e/docs-examples` |
+| 39 | API Reference | `/api/events` | Events |  | `DataGridProps`, `CellEventParams` | ☑ `e2e/docs-examples` |
+| 40 | API Reference | `/api/ref` | Ref methods | `Export` | `DataGridRef` | ☑ `e2e/docs-examples` |
+| 41 | API Reference | `/api/config` | GridConfig schema | `ControlledConfig` | `GridConfig` | ☑ `e2e/docs-examples` |
+| 42 | API Reference | `/api/storage` | Storage adapter | `ApiStorage` | `StorageAdapter` | ☑ `e2e/docs-examples` |
+| 43 | Examples | `/recipes` | Recipes | `UrlState` |  | ☑ `e2e/docs-examples` |
+| 44 | Guides | `/performance` | Performance | `PerfBench` |  | ☑ `e2e/docs-examples` |
+| 45 | Guides | `/contributing` | Contributing & Support |  |  | ☑ `e2e/docs-examples` |
+| 46 | Guides | `/changelog` | Changelog |  |  | ☑ `e2e/docs-examples` |
+| 47 | Guides | `/versioning` | Versioning & Upgrading |  |  | ☑ `e2e/docs-examples` |
 
 ---
 
@@ -2749,69 +2749,69 @@ Rewritten in Solid at the same path, shown on the site as their own source.
 
 | Example | Shown on | Status |
 | --- | --- | --- |
-| `Alignment` | `/features/alignment` | ☐ |
-| `ApiStorage` | `/api/storage` | ☐ |
-| `BasicGrid` | `/getting-started` | ☐ |
-| `CellEditing` | `/advanced/cell-editing` | ☐ |
-| `CellMenu` | `/features/header-menu` | ☐ |
-| `CellRange` | `/features/cell-range` | ☐ |
-| `ColumnColors` | `/features/column-colors` | ☐ |
-| `ColumnRenaming` | `/features/column-renaming` | ☐ |
-| `ControlledConfig` | `/api/config` | ☐ |
-| `CustomEditor` | `/advanced/cell-editing` | ☐ |
-| `CustomTheme` | `/theming` | ☐ |
-| `DragAndDrop` | `/features/drag-and-drop` | ☐ |
-| `EmptyLoading` | `/features/error-handling` | ☐ |
-| `ErrorHandling` | `/features/error-handling` | ☐ |
-| `Export` | `/features/export`, `/api/ref` | ☐ |
-| `ExportAll` | `/features/export` | ☐ |
-| `ExternalControls` | `/features/external-controls` | ☐ |
-| `FillHandle` | `/advanced/fill-handle` | ☐ |
-| `Filtering` | `/features/filtering` | ☐ |
-| `FitColumns` | `/features/resizing` | ☐ |
-| `GridSize` | `/getting-started` | ☐ |
-| `GroupPanelSizes` | `/advanced/row-grouping` | ☐ |
-| `GroupedColumns` | `/features/grouped-columns` | ☐ |
-| `HeaderMenu` | `/features/header-menu` | ☐ |
-| `Headless` | `/headless` | ☐ |
-| `Hotkeys` | `/hotkeys` | ☐ |
-| `I18nRtl` | `/features/i18n-rtl` | ☐ |
+| `Alignment` | `/features/alignment` | ☑ |
+| `ApiStorage` | `/api/storage` | ☑ |
+| `BasicGrid` | `/getting-started` | ☑ |
+| `CellEditing` | `/advanced/cell-editing` | ☑ |
+| `CellMenu` | `/features/header-menu` | ☑ |
+| `CellRange` | `/features/cell-range` | ☑ |
+| `ColumnColors` | `/features/column-colors` | ☑ |
+| `ColumnRenaming` | `/features/column-renaming` | ☑ |
+| `ControlledConfig` | `/api/config` | ☑ |
+| `CustomEditor` | `/advanced/cell-editing` | ☑ |
+| `CustomTheme` | `/theming` | ☑ |
+| `DragAndDrop` | `/features/drag-and-drop` | ☑ |
+| `EmptyLoading` | `/features/error-handling` | ☑ |
+| `ErrorHandling` | `/features/error-handling` | ☑ |
+| `Export` | `/features/export`, `/api/ref` | ☑ |
+| `ExportAll` | `/features/export` | ☑ |
+| `ExternalControls` | `/features/external-controls` | ☑ |
+| `FillHandle` | `/advanced/fill-handle` | ☑ |
+| `Filtering` | `/features/filtering` | ☑ |
+| `FitColumns` | `/features/resizing` | ☑ |
+| `GridSize` | `/getting-started` | ☑ |
+| `GroupPanelSizes` | `/advanced/row-grouping` | ☑ |
+| `GroupedColumns` | `/features/grouped-columns` | ☑ |
+| `HeaderMenu` | `/features/header-menu` | ☑ |
+| `Headless` | `/headless` | ☑ |
+| `Hotkeys` | `/hotkeys` | ☑ |
+| `I18nRtl` | `/features/i18n-rtl` | ☑ |
 | `InfiniteReactQuery` → `InfiniteSolidQuery` | `/features/infinite-scroll` | ☐ |
-| `InfiniteScroll` | `/features/infinite-scroll` | ☐ |
+| `InfiniteScroll` | `/features/infinite-scroll` | ☑ |
 | `KitchenSink` | landing, overview or playground components | ☐ |
 | `KitchenSinkServer` | landing, overview or playground components | ☐ |
-| `MasterDetail` | `/advanced/master-detail` | ☐ |
-| `MasterDetailForm` | `/advanced/master-detail` | ☐ |
-| `MasterDetailSingle` | `/advanced/master-detail` | ☐ |
-| `MultiSort` | `/features/sorting` | ☐ |
-| `Pagination` | `/features/pagination` | ☐ |
-| `PerfBench` | `/performance` | ☐ |
-| `Persistence` | `/features/persistence` | ☐ |
-| `PinnedRows` | `/features/pinned-rows` | ☐ |
-| `Pinning` | `/features/pinning` | ☐ |
-| `Playground` | `/playground` | ☐ |
+| `MasterDetail` | `/advanced/master-detail` | ☑ |
+| `MasterDetailForm` | `/advanced/master-detail` | ☑ |
+| `MasterDetailSingle` | `/advanced/master-detail` | ☑ |
+| `MultiSort` | `/features/sorting` | ☑ |
+| `Pagination` | `/features/pagination` | ☑ |
+| `PerfBench` | `/performance` | ☑ |
+| `Persistence` | `/features/persistence` | ☑ |
+| `PinnedRows` | `/features/pinned-rows` | ☑ |
+| `Pinning` | `/features/pinning` | ☑ |
+| `Playground` | `/playground` | ☑ |
 | `QuickStart` | landing, overview or playground components | ☐ |
-| `Resizing` | `/features/resizing` | ☐ |
-| `RowDrag` | `/features/row-drag` | ☐ |
-| `RowEditing` | `/advanced/cell-editing` | ☐ |
-| `RowGroupingGrid` | `/advanced/row-grouping` | ☐ |
-| `RowSelection` | `/features/row-selection` | ☐ |
-| `SavedViews` | `/features/saved-views` | ☐ |
-| `SelectAcrossPages` | `/features/row-selection` | ☐ |
-| `ServerFilters` | `/features/filtering` | ☐ |
-| `ServerGroupingGrid` | `/advanced/row-grouping` | ☐ |
-| `ServerPagination` | `/features/pagination` | ☐ |
-| `Sidebar` | `/features/sidebar` | ☐ |
-| `SpreadsheetEditing` | `/advanced/cell-editing` | ☐ |
-| `Theming` | `/theming` | ☐ |
-| `ToolbarControls` | `/features/toolbar` | ☐ |
+| `Resizing` | `/features/resizing` | ☑ |
+| `RowDrag` | `/features/row-drag` | ☑ |
+| `RowEditing` | `/advanced/cell-editing` | ☑ |
+| `RowGroupingGrid` | `/advanced/row-grouping` | ☑ |
+| `RowSelection` | `/features/row-selection` | ☑ |
+| `SavedViews` | `/features/saved-views` | ☑ |
+| `SelectAcrossPages` | `/features/row-selection` | ☑ |
+| `ServerFilters` | `/features/filtering` | ☑ |
+| `ServerGroupingGrid` | `/advanced/row-grouping` | ☑ |
+| `ServerPagination` | `/features/pagination` | ☑ |
+| `Sidebar` | `/features/sidebar` | ☑ |
+| `SpreadsheetEditing` | `/advanced/cell-editing` | ☑ |
+| `Theming` | `/theming` | ☑ |
+| `ToolbarControls` | `/features/toolbar` | ☑ |
 | `TourCustom` | landing, overview or playground components | ☐ |
 | `TourTree` | landing, overview or playground components | ☐ |
-| `TreeData` | `/features/tree-data` | ☐ |
-| `TreeDataOrgChart` | `/features/tree-data` | ☐ |
-| `TreeRowDrag` | `/features/row-drag` | ☐ |
-| `UrlState` | `/recipes` | ☐ |
-| `Virtualization` | `/features/virtualization` | ☐ |
+| `TreeData` | `/features/tree-data` | ☑ |
+| `TreeDataOrgChart` | `/features/tree-data` | ☑ |
+| `TreeRowDrag` | `/features/row-drag` | ☑ |
+| `UrlState` | `/recipes` | ☑ |
+| `Virtualization` | `/features/virtualization` | ☑ |
 
 Shared: `columns.ts`, `mockApi.ts`, `toolbar.ts` (drift-tracked copies).
 
@@ -2823,41 +2823,41 @@ Shared: `columns.ts`, `mockApi.ts`, `toolbar.ts` (drift-tracked copies).
 | --- | --- | --- | --- |
 | `apps/docs/.gitignore` | the repo has one, at its root | 1 | ☑ |
 | `apps/docs/.oxlintrc.json` | the repo has one, at its root | 1 | ☑ `pnpm lint` |
-| `apps/docs/index.html` | Solid version, same path | 1 | ◐ `e2e/docs-shell.spec.ts`; finished in Phase 5 |
-| `apps/docs/package.json` | Solid version, same path | 1 | ◐ `e2e/docs-shell.spec.ts`; finished in Phase 5 |
-| `apps/docs/public/android-chrome-192x192.png` | Solid version, same path | 5 | ☐ |
-| `apps/docs/public/android-chrome-512x512.png` | Solid version, same path | 5 | ☐ |
-| `apps/docs/public/apple-touch-icon.png` | Solid version, same path | 5 | ☐ |
-| `apps/docs/public/bmc_qr.png` | Solid version, same path | 5 | ☐ |
-| `apps/docs/public/brand/bmc-qr.png` | Solid version, same path | 5 | ☐ |
-| `apps/docs/public/brand/icon-160.png` | Solid version, same path | 5 | ☐ |
-| `apps/docs/public/brand/wordmark-dark.png` | Solid version, same path | 5 | ☐ |
-| `apps/docs/public/brand/wordmark-light.png` | Solid version, same path | 5 | ☐ |
-| `apps/docs/public/favicon-16x16.png` | Solid version, same path | 5 | ☐ |
-| `apps/docs/public/favicon-32x32.png` | Solid version, same path | 5 | ☐ |
-| `apps/docs/public/favicon.ico` | copy | 5 | ☐ |
-| `apps/docs/public/favicon.svg` | copy | 5 | ☐ |
-| `apps/docs/public/logo.png` | Solid version, same path | 5 | ☐ |
-| `apps/docs/public/logo_with_name.png` | Solid version, same path | 5 | ☐ |
-| `apps/docs/public/logo_with_name_dark.png` | Solid version, same path | 5 | ☐ |
-| `apps/docs/public/site.webmanifest` | copy | 5 | ☐ |
-| `apps/docs/scripts/generate-api.ts` | Solid version, same path | 5 | ☐ |
+| `apps/docs/index.html` | Solid version, same path | 1 | ☑ |
+| `apps/docs/package.json` | Solid version, same path | 1 | ☑ |
+| `apps/docs/public/android-chrome-192x192.png` | Solid version, same path | 5 | ☑ |
+| `apps/docs/public/android-chrome-512x512.png` | Solid version, same path | 5 | ☑ |
+| `apps/docs/public/apple-touch-icon.png` | Solid version, same path | 5 | ☑ |
+| `apps/docs/public/bmc_qr.png` | Solid version, same path | 5 | ☑ |
+| `apps/docs/public/brand/bmc-qr.png` | Solid version, same path | 5 | ☑ |
+| `apps/docs/public/brand/icon-160.png` | Solid version, same path | 5 | ☑ |
+| `apps/docs/public/brand/wordmark-dark.png` | Solid version, same path | 5 | ☑ |
+| `apps/docs/public/brand/wordmark-light.png` | Solid version, same path | 5 | ☑ |
+| `apps/docs/public/favicon-16x16.png` | Solid version, same path | 5 | ☑ |
+| `apps/docs/public/favicon-32x32.png` | Solid version, same path | 5 | ☑ |
+| `apps/docs/public/favicon.ico` | copy | 5 | ☑ |
+| `apps/docs/public/favicon.svg` | copy | 5 | ☑ |
+| `apps/docs/public/logo.png` | Solid version, same path | 5 | ☑ |
+| `apps/docs/public/logo_with_name.png` | Solid version, same path | 5 | ☑ |
+| `apps/docs/public/logo_with_name_dark.png` | Solid version, same path | 5 | ☑ |
+| `apps/docs/public/site.webmanifest` | copy | 5 | ☑ |
+| `apps/docs/scripts/generate-api.ts` | Solid version, same path | 5 | ☑ |
 | `apps/docs/scripts/make-icons.mjs` | Solid version, same path | 5 | ☐ |
 | `apps/docs/scripts/prerender.ts` | Solid version, same path | 5 | ☐ |
-| `apps/docs/scripts/seo-pages.ts` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/brand/frameworks.ts` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/brand/gridTheme.ts` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/brand/links.ts` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/brand/sponsors.ts` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/components/CodeBlock.tsx` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/components/DocLayout.tsx` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/components/DocsSettings.tsx` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/components/Example.tsx` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/components/InstallTabs.tsx` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/components/LiveExample.tsx` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/components/OtherFrameworks.tsx` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/components/PropsTable.tsx` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/components/RepoLinks.tsx` | Solid version, same path | 5 | ☐ |
+| `apps/docs/scripts/seo-pages.ts` | Solid version, same path | 5 | ☑ |
+| `apps/docs/src/brand/frameworks.ts` | Solid version, same path | 5 | ☑ |
+| `apps/docs/src/brand/gridTheme.ts` | Solid version, same path | 5 | ☑ |
+| `apps/docs/src/brand/links.ts` | Solid version, same path | 5 | ☑ |
+| `apps/docs/src/brand/sponsors.ts` | Solid version, same path | 5 | ☑ |
+| `apps/docs/src/components/CodeBlock.tsx` | Solid version, same path | 5 | ☑ |
+| `apps/docs/src/components/DocLayout.tsx` | Solid version, same path | 5 | ☑ |
+| `apps/docs/src/components/DocsSettings.tsx` | Solid version, same path | 5 | ☑ |
+| `apps/docs/src/components/Example.tsx` | Solid version, same path | 5 | ☑ |
+| `apps/docs/src/components/InstallTabs.tsx` | Solid version, same path | 5 | ☑ |
+| `apps/docs/src/components/LiveExample.tsx` | Solid version, same path | 5 | ☑ |
+| `apps/docs/src/components/OtherFrameworks.tsx` | Solid version, same path | 5 | ☑ |
+| `apps/docs/src/components/PropsTable.tsx` | Solid version, same path | 5 | ☑ |
+| `apps/docs/src/components/RepoLinks.tsx` | Solid version, same path | 5 | ☑ |
 | `apps/docs/src/components/landing/Bento.tsx` | Solid version, same path | 5 | ☐ |
 | `apps/docs/src/components/landing/CodeToResult.tsx` | Solid version, same path | 5 | ☐ |
 | `apps/docs/src/components/landing/Community.tsx` | Solid version, same path | 5 | ☐ |
@@ -2869,32 +2869,32 @@ Shared: `columns.ts`, `mockApi.ts`, `toolbar.ts` (drift-tracked copies).
 | `apps/docs/src/components/landing/PerfShowcase.tsx` | Solid version, same path | 5 | ☐ |
 | `apps/docs/src/components/landing/Reveal.tsx` | Solid version, same path | 5 | ☐ |
 | `apps/docs/src/components/landing/Sponsors.tsx` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/components/mdxComponents.tsx` | Solid version, same path | 5 | ☐ |
+| `apps/docs/src/components/mdxComponents.tsx` | Solid version, same path | 5 | ☑ |
 | `apps/docs/src/components/overview/FeatureTour.tsx` | Solid version, same path | 5 | ☐ |
 | `apps/docs/src/components/overview/LiveMarket.tsx` | Solid version, same path | 5 | ☐ |
 | `apps/docs/src/components/overview/Overview.tsx` | Solid version, same path | 5 | ☐ |
 | `apps/docs/src/components/overview/StyledShowcase.tsx` | Solid version, same path | 5 | ☐ |
 | `apps/docs/src/components/overview/market.ts` | Solid version, same path | 5 | ☐ |
 | `apps/docs/src/components/overview/overview.css` | copy | 5 | ☐ |
-| `apps/docs/src/components/site/BrandLogo.tsx` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/components/site/ExampleSettings.tsx` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/components/site/FrameworkIcon.tsx` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/components/site/FrameworkSwitcher.tsx` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/components/site/Icons.tsx` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/components/site/SiteFooter.tsx` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/components/site/SiteHeader.tsx` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/components/site/SponsorButton.tsx` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/components/site/ThemeToggle.tsx` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/env.d.ts` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/generated/api.json` | generated | 5 | ☐ |
-| `apps/docs/src/index.css` | copy | 5 | ☐ |
-| `apps/docs/src/main.tsx` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/nav.ts` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/styles/tokens.css` | copy | 5 | ☐ |
-| `apps/docs/tsconfig.app.json` | Solid version, same path | 1 | ◐ `e2e/docs-shell.spec.ts`; finished in Phase 5 |
-| `apps/docs/tsconfig.json` | Solid version, same path | 1 | ◐ `e2e/docs-shell.spec.ts`; finished in Phase 5 |
-| `apps/docs/tsconfig.node.json` | Solid version, same path | 1 | ◐ `e2e/docs-shell.spec.ts`; finished in Phase 5 |
-| `apps/docs/vite.config.ts` | Solid version, same path | 1 | ◐ `e2e/docs-shell.spec.ts`; finished in Phase 5 |
+| `apps/docs/src/components/site/BrandLogo.tsx` | Solid version, same path | 5 | ☑ |
+| `apps/docs/src/components/site/ExampleSettings.tsx` | Solid version, same path | 5 | ☑ |
+| `apps/docs/src/components/site/FrameworkIcon.tsx` | Solid version, same path | 5 | ☑ |
+| `apps/docs/src/components/site/FrameworkSwitcher.tsx` | Solid version, same path | 5 | ☑ |
+| `apps/docs/src/components/site/Icons.tsx` | Solid version, same path | 5 | ☑ |
+| `apps/docs/src/components/site/SiteFooter.tsx` | Solid version, same path | 5 | ☑ |
+| `apps/docs/src/components/site/SiteHeader.tsx` | Solid version, same path | 5 | ☑ |
+| `apps/docs/src/components/site/SponsorButton.tsx` | Solid version, same path | 5 | ☑ |
+| `apps/docs/src/components/site/ThemeToggle.tsx` | Solid version, same path | 5 | ☑ |
+| `apps/docs/src/env.d.ts` | Solid version, same path | 5 | ☑ |
+| `apps/docs/src/generated/api.json` | generated | 5 | ☑ |
+| `apps/docs/src/index.css` | copy | 5 | ☑ |
+| `apps/docs/src/main.tsx` | Solid version, same path | 5 | ☑ |
+| `apps/docs/src/nav.ts` | Solid version, same path | 5 | ☑ |
+| `apps/docs/src/styles/tokens.css` | copy | 5 | ☑ |
+| `apps/docs/tsconfig.app.json` | Solid version, same path | 1 | ☑ |
+| `apps/docs/tsconfig.json` | Solid version, same path | 1 | ☑ |
+| `apps/docs/tsconfig.node.json` | Solid version, same path | 1 | ☑ |
+| `apps/docs/vite.config.ts` | Solid version, same path | 1 | ☑ |
 | `.github/FUNDING.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
 | `.github/ISSUE_TEMPLATE/bug_report.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
 | `.github/ISSUE_TEMPLATE/config.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |

@@ -94,7 +94,10 @@ test('dragging a resize handle never moves the column', async ({ page }) => {
   const grid = await openExample(page, '/features/resizing', 'Resizing');
   const before = await leafOrder(grid);
   await drag(page, header(grid, 'firstName').getByRole('separator'), header(grid, 'lastName'), 0.9);
-  expect(await leafOrder(grid)).toEqual(before);
+  // The wider column pushes the last one off the screen, where it isn't drawn.
+  const after = await leafOrder(grid);
+  expect(after.length).toBeGreaterThan(4);
+  expect(after).toEqual(before.slice(0, after.length));
   await expect(page.locator('[data-dnd-overlay]')).toHaveCount(0);
 });
 

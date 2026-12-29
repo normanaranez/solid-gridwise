@@ -1,0 +1,95 @@
+import { For, Show } from 'solid-js';
+import { BMC_URL, CONTACT_URL, GITHUB_URL, NPM_URL, SPONSOR_URL } from '../../brand/links';
+import { BrandLogo } from './BrandLogo';
+import { Link } from './Link';
+import { CoffeeIcon, HeartIcon } from './Icons';
+import { GithubIcon, NpmIcon } from '../RepoLinks';
+
+const COLUMNS: { title: string; links: { label: string; to?: string; href?: string }[] }[] = [
+  {
+    title: 'Docs',
+    links: [
+      { label: 'Getting started', to: '/getting-started' },
+      { label: 'Playground', to: '/playground' },
+      { label: 'API reference', to: '/api/props' },
+      { label: 'Theming', to: '/theming' },
+      { label: 'Recipes', to: '/recipes' },
+    ],
+  },
+  {
+    title: 'Community',
+    links: [
+      { label: 'GitHub', href: GITHUB_URL },
+      { label: 'Issues', href: `${GITHUB_URL}/issues` },
+      { label: 'Discussions', href: `${GITHUB_URL}/discussions` },
+      { label: 'Contributing', to: '/contributing' },
+      { label: 'Changelog', to: '/changelog' },
+    ],
+  },
+  {
+    title: 'Support',
+    links: [
+      { label: 'Priority support', href: CONTACT_URL },
+      { label: 'Sponsor on GitHub', href: SPONSOR_URL },
+      { label: 'Buy me a coffee', href: BMC_URL },
+      { label: 'npm package', href: NPM_URL },
+    ],
+  },
+];
+
+const YEAR = new Date().getFullYear();
+
+const linkClass = 'text-sm text-fg-muted transition-colors hover:text-heading';
+
+export function SiteFooter() {
+  return (
+    <footer class="relative mt-24 overflow-hidden border-t border-line">
+      <div aria-hidden class="pointer-events-none absolute inset-x-0 -top-px mx-auto h-px max-w-3xl bg-[image:var(--gw-gradient-primary)] opacity-70" />
+      <div class="mx-auto grid max-w-[90rem] gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_repeat(3,1fr)]">
+        <div class="max-w-xs">
+          <BrandLogo />
+          <p class="mt-4 text-sm leading-relaxed text-fg-muted">
+            The fast, flexible Solid data grid. Free and open source under the MIT license.
+          </p>
+          <div class="mt-5 flex items-center gap-2">
+            <a href={GITHUB_URL} target="_blank" rel="noreferrer" aria-label="GitHub repository" class="flex size-9 items-center justify-center rounded-[var(--radius-control)] border border-line text-heading hover:bg-hover">
+              <GithubIcon />
+            </a>
+            <a href={NPM_URL} target="_blank" rel="noreferrer" aria-label="npm package" class="flex size-9 items-center justify-center rounded-[var(--radius-control)] border border-line text-heading hover:bg-hover">
+              <NpmIcon />
+            </a>
+            <a href={SPONSOR_URL} target="_blank" rel="noreferrer" aria-label="Sponsor on GitHub" class="flex size-9 items-center justify-center rounded-[var(--radius-control)] border border-line text-gw-blue-700 hover:bg-hover dark:text-gw-mint-400">
+              <HeartIcon />
+            </a>
+            <a href={BMC_URL} target="_blank" rel="noreferrer" aria-label="Buy me a coffee" class="flex size-9 items-center justify-center rounded-[var(--radius-control)] border border-line text-heading hover:bg-hover">
+              <CoffeeIcon />
+            </a>
+          </div>
+        </div>
+        <For each={COLUMNS}>{(col) => (
+          <nav aria-label={col.title}>
+            <h2 class="text-sm font-bold">{col.title}</h2>
+            <ul class="mt-4 space-y-2.5">
+              <For each={col.links}>{(l) => (
+                <li>
+                  <Show when={l.to} fallback={
+                    <a href={l.href} target={l.href?.startsWith('mailto:') ? undefined : '_blank'} rel="noreferrer" class={linkClass}>
+                      {l.label}
+                    </a>
+                  }>
+                    {(to) => <Link to={to()} class={linkClass}>{l.label}</Link>}
+                  </Show>
+                </li>
+              )}</For>
+            </ul>
+          </nav>
+        )}</For>
+      </div>
+      <div class="border-t border-line">
+        <p class="mx-auto max-w-[90rem] px-4 py-6 text-xs text-fg-muted sm:px-6">
+          © {YEAR} Norman Aranez · MIT License · v{__LIB_VERSION__}
+        </p>
+      </div>
+    </footer>
+  );
+}

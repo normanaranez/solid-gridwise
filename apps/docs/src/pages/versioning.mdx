@@ -1,0 +1,39 @@
+# Versioning & Upgrading
+
+GridWise follows [semantic versioning](https://semver.org). From 1.0, only a major release (1.x → 2.0) breaks anything: a minor release adds features and a patch release fixes bugs. Before 1.0, minor releases can change the API. Every change is in the [changelog](/changelog).
+
+`@gridwise/solid` follows [`@gridwise/react`](https://github.com/normanaranez/react-gridwise): the same features, options and look, written for Solid. The version numbers are the Solid package's own. React's upgrade notes describe changes made before the Solid package existed, so they don't apply here.
+
+## What counts as the public API
+
+Anything the package exports: `DataGridProps`, the ref methods (`DataGridRef`), column `meta`, `GridConfig`, locale keys, CSS variables, `classNames` slots, the default shortcuts, and the headless `createDataGrid` instance. Internal module paths and markup structure (beyond roles and ARIA) are not.
+
+A minor release can add a locale key, which is a type error for a full translation typed as `GridLocale`. Build translations from the English one (`{ ...en, ...yours }`) or pass only the keys you change to `locale` (it accepts a partial), and new keys fall back to English.
+
+## Saved configs
+
+`GridConfig` carries a `schemaVersion`. When the grid reads an older config, from storage, a saved view, or an import, it upgrades it first, so stored layouts keep working across releases. Your own `configVersion` and `migrate` run after that, for changes to your columns.
+
+## Deprecations
+
+From 1.0, a renamed prop or value keeps working, marked `@deprecated` so your editor strikes it through, until the next major release. Each changelog entry lists what was renamed.
+
+## Coming from React
+
+Everything keeps its React name. What changes is only how you pass it:
+
+| `@gridwise/react` | `@gridwise/solid` |
+| --- | --- |
+| `const grid = useRef<DataGridRef<Row>>(null)`, `grid.current?.undo()` | `let grid!: DataGridRef<Row>`, `grid.undo()` |
+| `data={rows}` with `useState` | `data={rows()}` with `createSignal` |
+| `useDataGrid(options)` | `createDataGrid(() => options)` from `@gridwise/solid/headless` |
+| `useGridInfiniteQuery(options)` from `@gridwise/react/react-query` | `createGridInfiniteQuery(() => options)` from `@gridwise/solid/solid-query` |
+| `ReactNode`, `ComponentType` | `JSX.Element`, `Component` |
+
+## Differences from React
+
+- **Dragged items don't slide aside.** While a column header, a sidebar column or a group chip is dragged, the others stay put and the place where it will land is marked.
+- **Read cell values inside the JSX.** `cell: (c) => <b>{c.getValue()}</b>` updates in place. A cell that reads the value first and returns markup built from it gets a new element when the value changes.
+- **Inside your own `batch()`**, a ref method takes effect when the batch ends.
+
+Every deliberate difference is in [DECISIONS](https://github.com/normanaranez/solid-gridwise/blob/master/docs/DECISIONS.md), and the [parity inventory](https://github.com/normanaranez/solid-gridwise/blob/master/docs/FEATURE_PARITY.md) names the test behind each feature.
