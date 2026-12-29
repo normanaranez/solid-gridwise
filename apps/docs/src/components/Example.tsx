@@ -1,21 +1,19 @@
 import { lazy, Suspense, type Component } from 'solid-js';
+import { LiveExample } from './LiveExample';
 
 const modules = import.meta.glob<{ default: Component }>('../examples/*.tsx');
+const sources = import.meta.glob<string>('../examples/*.tsx', { query: '?raw', import: 'default', eager: true });
 
-/**
- * `<Example name="Pinning" />` renders examples/Pinning.tsx under a heading, which is what the e2e specs look for.
- * Phase 5 adds React's frame around it: the source, the settings and the theme.
- */
+/** `<Example name="Pinning" title="…" />` renders examples/Pinning.tsx with its source. The name never changes. */
 export function Example(props: { name: string; title?: string }) {
-  const load = modules[`../examples/${props.name}.tsx`];
-  if (!load) throw new Error(`Unknown example "${props.name}".`);
+  const path = `../examples/${props.name}.tsx`;
+  const load = modules[path];
+  if (!load) return <p class="text-rose-600">Unknown example “{props.name}”.</p>;
   const Live = lazy(load);
-  return (
-    <section>
-      <h2>{props.title ?? props.name}</h2>
-      <Suspense fallback={<p role="status">Loading example…</p>}>
-        <Live />
-      </Suspense>
-    </section>
+  const Preview = () => (
+    <Suspense fallback={<div class="h-40 animate-pulse rounded-xl bg-surface" role="status" aria-label="Loading example" />}>
+      <Live />
+    </Suspense>
   );
+  return <LiveExample title={props.title ?? props.name} file={`${props.name}.tsx`} component={Preview} source={sources[path] ?? ''} />;
 }

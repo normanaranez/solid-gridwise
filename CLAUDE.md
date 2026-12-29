@@ -6,7 +6,7 @@ How to work in this repo. Read it at the start of every session.
 
 `@gridwise/solid`: the SolidJS port of `@gridwise/react`, an AG Grid-style data grid on TanStack Table v9, TanStack Virtual, dnd-kit and Tailwind v4, with full feature parity. A pnpm monorepo, built and run like its siblings.
 
-**State:** the grid is complete (Phases 1–4): every prop, ref member and shortcut works as in React 4.15. Phase 5 (docs site, README) is next; until then a docs page holds only its title and examples. What is marked † doesn't exist yet.
+**State:** the grid is complete (Phases 1–4): every prop, ref member and shortcut works as in React 4.15. Phase 5 is under way: the docs shell and every page are done; the landing page, the README and `docs.yml` are next. What is marked † doesn't exist yet.
 
 | Path | What |
 | --- | --- |
@@ -173,5 +173,4 @@ Dated, one or two lines each. Add one when a test failed for a reason you didn't
 - 2026-12-24 (Svelte): dnd-kit starts a keyboard drag asynchronously. Assert a lift with `waitFor`, and wait as long before asserting that nothing lifted.
 - 2026-12-22 (Svelte): zsh doesn't split an unquoted `$VAR` into words. Loop with `while read -r`, and wrap a repeated command in a function.
 - 2026-12-29: Column widths commit at most once per 16 ms, each with an `onConfigChange` call. A test that counts those calls counts frames and fails on a slow runner; use fake timers and check undo steps.
-- 2026-12-29: until Phase 5 a docs page holds only its title and examples (S23). React's page text uses components that don't exist yet (`AdvancedBadge`), and one of them leaves the whole page blank.
 - 2026-12-29: when comparing with React's docs, give both grids the same width and line height first. Text width still differs until Phase 5, because React's site ships the Inter font.
