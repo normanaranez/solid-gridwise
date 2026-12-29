@@ -6,7 +6,7 @@ How to work in this repo. Read it at the start of every session.
 
 `@gridwise/solid`: the SolidJS port of `@gridwise/react`, an AG Grid-style data grid on TanStack Table v9, TanStack Virtual, dnd-kit and Tailwind v4, with full feature parity. A pnpm monorepo, built and run like its siblings.
 
-**State:** Phase 4 (interface) is under way: groups 4.1 (body, header, columns), 4.2 (sort, move, size, pin, rename) and 4.3 (filters) are done, 4.4 (selection) is next. Until a group is done, its props do nothing and its ref members are missing. What is marked † doesn't exist yet.
+**State:** Phase 4 (interface) is under way: groups 4.1 (body, header, columns), 4.2 (sort, move, size, pin, rename), 4.3 (filters) and 4.4 (selection, copying) are done, 4.5 (toolbar, sidebar, menus) is next. Until a group is done, its props do nothing and its ref members are missing. What is marked † doesn't exist yet.
 
 | Path | What |
 | --- | --- |
@@ -98,6 +98,7 @@ Allowed without asking, once Phase 0 is approved: commit, push, open the PR and 
   - An active filter highlights matches and splits the text: find the row by `textContent`.
   - The grid is a `treegrid` while grouped or with tree data, else a `grid`.
   - A popover refocuses one frame after it opens. Wait a frame before typing into it.
+  - The drag live region has the role `status`, so `getByRole('status')` finds more than a banner.
   - jsdom has no `getAnimations` or `IntersectionObserver`, which dnd-kit needs.
 - **Playwright:** a locator is resolved again after every change, so pin rows by `data-row-id`. `getByRole` matches part of a name: use `exact: true`.
 

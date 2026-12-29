@@ -1,12 +1,28 @@
-import { createComputed, createEffect, createMemo, createSignal, For, Match, on, onCleanup, onMount, Show, Switch, children, untrack, type JSX, type Ref } from 'solid-js';
+import { createComputed, createEffect, createMemo, createSignal, For, Match, mergeProps, on, onCleanup, onMount, Show, Switch, children, untrack, type JSX, type Ref } from 'solid-js';
 import { isServer } from 'solid-js/web';
 import type { RowData } from '@tanstack/solid-table';
-import type { Align, DataGridProps, DataGridRef, GridColumn, GridLocale } from './types';
+import type { Align, DataGridProps, DataGridRef, GridColumn, GridColumnDef, GridLocale } from './types';
 import type { TreeState } from './features/tree/useTreeData';
 import { action } from './core/action';
 import { createDataGrid } from './core/useDataGrid';
 import { isSystemColumn } from './core/columns';
-import { countVisible, defaultTheme, fitWidths, innerWidth, parseConfig, resolveTheme, themeToCssVars, TREE_COLUMN_ID, type NavigationKey } from '@gridwise/core';
+import {
+  countVisible,
+  defaultTheme,
+  fitWidths,
+  getCopyValue,
+  innerWidth,
+  isServerNode,
+  mergeBounds,
+  parseConfig,
+  rangeToMatrix,
+  resolveTheme,
+  themeToCssVars,
+  toTsv,
+  TREE_COLUMN_ID,
+  writeClipboard,
+  type NavigationKey,
+} from '@gridwise/core';
 import { ownElement } from './components/ownElement';
 import { GridUiContext, type ElementRef, type GridUiContextValue } from './components/GridContext';
 import type { ColumnLayout } from './components/layout';
@@ -18,6 +34,8 @@ import { Empty, ErrorState, Loading } from './components/Overlay/Overlays';
 import { useGridVirtualizer } from './features/virtual/useGridVirtualizer';
 import { toggleGroupRow } from './features/grouping/toggleGroup';
 import { useGridHotkeys } from './features/hotkeys/useGridHotkeys';
+import { createSelectionColumn } from './features/selection/SelectionColumn';
+import { SelectionSummary } from './features/selection/SelectionSummary';
 import { ColumnDndContext } from './features/dnd/HeaderDndContext';
 import { useStickyStacks } from './features/pinnedRows/useStickyStacks';
 import { LocaleProvider } from './features/i18n/LocaleProvider';
@@ -65,7 +83,18 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
 
   /* ------------------------------ grid model ----------------------------- */
 
-  const grid = createDataGrid<TData>(() => props);
+  const checkboxSelection = createMemo(() => {
+    const mode = props.selectionMode ?? 'none';
+    return mode !== 'none' && (props.checkboxSelection ?? mode === 'multiple');
+  });
+  // Still to come: the row drag column (4.12) and the detail panels' expand column (4.11).
+  const systemColumns = createMemo((): GridColumnDef<TData>[] => (checkboxSelection() ? [createSelectionColumn<TData>()] : []));
+  const options = mergeProps(props, {
+    get systemColumns() {
+      return systemColumns();
+    },
+  });
+  const grid = createDataGrid<TData>(() => options);
   const { table } = grid;
   const rows = () => grid.rows;
   const data = () => grid.data;
@@ -322,6 +351,60 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
     if (row && c) table.setFocusedCell(row.id, c);
   });
 
+  /* ------------------------------ clipboard ------------------------------ */
+
+  /**
+   * Data rows in display order: a collapsed group stands for every row inside it, and group rows
+   * and server placeholder rows are left out (they aren't data).
+   */
+  const dataRowsInOrder = () =>
+    table.getRowModel().rows.flatMap((r) => {
+      if (isServerNode(r.original)) return [];
+      if (!grid.isGroupRow(r)) return [r];
+      if (r.getIsExpanded()) return [];
+      return r.getLeafRows().filter((l) => !l.getIsGrouped() && !isServerNode(l.original));
+    });
+
+  /** The selected range, or else the selected rows, or else the focused cell, as tab-separated text. */
+  const selectionText = (withHeaders: boolean): string => {
+    const bounds = mergeBounds(table.getCellSelectionBounds());
+    if (bounds && table.getSelectedCellCount() > 1) {
+      const byIndex: string[] = [];
+      for (const [id, i] of Object.entries(table.getCellSelectionColumnIndexes())) byIndex[i] = id;
+      const modelRows = table.getRowModel().rows;
+      const ids: string[] = [];
+      for (let c = bounds.minColumnIndex; c <= bounds.maxColumnIndex; c++) {
+        const id = byIndex[c];
+        if (id && !isSystemColumn(id)) ids.push(id);
+      }
+      const matrix = rangeToMatrix(
+        { ...bounds, minColumnIndex: 0, maxColumnIndex: ids.length - 1 },
+        (r, c) => {
+          const row = modelRows[r];
+          const id = ids[c] as string;
+          return row ? getCopyValue(row.getValue(id), row.original, grid.getColumnInfo(id)?.meta) : '';
+        },
+        withHeaders ? (c) => grid.getLabel(ids[c] as string) : undefined,
+      );
+      return toTsv(matrix);
+    }
+    const selected = dataRowsInOrder().filter((r) => grid.selection.isSelected(r.id));
+    if (selected.length) {
+      const columns = navColumns().filter((c) => c.columnDef.meta?.exportable !== false);
+      const matrix: unknown[][] = selected.map((row) => columns.map((c) => getCopyValue(row.getValue(c.id), row.original, c.columnDef.meta)));
+      if (withHeaders) matrix.unshift(columns.map((c) => grid.getLabel(c.id)));
+      return toTsv(matrix);
+    }
+    const cell = table.getFocusedCell();
+    return cell ? toTsv([[getCopyValue(cell.getValue(), cell.row.original, cell.column.columnDef.meta)]]) : '';
+  };
+
+  const copySelection = action(async (withHeaders?: boolean): Promise<string> => {
+    const text = selectionText(withHeaders ?? props.copyHeaders ?? false);
+    if (text) await writeClipboard(text);
+    return text;
+  });
+
   /* ------------------------------- autosize ------------------------------ */
 
   const autosize = action((columnIds?: string[]) => {
@@ -407,11 +490,12 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
       grid.actions.setAlign(id, focusedHeader() && isGroup ? 'header' : 'cell', align);
     });
 
-  // Each later group adds its own: copy (4.4), search, sidebar and help (4.5), export (4.6), clear and fill
+  // Each later group adds its own: search, sidebar and help (4.5), export (4.6), clear and fill
   // (4.8).
   useGridHotkeys(rootRef, scrollRef, () => props.hotkeys, {
     navigate,
     actions: {
+      copy: () => void copySelection(),
       selectAll: action(() => table.selectAllCells()),
       toggleRowSelection: action(() => {
         const cell = table.getFocusedCell();
@@ -442,7 +526,7 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
   /* ------------------------------ ref API -------------------------------- */
 
   // Handed over while the grid is created, as Solid does with elements, so it is there in the app's `onMount` and
-  // effects (docs/DECISIONS.md S8). Still to come, each with its group: copySelection (4.4), openSidebar and
+  // effects (docs/DECISIONS.md S8). Still to come, each with its group: openSidebar and
   // openShortcuts (4.5), exportData (4.6), and the detail panels' setDetailExpanded, expandAll and collapseAll (4.11).
   const handOver = () => {
     const api: Partial<DataGridRef<TData>> = {
@@ -460,6 +544,7 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
       canRedo: action(() => grid.history.canRedo),
       getSelectedRows: action(() => grid.selection.selectedRows()),
       getSelectionState: action(() => grid.selection.state),
+      copySelection: () => copySelection(),
       clearSelection: action(() => grid.selection.clear()),
       selectAll: action((options) =>
         options?.acrossPages ? grid.selection.selectAllAcrossPages() : grid.selection.setRows(grid.allRowIds, true),
@@ -538,6 +623,20 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
     },
   };
 
+  const selectedIdCount = () => {
+    const { state } = grid.selection;
+    return state.mode === 'some' ? state.selectedIds.length : 0;
+  };
+  // Every loaded row is selected and the server has more: offer those too.
+  const offerAllPages = createMemo(
+    () =>
+      grid.selection.state.mode === 'some' &&
+      checkboxSelection() &&
+      props.selectionMode === 'multiple' &&
+      rows().length > 0 &&
+      (data().hasNextPage || (data().totalCount ?? 0) > rows().length) &&
+      rows().every((r) => grid.selection.isSelected(r.id)),
+  );
   const isInitialLoading = createMemo(() => data().status === 'loading' && rows().length === 0);
   const dataRowCount = () =>
     grid.pagination?.rowCount ?? (grid.tree || grid.serverGroups ? rows().length : (data().totalCount ?? rows().length));
@@ -576,6 +675,22 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
         >
           <ColumnDndContext axis="horizontal" onMove={(activeId, overId) => grid.actions.moveColumn(activeId, overId)} getLabel={grid.getLabel}>
           <FilterChips />
+          <Show when={offerAllPages()}>
+            <div role="status" class="flex items-center justify-center gap-2 border-b border-dg-border bg-dg-selected px-2 py-1 text-xs">
+              <span>{grid.locale.rowsSelected(selectedIdCount())}</span>
+              <button type="button" class="font-semibold text-dg-accent underline" onClick={() => grid.selection.selectAllAcrossPages()}>
+                {grid.locale.selectAllAcrossPages(data().totalCount)}
+              </button>
+            </div>
+          </Show>
+          <Show when={grid.selection.state.mode === 'all'}>
+            <div role="status" class="flex items-center justify-center gap-2 border-b border-dg-border bg-dg-selected px-2 py-1 text-xs">
+              <span>{grid.locale.allRowsSelected(grid.selection.count)}</span>
+              <button type="button" class="font-semibold text-dg-accent underline" onClick={() => grid.selection.clear()}>
+                {grid.locale.clearSelection}
+              </button>
+            </div>
+          </Show>
           <div class="flex min-h-0 flex-1">
             <div
               ref={scrollElement}
@@ -624,6 +739,9 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
                 ? grid.locale.rowsCount(grid.pagination.rowCount ?? rows().length, undefined)
                 : footerCount(grid.tree, rows().length, data().totalCount, grid.locale)}
             </span>
+            <Show when={props.showSelectionSummary}>
+              <SelectionSummary />
+            </Show>
             <span>
               {data().status === 'loadingMore' ? grid.locale.loadingMore : null}
               {grid.selection.count ? ` ${grid.locale.rowsSelected(grid.selection.count)}` : null}

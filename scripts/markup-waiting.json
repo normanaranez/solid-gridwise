@@ -1,9 +1,5 @@
 {
   "waiting": {
-    "4.4": [
-      "features/selection/SelectionColumn.tsx",
-      "features/selection/SelectionSummary.tsx"
-    ],
     "4.5": [
       "components/Header/HeaderMenu.tsx",
       "components/Menu/Menu.tsx",
