@@ -2914,7 +2914,7 @@ Shared: `columns.ts`, `mockApi.ts`, `toolbar.ts` (drift-tracked copies).
 | `.github/assets/tree-light.png` | taken from the Solid docs | 5 | ☑ |
 | `.github/labels.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
 | `.github/workflows/ci.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
-| `.github/workflows/docs.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 5 | ☐ |
+| `.github/workflows/docs.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 5 | ☑ checked with actionlint; first run after the merge |
 | `.github/workflows/labels.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
 | `.github/workflows/needs-repro.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
 | `.github/workflows/release.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
