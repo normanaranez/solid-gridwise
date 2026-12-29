@@ -2379,8 +2379,8 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 
 | File | Tests | Phase | Status |
 | --- | --- | --- | --- |
-| `e2e/a11y.spec.ts` | 2 | 5 | ◐ `/` in Phase 5 |
-| `e2e/brand.spec.ts` | 8 | 5 | ◐ the landing page test with the landing page |
+| `e2e/a11y.spec.ts` | 2 | 5 | ☑ |
+| `e2e/brand.spec.ts` | 8 | 5 | ☑ |
 | `e2e/cell-menu.spec.ts` | 2 | 4.5 | ☑ |
 | `e2e/column-colors.spec.ts` | 2 | 4.2 | ☑ |
 | `e2e/column-renaming.spec.ts` | 3 | 4.2 | ☑ |
@@ -2392,16 +2392,16 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 | `e2e/filter-conditions.spec.ts` | 1 | 4.3 | ☑ |
 | `e2e/fit-columns.spec.ts` | 1 | 4.2 | ☑ |
 | `e2e/fit-scrollbars.spec.ts` | 3 | 4.2 | ☑ |
-| `e2e/frameworks.spec.ts` | 4 | 5 | ◐ the landing page test with the landing page |
+| `e2e/frameworks.spec.ts` | 4 | 5 | ☑ |
 | `e2e/getting-started.spec.ts` | 1 | 5 | ☑ |
 | `e2e/grid-size.spec.ts` | 1 | 4.2 | ☑ |
 | `e2e/grid.spec.ts` | 19 | 4.1–4.15 | ☑ |
 | `e2e/grouping.spec.ts` | 8 | 4.9 | ☑ |
 | `e2e/header.spec.ts` | 2 | 5 | ☑ |
-| `e2e/install.spec.ts` | 2 | 5 | ◐ the landing page test with the landing page |
-| `e2e/landing.spec.ts` | 10 | 5 | ☐ |
+| `e2e/install.spec.ts` | 2 | 5 | ☑ |
+| `e2e/landing.spec.ts` | 10 | 5 | ☑ |
 | `e2e/master-detail.spec.ts` | 5 | 4.11 | ☑ |
-| `e2e/overview.spec.ts` | 5 | 5 | ☐ |
+| `e2e/overview.spec.ts` | 5 | 5 | ☑ |
 | `e2e/pagination.spec.ts` | 3 | 4.14 | ☑ |
 | `e2e/pinned-rows.spec.ts` | 3 | 4.13 | ☑ |
 | `e2e/row-drag.spec.ts` | 4 | 4.12 | ☑ |
@@ -2413,7 +2413,7 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 
 <details><summary><code>e2e/a11y.spec.ts</code> (2)</summary>
 
-- ◐ no axe violations on ${path} *(×n)* — all but `/`, which comes in Phase 5
+- ☑ no axe violations on ${path} *(×n)*
 - ☑ the cell editing page has no axe violations with an editor open and with an error
 
 </details>
@@ -2427,7 +2427,7 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 - ☑ site shell › the theme toggle cycles system, light and dark and remembers the choice
 - ☑ site shell › the favicon set is served
 - ☑ site shell › the footer links to GitHub, npm and both sponsor pages
-- ☐ visitors can ask for priority support by email
+- ☑ visitors can ask for priority support by email
 
 </details>
 
@@ -2516,7 +2516,7 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 
 - ☑ the header switches to the same page in another framework
 - ☑ the switcher is in the menu on small screens
-- ☐ the overview lists every supported framework with its package and docs
+- ☑ the overview lists every supported framework with its package and docs
 - ☑ getting started points Vue, Angular and Svelte users to their docs
 
 </details>
@@ -2580,22 +2580,22 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 <details><summary><code>e2e/install.spec.ts</code> (2)</summary>
 
 - ☑ install tabs show npm, pnpm, yarn and bun commands and copy the chosen one
-- ☐ the chosen package manager is remembered on other pages
+- ☑ the chosen package manager is remembered on other pages
 
 </details>
 
 <details><summary><code>e2e/landing.spec.ts</code> (10)</summary>
 
-- ☐ the hero has the headline, both calls to action and a live, sortable grid
-- ☐ the hero content is centred, not stuck to the left edge
-- ☐ the virtualization card keeps the DOM small with 100,000 rows
-- ☐ the performance showcase loads 100k rows and reports a render time
-- ☐ the comparison table and the sponsor links are present
-- ☐ the comparison table shows master-detail as included
-- ☐ the comparison table shows cell editing as included
-- ☐ the home page has no axe violations in ${scheme} mode *(×n)*
-- ☐ nothing on the home page overflows sideways at ${width}px *(×n)*
-- ☐ the sponsors section lists three empty tiers that invite sponsors
+- ☑ the hero has the headline, both calls to action and a live, sortable grid
+- ☑ the hero content is centred, not stuck to the left edge
+- ☑ the virtualization card keeps the DOM small with 100,000 rows
+- ☑ the performance showcase loads 100k rows and reports a render time
+- ☑ the comparison table and the sponsor links are present
+- ☑ the comparison table shows master-detail as included
+- ☑ the comparison table shows cell editing as included
+- ☑ the home page has no axe violations in ${scheme} mode *(×n)*
+- ☑ nothing on the home page overflows sideways at ${width}px *(×n)*
+- ☑ the sponsors section lists three empty tiers that invite sponsors
 
 </details>
 
@@ -2611,11 +2611,11 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 
 <details><summary><code>e2e/overview.spec.ts</code> (5)</summary>
 
-- ☐ the feature tour opens on a grouped, editable grid with every feature on
-- ☐ the feature tour switches grids with the arrow keys and mounts only the open tab
-- ☐ the feature tour's ${tab} tab has no axe violations *(×n)*
-- ☐ the Everything grid edits a cell inside an open group and keeps the edit
-- ☐ the Custom tab drives the grid from its own toolbar, with no built-in toolbar or sidebar buttons
+- ☑ the feature tour opens on a grouped, editable grid with every feature on
+- ☑ the feature tour switches grids with the arrow keys and mounts only the open tab
+- ☑ the feature tour's ${tab} tab has no axe violations *(×n)*
+- ☑ the Everything grid edits a cell inside an open group and keeps the edit
+- ☑ the Custom tab drives the grid from its own toolbar, with no built-in toolbar or sidebar buttons
 
 </details>
 
@@ -2693,7 +2693,7 @@ Same slug, title, order and headings. Phase 5, except that an example is written
 
 | # | Section | Slug | Title | Examples | Props tables | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Getting Started | `/` | Overview |  |  | ☐ |
+| 1 | Getting Started | `/` | Overview |  |  | ☑ `e2e/landing`, `e2e/overview` |
 | 2 | Getting Started | `/getting-started` | Getting Started | `BasicGrid`, `GridSize` |  | ☑ `e2e/docs-examples` |
 | 3 | Getting Started | `/playground` | Playground | `Playground` |  | ☑ `e2e/docs-examples` |
 | 4 | Features | `/features/sorting` | Sorting | `MultiSort` |  | ☑ `e2e/docs-examples` |
@@ -2776,10 +2776,10 @@ Rewritten in Solid at the same path, shown on the site as their own source.
 | `Headless` | `/headless` | ☑ |
 | `Hotkeys` | `/hotkeys` | ☑ |
 | `I18nRtl` | `/features/i18n-rtl` | ☑ |
-| `InfiniteReactQuery` → `InfiniteSolidQuery` | `/features/infinite-scroll` | ☐ |
+| `InfiniteReactQuery` → `InfiniteSolidQuery` | `/features/infinite-scroll` | ☑ `e2e/docs-examples` |
 | `InfiniteScroll` | `/features/infinite-scroll` | ☑ |
-| `KitchenSink` | landing, overview or playground components | ☐ |
-| `KitchenSinkServer` | landing, overview or playground components | ☐ |
+| `KitchenSink` | landing, overview or playground components | ☑ `e2e/overview` |
+| `KitchenSinkServer` | landing, overview or playground components | ☑ `e2e/overview` |
 | `MasterDetail` | `/advanced/master-detail` | ☑ |
 | `MasterDetailForm` | `/advanced/master-detail` | ☑ |
 | `MasterDetailSingle` | `/advanced/master-detail` | ☑ |
@@ -2790,7 +2790,7 @@ Rewritten in Solid at the same path, shown on the site as their own source.
 | `PinnedRows` | `/features/pinned-rows` | ☑ |
 | `Pinning` | `/features/pinning` | ☑ |
 | `Playground` | `/playground` | ☑ |
-| `QuickStart` | landing, overview or playground components | ☐ |
+| `QuickStart` | landing, overview or playground components | ☑ `e2e/landing` |
 | `Resizing` | `/features/resizing` | ☑ |
 | `RowDrag` | `/features/row-drag` | ☑ |
 | `RowEditing` | `/advanced/cell-editing` | ☑ |
@@ -2805,8 +2805,8 @@ Rewritten in Solid at the same path, shown on the site as their own source.
 | `SpreadsheetEditing` | `/advanced/cell-editing` | ☑ |
 | `Theming` | `/theming` | ☑ |
 | `ToolbarControls` | `/features/toolbar` | ☑ |
-| `TourCustom` | landing, overview or playground components | ☐ |
-| `TourTree` | landing, overview or playground components | ☐ |
+| `TourCustom` | landing, overview or playground components | ☑ `e2e/overview` |
+| `TourTree` | landing, overview or playground components | ☑ `e2e/overview` |
 | `TreeData` | `/features/tree-data` | ☑ |
 | `TreeDataOrgChart` | `/features/tree-data` | ☑ |
 | `TreeRowDrag` | `/features/row-drag` | ☑ |
@@ -2842,8 +2842,8 @@ Shared: `columns.ts`, `mockApi.ts`, `toolbar.ts` (drift-tracked copies).
 | `apps/docs/public/logo_with_name_dark.png` | Solid version, same path | 5 | ☑ |
 | `apps/docs/public/site.webmanifest` | copy | 5 | ☑ |
 | `apps/docs/scripts/generate-api.ts` | Solid version, same path | 5 | ☑ |
-| `apps/docs/scripts/make-icons.mjs` | Solid version, same path | 5 | ☐ |
-| `apps/docs/scripts/prerender.ts` | Solid version, same path | 5 | ☐ |
+| `apps/docs/scripts/make-icons.mjs` | Solid version, same path | 5 | ☑ not run: the icons are React's own files |
+| `apps/docs/scripts/prerender.ts` | Solid version, same path | 5 | ☑ run by hand: 47 pages, then the site started from them |
 | `apps/docs/scripts/seo-pages.ts` | Solid version, same path | 5 | ☑ |
 | `apps/docs/src/brand/frameworks.ts` | Solid version, same path | 5 | ☑ |
 | `apps/docs/src/brand/gridTheme.ts` | Solid version, same path | 5 | ☑ |
@@ -2858,24 +2858,24 @@ Shared: `columns.ts`, `mockApi.ts`, `toolbar.ts` (drift-tracked copies).
 | `apps/docs/src/components/OtherFrameworks.tsx` | Solid version, same path | 5 | ☑ |
 | `apps/docs/src/components/PropsTable.tsx` | Solid version, same path | 5 | ☑ |
 | `apps/docs/src/components/RepoLinks.tsx` | Solid version, same path | 5 | ☑ |
-| `apps/docs/src/components/landing/Bento.tsx` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/components/landing/CodeToResult.tsx` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/components/landing/Community.tsx` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/components/landing/Comparison.tsx` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/components/landing/Frameworks.tsx` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/components/landing/Hero.tsx` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/components/landing/LazyMount.tsx` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/components/landing/MiniDemos.tsx` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/components/landing/PerfShowcase.tsx` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/components/landing/Reveal.tsx` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/components/landing/Sponsors.tsx` | Solid version, same path | 5 | ☐ |
+| `apps/docs/src/components/landing/Bento.tsx` | Solid version, same path | 5 | ☑ `e2e/landing` |
+| `apps/docs/src/components/landing/CodeToResult.tsx` | Solid version, same path | 5 | ☑ `e2e/landing` |
+| `apps/docs/src/components/landing/Community.tsx` | Solid version, same path | 5 | ☑ `e2e/landing` |
+| `apps/docs/src/components/landing/Comparison.tsx` | Solid version, same path | 5 | ☑ `e2e/landing` |
+| `apps/docs/src/components/landing/Frameworks.tsx` | Solid version, same path | 5 | ☑ `e2e/landing` |
+| `apps/docs/src/components/landing/Hero.tsx` | Solid version, same path | 5 | ☑ `e2e/landing` |
+| `apps/docs/src/components/landing/LazyMount.tsx` | Solid version, same path | 5 | ☑ `e2e/landing` |
+| `apps/docs/src/components/landing/MiniDemos.tsx` | Solid version, same path | 5 | ☑ `e2e/landing` |
+| `apps/docs/src/components/landing/PerfShowcase.tsx` | Solid version, same path | 5 | ☑ `e2e/landing` |
+| `apps/docs/src/components/landing/Reveal.tsx` | Solid version, same path | 5 | ☑ `e2e/landing` |
+| `apps/docs/src/components/landing/Sponsors.tsx` | Solid version, same path | 5 | ☑ `e2e/landing` |
 | `apps/docs/src/components/mdxComponents.tsx` | Solid version, same path | 5 | ☑ |
-| `apps/docs/src/components/overview/FeatureTour.tsx` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/components/overview/LiveMarket.tsx` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/components/overview/Overview.tsx` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/components/overview/StyledShowcase.tsx` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/components/overview/market.ts` | Solid version, same path | 5 | ☐ |
-| `apps/docs/src/components/overview/overview.css` | copy | 5 | ☐ |
+| `apps/docs/src/components/overview/FeatureTour.tsx` | Solid version, same path | 5 | ☑ `e2e/overview`, `e2e/landing` |
+| `apps/docs/src/components/overview/LiveMarket.tsx` | Solid version, same path | 5 | ☑ `e2e/overview`, `e2e/landing` |
+| `apps/docs/src/components/overview/Overview.tsx` | Solid version, same path | 5 | ☑ `e2e/overview`, `e2e/landing` |
+| `apps/docs/src/components/overview/StyledShowcase.tsx` | Solid version, same path | 5 | ☑ `e2e/overview`, `e2e/landing` |
+| `apps/docs/src/components/overview/market.ts` | Solid version, same path | 5 | ☑ `e2e/overview`, `e2e/landing` |
+| `apps/docs/src/components/overview/overview.css` | copy | 5 | ☑ `e2e/overview`, `e2e/landing` |
 | `apps/docs/src/components/site/BrandLogo.tsx` | Solid version, same path | 5 | ☑ |
 | `apps/docs/src/components/site/ExampleSettings.tsx` | Solid version, same path | 5 | ☑ |
 | `apps/docs/src/components/site/FrameworkIcon.tsx` | Solid version, same path | 5 | ☑ |
@@ -2900,18 +2900,18 @@ Shared: `columns.ts`, `mockApi.ts`, `toolbar.ts` (drift-tracked copies).
 | `.github/ISSUE_TEMPLATE/config.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
 | `.github/ISSUE_TEMPLATE/feature_request.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
 | `.github/PULL_REQUEST_TEMPLATE.md` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
-| `.github/assets/compare-dark.png` | Solid version, same path | 5 | ☐ |
-| `.github/assets/compare-light.png` | Solid version, same path | 5 | ☐ |
-| `.github/assets/ledger-dark.png` | Solid version, same path | 5 | ☐ |
-| `.github/assets/ledger-light.png` | Solid version, same path | 5 | ☐ |
-| `.github/assets/live-dark.gif` | recorded again from the Solid grid | 5 | ☐ |
-| `.github/assets/live-light.gif` | recorded again from the Solid grid | 5 | ☐ |
-| `.github/assets/team-dark.png` | Solid version, same path | 5 | ☐ |
-| `.github/assets/team-light.png` | Solid version, same path | 5 | ☐ |
-| `.github/assets/tour-dark.gif` | recorded again from the Solid grid | 5 | ☐ |
-| `.github/assets/tour-light.gif` | recorded again from the Solid grid | 5 | ☐ |
-| `.github/assets/tree-dark.png` | Solid version, same path | 5 | ☐ |
-| `.github/assets/tree-light.png` | Solid version, same path | 5 | ☐ |
+| `.github/assets/compare-dark.png` | taken from the Solid docs | 5 | ☑ |
+| `.github/assets/compare-light.png` | taken from the Solid docs | 5 | ☑ |
+| `.github/assets/ledger-dark.png` | taken from the Solid docs | 5 | ☑ |
+| `.github/assets/ledger-light.png` | taken from the Solid docs | 5 | ☑ |
+| `.github/assets/live-dark.gif` | recorded again from the Solid grid | 5 | ☑ |
+| `.github/assets/live-light.gif` | recorded again from the Solid grid | 5 | ☑ |
+| `.github/assets/team-dark.png` | taken from the Solid docs | 5 | ☑ |
+| `.github/assets/team-light.png` | taken from the Solid docs | 5 | ☑ |
+| `.github/assets/tour-dark.gif` | recorded again from the Solid grid | 5 | ☑ |
+| `.github/assets/tour-light.gif` | recorded again from the Solid grid | 5 | ☑ |
+| `.github/assets/tree-dark.png` | taken from the Solid docs | 5 | ☑ |
+| `.github/assets/tree-light.png` | taken from the Solid docs | 5 | ☑ |
 | `.github/labels.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
 | `.github/workflows/ci.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 1 | ☑ |
 | `.github/workflows/docs.yml` | from `vue-gridwise` (`needs-repro.yml` from Svelte) | 5 | ☐ |
@@ -2930,11 +2930,11 @@ Shared: `columns.ts`, `mockApi.ts`, `toolbar.ts` (drift-tracked copies).
 
 | Site item | Phase | Status |
 | --- | --- | --- |
-| README with exactly React's 12 headings | 5 | ☐ |
-| Framework switcher with Solid as the current framework | 5 | ☐ |
-| Prerendered HTML, sitemap, 404 page, canonical links | 5 | ☐ |
-| Search, table of contents, copy buttons, light and dark | 5 | ☐ |
-| Playground with a generator that writes Solid code | 5 | ☐ |
+| README with exactly React's 12 headings | 5 | ☑ |
+| Framework switcher with Solid as the current framework | 5 | ☑ `e2e/frameworks` |
+| Prerendered HTML, sitemap, 404 page, canonical links | 5 | ☑ `e2e/seo` |
+| Search, table of contents, copy buttons, light and dark | 5 | ☑ `e2e/docs-shell`, `e2e/brand`, `e2e/install` |
+| Playground with a generator that writes Solid code | 5 | ☑ `e2e/docs-examples` |
 | Benchmark page and `bench/run.ts` budgets | 6 | ☐ |
 | Repro template (StackBlitz) | 1, 6 | ☐ |
 | `docs.yml` deploy (needs the owner's yes) | 5 | ☐ |

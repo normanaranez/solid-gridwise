@@ -68,7 +68,7 @@ export function FrameworkIcon(props: { id: FrameworkId; size?: number }) {
   const mark = () => MARKS[props.id];
   const size = () => props.size ?? 16;
   return (
-    <svg viewBox={mark().viewBox} width={size()} height={size()} aria-hidden class="shrink-0">
+    <svg viewBox={mark().viewBox} width={size()} height={size()} aria-hidden="true" class="shrink-0">
       {mark().body()}
     </svg>
   );
