@@ -1,0 +1,142 @@
+# CLAUDE.md
+
+How to work in this repo. Read it at the start of every session.
+
+## The project
+
+`@gridwise/solid`: the SolidJS port of `@gridwise/react`, an AG Grid-style data grid on TanStack Table v9, TanStack Virtual, dnd-kit and Tailwind v4, with full feature parity. A pnpm monorepo, built and run like its siblings.
+
+**State:** Phase 0 (audit and design). Paths and commands marked † arrive with Phase 1.
+
+| Path | What |
+| --- | --- |
+| `packages/datagrid/` † | The published library |
+| `packages/datagrid/src/types.ts` † | Public props and types. **Any change here is a public API change** |
+| `packages/datagrid/src/core/useDataGrid.ts` † | All grid logic without markup (`createDataGrid`, also the headless entry) |
+| `packages/datagrid/src/DataGrid.tsx` † | The styled component: layout, keyboard navigation, export, ref |
+| `packages/datagrid/src/features/<area>/` † | One folder per feature, as in React |
+| `packages/datagrid/tests/{unit,components,contracts,ssr,types,pack}` † | Vitest; `contracts/` pins what we rely on in the official Solid libraries |
+| `apps/docs/` † | Docs site: Vite, Solid Router, MDX. Not SolidStart |
+| `apps/docs/src/examples/*.tsx` † | Live examples, shown on the site as their own source |
+| `examples/repro-template/` † | App for bug reports |
+| `e2e/` † | Playwright |
+| `scripts/` † | Drift check, test-twin check |
+| `docs/FEATURE_PARITY.md` | What React has and where it is here. Keep the statuses true |
+| `docs/DECISIONS.md` | Dependency choices, design decisions, differences from React |
+| `docs/superpowers/{specs,plans}/` | Design and phase plan |
+
+| Sibling | Use |
+| --- | --- |
+| `../react-gridwise` | **What** the grid does, at commit `460aa07` (4.15.0). Read it with `git show 460aa07:<path>`; its working tree may be newer |
+| `../core-gridwise` | `@gridwise/core`: the framework-free logic all grids share |
+| `../svelte-gridwise` | **How** to port to fine-grained reactivity |
+| `../vue-gridwise` | Repo tooling, workflows, docs site, the newer dnd-kit API |
+| `../angular-gridwise` | Only when the others don't answer |
+
+The product is **GridWise**, the package `@gridwise/solid`, the component `<DataGrid>`. Repo `github.com/normanaranez/solid-gridwise`, docs `https://normanaranez.github.io/solid-gridwise/`. Default branch `master`.
+
+## Rules (always)
+
+1. **Ask before changing the public API** beyond what the brief decided: anything exported, `DataGridRef` members, column `meta`, `GridConfig`, locale keys, CSS variables, `classNames` slots, default hotkeys, callback arguments. Show the signature and an example, and wait for a yes.
+2. **Parity is the product.** React decides what the grid does and wins when the ports disagree. Never drop or simplify something silently: mark it `⛔` with the reason and go on with the rest.
+3. **Tests first.** Write the test, see it fail for the right reason, then the code. Every bug fix has a test that fails without it. Never delete, skip or loosen a test to get it to pass.
+4. **Every React test has a Solid twin** with the same file name, title and assertions, or a written reason why not.
+5. **"Passing" means you ran it** on the final code, in this session, and read the output.
+6. **Tick a parity row only when a test covers it,** and name the test. Every deliberate difference gets an entry in `DECISIONS.md`.
+7. **Official Solid libraries only:** `@tanstack/solid-*` and `@dnd-kit/solid`, at the versions in `DECISIONS.md`. Read the installed `.d.ts` before use, not memory. Close a gap with a thin wrapper. If that can't match React, stop and tell the user. Never swap the library.
+8. **Framework-free logic belongs in `@gridwise/core`.** Never copy its source or write a second version of something it exports. If shared logic has to change, change core first, following its `CLAUDE.md`; all grids must pass against the change before core is released. Never commit a `file:` or `link:` dependency.
+9. **Sibling repos are read-only** until Phase 7, except core under rule 8.
+10. **No Claude attribution** in commits or PRs: no `Co-Authored-By: Claude`, no "Generated with Claude Code".
+11. **Secrets:** never ask for, read or store an npm token or any other. The user adds `NPM_TOKEN`. If a push fails on authentication, say so.
+12. **Never force-push.** Never push to `master`; everything goes through a PR.
+13. **Record what you learn** under [Lessons learned](#lessons-learned), in the same change.
+
+## What needs the user's yes
+
+- Merging the Phase 0 PR.
+- Any npm publish, which includes merging a Version Packages PR. `"private": true` stays until the first release is approved.
+- Merging the PR that adds `docs.yml`: it makes the docs site public.
+- Merging the Phase 7 PRs in the sibling repos.
+- Any public API that differs from React's beyond the brief.
+
+Allowed without asking, once Phase 0 is approved: commit, push, open the PR and squash-merge each finished phase or feature group, then start the next. Solid-side design questions are yours to decide; record them in `DECISIONS.md` and tell the user.
+
+## Branches and releases
+
+- Branch from `master` (`feat/<name>`), PR into `master`. There is no `develop`.
+- Before a merge, the full check and the browser tests have run on the final code, and CI is green.
+- Conventional Commits: `type(scope): lower-case summary`. Changesets for anything users notice.
+- GitHub Actions can't open PRs here. After `release.yml` pushes `changeset-release/master`, open the PR by hand: `gh pr create --head changeset-release/master --title "chore: version packages"`. Merging it publishes to npm.
+
+## Commands †
+
+| Command | When |
+| --- | --- |
+| `pnpm dev` | Docs site with the live library |
+| `pnpm --filter @gridwise/solid exec vitest run [file]` | Library tests; name a file while working |
+| `pnpm lint` · `pnpm typecheck` · `pnpm test` · `pnpm build` | Whole repo |
+| `pnpm --filter @gridwise/solid size` | Bundle sizes against the budgets |
+| `pnpm --filter @gridwise/solid bench` | Headless benchmark |
+| `pnpm --filter @gridwise/solid test:pack` | Packs the library and installs it in a new Vite app and a new SolidStart app. After `pnpm build` |
+| `pnpm check:drift` | Copied files and class names still match React at the pin; `--write` records patches |
+| `pnpm check:twins` | Every React test title has its twin |
+| `pnpm test:e2e:docker [spec…]` | Playwright in CI's image. Not `pnpm test:e2e` |
+| `pnpm changeset` | Add a changeset |
+
+**Full check (definition of done):** lint, typecheck, build, test, size, bench, `test:pack`, `check:drift`, `check:twins`. Then `test:e2e:docker` when the interface, keyboard, focus, layout, ARIA or docs changed. Build comes before test and `test:pack`, which read `dist/`. The rest can run in parallel.
+
+## Testing standards
+
+- **Test through the public surface:** render `<DataGrid>`, act like a user, assert on roles, names, text, ARIA and callback arguments. Unit-test pure modules directly.
+- **`rerender` doesn't exist in Solid.** A twin gets its props from a signal through the shared helper. Assertions stay React's.
+- **Server data:** fake `fetchPage` and `fetchGroups` with `vi.fn`. For ordering bugs, hold promises open and resolve them out of order.
+- **Real drags, scrolling, focus and layout** belong in `e2e/`.
+- **Flaky means broken.** Run a new async test three times before calling it green.
+- **jsdom, learned in the sibling repos:**
+  - `fireEvent.click` doesn't focus a cell. Use `mouseDown` and `mouseUp`, then send keys to the grid element.
+  - Focus moves in `requestAnimationFrame`, so assert it inside `waitFor`.
+  - An active filter highlights matches and splits the text: find the row by `textContent`.
+  - The grid is a `treegrid` while grouped or with tree data, else a `grid`.
+  - A popover refocuses one frame after it opens. Wait a frame before typing into it.
+  - jsdom has no `getAnimations` or `IntersectionObserver`, which dnd-kit needs.
+- **Playwright:** a locator is resolved again after every change, so pin rows by `data-row-id`. `getByRole` matches part of a name: use `exact: true`.
+
+## Code conventions
+
+- TypeScript strict. No `any` in the public API. `TData` stays generic, also in the built `.d.ts`.
+- Same path, file name, class strings, `data-dg-*` attributes and CSS variables as React.
+- **Components run once.** Never destructure props. Use `mergeProps` for defaults and `splitProps` to divide.
+- **Derive with `createMemo`.** `createEffect` is for the DOM, timers, storage, network and app callbacks, with `onCleanup`. Before porting a `useEffect`, ask whether it is really derived state or an event handler.
+- **Accessors in, getters out.** Reactive options come in as `() => options`. Returned objects have getters for values and stable methods.
+- **Actions** run in `untrack`, and in `batch` when they write several signals.
+- **Rows** live in signals, never in a store. Per-row work is O(1).
+- **Key by id.** Render rows and cells from id strings, never `<For>` over row, cell or virtual-item objects.
+- **Table options** go through `core/createGridTable.ts`, never `createTable` directly (S5).
+- **Element props** (`emptyState`, `loadingState`) are getters that make new DOM on each read: read them once.
+- **Events:** `on:` where a handler must stop or precede another. `onInput` for typing, `onFocusIn` and `onFocusOut` for bubbling focus. Never `stopPropagation` to keep a shortcut in its grid; check the target.
+- **Styles:** CSS property names (`background-color`), and units on every length.
+- **Snapshots:** React handlers see the last render. Take the old value first where it matters.
+- **Server:** no DOM, storage or fetch while rendering. Browser-only values wait for `onMount`.
+- Every text comes from the locale, accessible names too.
+- New behaviour is opt-in, and a feature that is off renders nothing.
+- Comments say why. Keep React's JSDoc in `types.ts`: the docs tables are made from it.
+
+## How a feature is built
+
+1. **Read** React's code, tests and docs page at the pin, then how Svelte did it. List the behaviours and edge cases.
+2. **Write the twins** and see them fail for the right reason.
+3. **Write the code.**
+4. **Run the full check** and read the output. Fix causes, not symptoms.
+5. **Compare with React again:** defaults, disabled states, keyboard, ARIA, RTL, cleanup.
+6. **Record** parity rows, decisions and lessons.
+
+## Lessons learned
+
+Dated, one or two lines each. Add one when a test failed for a reason you didn't expect, a tool surprised you, CI broke, or the user corrected you. Merge duplicates and delete what no longer applies. Skim before starting work.
+
+- 2026-12-29: `@tanstack/solid-table` 9.3.8 merges its previous options in twice on every state change. Reading an option that is `undefined` doubles in cost each time: 4 ms after 16 changes, 622 ms after 24. Always use the wrapper (S5).
+- 2026-12-29: `DragDropManager` is exported by `@dnd-kit/dom`, not `@dnd-kit/solid`.
+- 2026-12-29: TypeScript 7 has no JavaScript API. Scripts that need the compiler use the `typescript5` alias, as React's docs do.
+- 2026-12-29: Plain Node picks Solid's server build. A script that needs reactivity runs with `node --conditions=browser`.
+- 2026-12-24 (Svelte): dnd-kit starts a keyboard drag asynchronously. Assert a lift with `waitFor`, and wait as long before asserting that nothing lifted.
+- 2026-12-22 (Svelte): zsh doesn't split an unquoted `$VAR` into words. Loop with `while read -r`.

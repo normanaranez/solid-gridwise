@@ -1,0 +1,238 @@
+# solid-gridwise: decisions
+
+Every dependency choice, every design decision, and every deliberate difference from `@gridwise/react` 4.15.0 (commit `460aa07`).
+
+React decides **what** the grid does. An entry here says **how** Solid does it, or why something differs. "Difference" lines say what an app can notice.
+
+**Evidence.** *Probed* means a throwaway script ran against the published package on 2026-12-29. *Read* means it comes from the package's source or types. *Spike* means Phase 1 has to prove it with a test that stays in the repo; until then it is a plan, not a fact.
+
+| # | Decision | Evidence |
+| --- | --- | --- |
+| [S1](#s1) | `createDataGrid(() => options)` returns one stable object with live members | Read |
+| [S2](#s2) | Solid 1 only: `solid-js` `^1.9.5` | Probed |
+| [S3](#s3) | Three builds: JSX kept, browser, server | Spike |
+| [S4](#s4) | Official adapters at the brief's versions | Probed |
+| [S5](#s5) | The table gets one options object that never grows | Probed |
+| [S6](#s6) | Rows and cells are keyed by id | Spike |
+| [S7](#s7) | Custom cells re-run without being recreated | Spike |
+| [S8](#s8) | The ref is Solid's `ref` prop | Read |
+| [S9](#s9) | Native listeners where order matters | Read |
+| [S10](#s10) | Element props are read once | Read |
+| [S11](#s11) | Portals mount inside the grid root | Spike |
+| [S12](#s12) | Drag and drop on `@dnd-kit/solid`; siblings don't slide | Spike |
+| [S13](#s13) | Hotkeys on 0.25.3 with contract tests | Probed |
+| [S14](#s14) | Pacer flushes the config save on unmount | Read |
+| [S15](#s15) | Virtualizer wrapper | Spike |
+| [S16](#s16) | Snapshots where React sees the last render | Read |
+| [S17](#s17) | Controlled inputs are written back | Read |
+| [S18](#s18) | Server rendering and hydration | Probed, spike |
+| [S19](#s19) | One error boundary per cell | Spike |
+| [S20](#s20) | Docs: Vite, Solid Router, MDX | Spike |
+| [S21](#s21) | A script checks the test twins | Plan |
+| [S22](#s22) | Drift check and markup recording | Plan |
+| [S23](#s23) | Each feature group brings its e2e spec | Plan |
+| [S24](#s24) | React's oddities are kept | Read |
+| [S25](#s25) | File names | Plan |
+| [S26](#s26) | Size budgets come from measurement | Plan |
+| [S27](#s27) | First release version | Open until Phase 6 |
+
+## Public API
+
+<a id="s1"></a>
+### S1. `createDataGrid(() => options)`
+
+The brief names it and asks for an accessor. The accessor is wrapped in a memo once; each option is then read where it is used, so changing one option re-runs only what depends on it. It returns one object for the life of the grid: value members are getters, methods are stable. `createGridInfiniteQuery(() => options)` works the same way.
+
+Type names stay React's (`UseDataGridOptions`, `UseGridInfiniteQueryOptions`), as in Vue and Svelte, so types and docs match across the family.
+
+**Difference:** destructuring a value member (`const { rows } = grid`) reads it once. This is normal in Solid and goes in the headless page.
+
+<a id="s8"></a>
+### S8. The ref
+
+`ref?: Ref<DataGridRef<TData>>`, either `let grid!: DataGridRef<Row>` or a callback. It is set on the client only, once, when the grid mounts. Members keep React's names and signatures.
+
+React's ref actions use `flushSync` so their effect is visible at once. Solid applies signal writes immediately outside a batch, so the wrapper only needs `untrack` (an app effect that calls an action must not subscribe to what the action reads).
+
+**Difference:** inside an app's own `batch()`, an action takes effect when the batch ends.
+
+<a id="s10"></a>
+### S10. Element props are read once
+
+In Solid a prop such as `emptyState={<Empty />}` is a getter that creates new DOM each time it is read. `emptyState` and `loadingState` go through `children()`, and presence checks never read the element a second time. Render props (`toolbar`, `renderDetail`, `errorState`) are functions, as in React.
+
+<a id="s24"></a>
+### S24. React's oddities are kept
+
+`./headless` exports `isColumnFilterValue`, `isFilterEmpty`, `toDayKey` and `toText` with `export type`, so they are functions an app can name but not call. It looks like a mistake in React. The port copies it, because the brief says React wins and a fix belongs in React first. Reported to the owner in the Phase 0 PR.
+
+## Dependencies
+
+<a id="s2"></a>
+### S2. Solid 1 only
+
+Checked on 2026-12-29: `@tanstack/solid-virtual` and `@dnd-kit/solid` have no stable release for Solid 2, so the grid targets Solid 1. The highest floor among the runtime dependencies is `@tanstack/solid-pacer`'s `>=1.9.5`, so the peer range is `^1.9.5`. Solid 2 is a later major version.
+
+<a id="s4"></a>
+### S4. Official adapters
+
+| Package | Version | Range in `package.json` |
+| --- | --- | --- |
+| `@gridwise/core` | 0.10.0 | `^0.10.0` |
+| `@tanstack/solid-table` | 9.3.8 | `^9.3.8` |
+| `@tanstack/solid-virtual` | 3.14.5 | `^3.14.5` |
+| `@tanstack/solid-pacer` | 0.25.0 | `^0.25.0` |
+| `@tanstack/solid-hotkeys` | 0.25.3 | `0.25.3`, exact: 0.26 needs Solid 2 |
+| `@dnd-kit/solid`, `dom`, `abstract`, `state`, `helpers` as needed | 0.5.4 | `0.5.4`, exact and all equal |
+| `@tanstack/solid-query` | 5.109.0 | optional peer `>=5` |
+
+A trial install of all of them gave one copy each of `solid-js`, table-core, pacer, hotkeys and dnd-kit. All of them import and render on the server (S18).
+
+`vite-plugin-solid` 2.11.17 lists `@testing-library/jest-dom` up to version 7 as an optional peer; React's repo uses 8. This is a development dependency only. The scaffold uses 7 unless a twin test needs 8.
+
+<a id="s5"></a>
+### S5. The table's options object
+
+**Problem, probed.** On every state change `createTable` 9.3.8 merges the previous options into the new ones, and the default merge includes the previous options twice. Any option that is present but `undefined` is then looked up in every older copy, so one read doubles in cost with each update:
+
+| State changes so far | One read of an `undefined` option, stock | With the wrapper |
+| --- | --- | --- |
+| 16 | 4 ms | 0 ms |
+| 20 | 41 ms | 0 ms |
+| 24 | 622 ms | 0 ms |
+| 100 | the script (20 reads and one data change) was stopped after 50 s | not measured |
+| 2,000 | not measured | 0 ms |
+
+It also keeps about 3 KB per change. A grid passes many options that are often `undefined`, so about thirty state changes, such as sorts or selections, would freeze the page.
+
+**Decision.** A small wrapper, `core/createGridTable.ts`, passes the adapter's own `mergeOptions` option and returns the first merged object every time. Its members are getters, so new data, columns and state still arrive (probed: sorting, new rows and new columns after 4,000 changes). The library is not patched. A contract test holds both the correct behaviour and the flat cost.
+
+<a id="s13"></a>
+### S13. Hotkeys 0.25.3
+
+It runs `@tanstack/hotkeys` 0.33.1, older than React's 0.47. Probed in jsdom, all as the grid needs: two grids answer only their own keys; a nested grid's key reaches only the nested grid; keys in inputs are ignored; modifiers match exactly; `Shift+/` works; turning shortcuts off and on, and disposal; key names for Windows and macOS are the same as 0.47's for the seven combinations tried.
+
+`enabled` takes a value, not a getter, so options go in through the adapter's accessor. The contract tests cover the list above plus a key the nested grid does *not* use, detail panels and every default shortcut's display text.
+
+<a id="s14"></a>
+### S14. Pacer
+
+`createThrottler` and `createDebouncer`, with the wait each React file uses: resizing 16 ms, the end-of-list check 100 ms, `onColumnSizingChange` and the sidebar's column search 200 ms, the floating filters 250 ms, saving the layout 300 ms. They cancel when their owner is disposed. A layout save must not be lost, so it flushes in `onUnmount`, as React does since 4.8.0.
+
+## Rendering
+
+<a id="s6"></a>
+### S6. Keyed by id
+
+`<For>` compares by reference, and TanStack makes new row objects whenever the data, sort or filters change. Rendering rows with `<For each={rows}>` would rebuild the DOM and close an open editor. Rows and cells are rendered from a memo of **id strings**; each row then looks up its current row object by id. The same applies to virtual items, which the adapter updates by index, not by key.
+
+<a id="s7"></a>
+### S7. Custom cells
+
+React calls a column's `cell` function again on every render and keeps its DOM. The adapter's `FlexRender` recreates the cell when the context object changes, which would lose focus and state inside custom cells.
+
+The grid calls the column's `cell` once per cell in a tracked scope, with one context object whose members are getters. A cell that returns JSX updates in place. A cell that reads values in its body (`cell: (c) => { const v = c.getValue(); … }`) runs again when those values change, and only then.
+
+**Difference:** such a cell body gets new DOM when its value changes. React would keep the element. The docs say to read values inside the JSX.
+
+The spike compares both kinds of cell under sorting, new data and editing, and on the server. If it can't hold, the fallback is `FlexRender` inside id-keyed cells.
+
+<a id="s9"></a>
+### S9. Events
+
+Solid's `onClick`, `onKeyDown` and `onPointerDown` are handled at the document, after every native listener on the way up. The grid uses `on:` listeners wherever a handler has to stop, or run before, another one: the resize handle, the row grip, editors, and the header's keys. Elsewhere it uses the normal form. React's `onChange` on inputs is `onInput`; bubbling `onFocus` and `onBlur` are `onFocusIn` and `onFocusOut`.
+
+<a id="s11"></a>
+### S11. Portals
+
+`<Portal mount={gridPortal}>` into an element inside the grid root, so theme variables apply. Solid passes delegated events from a portal to its component parents, as React does. `Portal` adds a wrapper `div`, which React doesn't; it must carry no role or layout, and the markup recording allows for it.
+
+<a id="s16"></a>
+### S16. "Last render" values
+
+React's handlers see the values of the last render. Solid reads are live, so a handler that writes and then reads gets the new value. One place is certain: where focus moves after an edit commits. Vue read the rows live there, and focus jumped to the first row because the edited row had already been filtered out. That handler takes a snapshot first. Each port of a React handler that writes and then reads is checked for the same problem. Actions run in `untrack`.
+
+An editor removed from the page fires `focusout`. It must not commit.
+
+<a id="s17"></a>
+### S17. Controlled inputs
+
+React puts an input's old text or checkbox state back when the app doesn't accept a change. Solid doesn't, because the signal didn't change. The grid writes the value back after its handler runs. A `<select>`'s value is set after its options exist.
+
+<a id="s19"></a>
+### S19. Cell errors
+
+One `<ErrorBoundary>` per cell shows the error mark and calls `onRenderError` once per error. It resets when the cell's value or column changes, not on every update.
+
+<a id="s12"></a>
+### S12. Drag and drop
+
+`@dnd-kit/solid`, the newer dnd-kit API that Vue and Svelte use. React is on the older `@dnd-kit/core`.
+
+- Kept: 6 px before a pointer drag starts, Space to lift, arrows to move, Escape to cancel, axis locks, drops only among siblings, and React's announcements, from the locale, in the grid's own live region. Enter always sorts.
+- `OptimisticSortingPlugin` stays off: it moves elements that Solid owns.
+
+**Difference:** neighbouring headers don't slide aside during a drag. The drop place is marked instead. Vue and Svelte do the same.
+
+The drag spike runs in a real browser, by mouse and by keyboard. It also checks that the sensors are in place before the first header binds to them, which failed in Svelte.
+
+<a id="s15"></a>
+### S15. Virtualizer
+
+`createVirtualizer` with `count`, sizes and the scroll element passed as getters, inside `useGridVirtualizer.ts`. Its items come from a store that is updated by index, so rows use the ids from S6. On the server it renders the first window from `initialRect` (probed).
+
+<a id="s18"></a>
+### S18. Server rendering
+
+Probed: table, virtualizer, pacer, hotkeys, the drag provider, sortables and the overlay all import in plain Node and render to a string. Stored layouts, measured sizes and platform key names wait for `onMount`, so the first client render equals the server's. The spike hydrates a real grid in a browser and fails on any Solid hydration warning or any difference in the HTML.
+
+## Package and docs
+
+<a id="s3"></a>
+### S3. Package output
+
+| Condition | Gets |
+| --- | --- |
+| `types` | declarations, with `TData` generic |
+| `solid` | ES modules with JSX kept, for apps that use `vite-plugin-solid` or SolidStart |
+| `node`, `worker`, `deno` | compiled for server rendering |
+| `browser`, `import`, `default` | compiled for the browser, hydratable |
+
+`test:pack` installs the packed file in a new Vite app and a new SolidStart app, type-checks both with `skipLibCheck: false`, builds them, and loads them. `solid-js` and the adapters stay external in every build: two copies of Solid would break reactivity.
+
+<a id="s20"></a>
+### S20. Docs site
+
+Vite, `@solidjs/router` 1.0.3 and MDX through `@mdx-js/rollup` with JSX kept, compiled by `vite-plugin-solid`. Prerendered with Chromium, as React's and Vue's sites are.
+
+<a id="s26"></a>
+### S26. Size budgets
+
+React's rule: measure, round up to a whole kB, add 1 kB. React's own budgets are 134 kB, 48 kB and 4.5 kB. Set in Phase 6, with a temporary budget from the Phase 1 measurement so that growth is visible.
+
+<a id="s27"></a>
+### S27. First release version
+
+Open. `private: true` stays until the owner approves the first release in Phase 6, and the version is chosen then.
+
+## Keeping parity
+
+<a id="s21"></a>
+### S21. Test twins are checked by a script
+
+`pnpm check:twins` reads the test titles from React at the pinned commit and fails when a title has no twin in the same-named file, unless `scripts/test-twins.json` gives the reason. Files of later phases are listed there as waiting, and the list must be empty before Phase 6 ends. It can't judge assertions; review does that.
+
+<a id="s22"></a>
+### S22. Drift check and markup recording
+
+Vue's `check-core-drift.mjs` with Svelte's markup recording. Copied files must equal React's at the pin after `@tanstack/react-table` → `@tanstack/solid-table`, apart from recorded patches. Class names and data attributes are compared file by file.
+
+<a id="s23"></a>
+### S23. E2e specs arrive with their feature
+
+React's e2e tests drive the docs examples. Each Phase 4 group therefore writes the examples it needs, on plain pages at React's addresses, and its e2e specs. Phase 5 adds the text around them. Real drags, scrolling and focus are then tested when the feature is built, not weeks later.
+
+<a id="s25"></a>
+### S25. File names
+
+Same path and name as React, including `useX.ts` for internal hooks. Only what users see changes: `createDataGrid`, `createGridInfiniteQuery` and `solidQuery.ts`.
