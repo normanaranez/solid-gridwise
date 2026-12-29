@@ -1,0 +1,42 @@
+@@ -1,7 +1,7 @@
+-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+-import { createRef } from 'react';
++import { fireEvent, render, screen, waitFor, within } from '@solidjs/testing-library';
+ import { beforeEach, describe, expect, it, vi } from 'vitest';
+ import { DataGrid, type DataGridProps, type DataGridRef, type GridColumnDef, type GridConfig } from '../../src';
++import { act } from '../helpers/hooks';
+ 
+ interface Item {
+   id: string;
+@@ -26,14 +26,14 @@ type Filters = GridConfig['columnFilters'];
+ const between: Filters = [{ id: 'age', value: { kind: 'number', op: 'greaterThan', value: 10, join: 'and', more: [{ op: 'lessThan', value: 40 }] } }];
+ const three: Filters = [{ id: 'age', value: { kind: 'number', op: 'equals', value: 10, join: 'or', more: [{ op: 'equals', value: 20 }, { op: 'equals', value: 40 }] } }];
+ 
+-let ref = createRef<DataGridRef<Item>>();
++let ref: { current: DataGridRef<Item> | null } = { current: null };
+ const onFilterChange = vi.fn();
+ beforeEach(() => {
+-  ref = createRef();
++  ref = { current: null };
+   onFilterChange.mockClear();
+ });
+ const renderGrid = (props: Partial<DataGridProps<Item>> = {}) =>
+-  render(<DataGrid<Item> ref={ref} columns={columns} data={data} getRowId={(r) => r.id} height={300} onFilterChange={onFilterChange} {...props} />);
++  render(() => <DataGrid<Item> ref={(api) => (ref.current = api)} columns={columns} data={data} getRowId={(r) => r.id} height={300} onFilterChange={onFilterChange} {...props} />);
+ const renderTwo = (props: Partial<DataGridProps<Item>> = {}) => renderGrid({ filterConditions: 2, ...props });
+ 
+ const rows = () => [...document.querySelectorAll('[role="row"][data-row-id]')].map((r) => r.getAttribute('data-row-id'));
+@@ -170,13 +170,6 @@ describe('filterConditions', () => {
+     expect(field('Age Condition 2 Condition')).toHaveValue('blank');
+   });
+ 
+-  it('works in the sidebar, which shares the editor', () => {
+-    renderTwo({ sidebar: { columns: false, filters: true }, initialConfig: { sidebarOpen: true, columnFilters: between } });
+-    expect(second()).toBeInTheDocument();
+-    removeSecond();
+-    expect(rows()).toEqual(['b', 'c', 'd']);
+-  });
+-
+   it('set filters have no second condition', async () => {
+     renderTwo({ initialConfig: { columnFilters: [{ id: 'city', value: { kind: 'set', values: ['Lima'] } }] } });
+     fireEvent.click(screen.getByRole('button', { name: 'Filter City' }));

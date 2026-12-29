@@ -5,10 +5,13 @@ import type { RowData } from '@tanstack/solid-table';
 import type { GridHeader } from '../../types';
 import { useGridUi } from '../GridContext';
 import { px } from '../px';
+import { IconFilter } from '../Icons';
+import { Popover } from '../Menu/Popover';
 import { HeaderContent } from './HeaderContent';
 import { RenameInput } from './RenameInput';
 import { acceptsSibling, SORTABLE_PLUGINS } from '../../features/dnd/columnDrag';
 import { useDndDescribedBy } from '../../features/dnd/HeaderDndContext';
+import { ColumnFilter } from '../../features/filter/ColumnFilter';
 import { ResizeHandle } from '../../features/resize/ResizeHandle';
 import { SortIndicator } from '../../features/sort/SortIndicator';
 import { isRenamable, isSystemColumn } from '../../core/columns';
@@ -23,7 +26,7 @@ export interface HeaderCellProps<TData extends RowData> {
 }
 
 /**
- * One header. Its buttons and menus arrive with their groups in Phase 4: the filter (4.3) and the column menu (4.5).
+ * One header. The column menu arrives with its group in Phase 4 (4.5).
  */
 export function HeaderCell<TData extends RowData>(props: HeaderCellProps<TData>) {
   const ui = useGridUi<TData>();
@@ -41,6 +44,11 @@ export function HeaderCell<TData extends RowData>(props: HeaderCellProps<TData>)
   const renamed = createMemo(() => renamable() && !!ui.grid.config.columnLabels?.[id]);
   const sorted = createMemo(() => column().getIsSorted());
   const canSort = createMemo(() => !isGroup() && column().getCanSort());
+  const canFilter = createMemo(() => !isGroup() && !isSystem && column().getCanFilter());
+  const filtered = createMemo(() => !isGroup() && column().getIsFiltered());
+  const filterOpen = createMemo(() => ui.filterOpenFor === id);
+  const filterLabel = () => `${ui.grid.locale.filter} ${label()}`;
+  let filterButton: HTMLButtonElement | undefined;
   const multiSort = createMemo(() => ui.grid.config.sorting.length > 1);
   const ariaColIndex = () => ui.layout.ariaColIndex.get(props.header.getLeafHeaders()[0]?.column.id ?? id);
 
@@ -100,6 +108,9 @@ export function HeaderCell<TData extends RowData>(props: HeaderCellProps<TData>)
     if (e.key === 'Enter' && canSort()) {
       e.preventDefault();
       column().toggleSorting(undefined, e.shiftKey);
+    } else if (e.key === 'ArrowDown' && e.altKey && canFilter()) {
+      e.preventDefault();
+      ui.setFilterOpenFor(id);
     }
   };
 
@@ -153,6 +164,32 @@ export function HeaderCell<TData extends RowData>(props: HeaderCellProps<TData>)
         </Show>
         <SortIndicator direction={sorted()} index={column().getSortIndex()} multi={multiSort()} />
       </div>
+      <Show when={filtered()}>
+        <span class="shrink-0 text-dg-accent" role="img" aria-label={ui.grid.locale.activeFilters}>
+          <IconFilter fill="currentColor" width={12} height={12} />
+        </span>
+      </Show>
+      <Show when={!renaming() && canFilter()}>
+        <span
+          class={`absolute inset-y-0 end-1.5 flex items-center gap-0.5 bg-dg-header ps-1 opacity-0 group-hover/header:opacity-100 focus-within:opacity-100 ${filterOpen() ? 'opacity-100' : ''}`}
+          style={{ 'background-color': headerBg() }}
+        >
+          <button
+            ref={filterButton}
+            type="button"
+            aria-label={filterLabel()}
+            aria-haspopup="dialog"
+            aria-expanded={filterOpen()}
+            onClick={(e) => {
+              e.stopPropagation();
+              ui.setFilterOpenFor(filterOpen() ? null : id);
+            }}
+            class={`rounded p-0.5 hover:bg-dg-hover ${filtered() ? 'text-dg-accent' : 'text-dg-muted'}`}
+          >
+            <IconFilter fill={filtered() ? 'currentColor' : 'none'} />
+          </button>
+        </span>
+      </Show>
       <Show when={column().getCanResize() && !isSystem}>
         <ResizeHandle
           header={props.header}
@@ -160,6 +197,9 @@ export function HeaderCell<TData extends RowData>(props: HeaderCellProps<TData>)
           onAutosize={() => ui.autosize(props.header.getLeafHeaders().map((h) => h.column.id))}
         />
       </Show>
+      <Popover open={filterOpen()} anchor={filterButton ?? null} container={ui.portal} onClose={() => ui.setFilterOpenFor(null)} label={filterLabel()}>
+        <ColumnFilter column={column()} />
+      </Popover>
     </div>
   );
 }

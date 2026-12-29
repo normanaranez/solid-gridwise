@@ -1,0 +1,25 @@
+@@ -1,5 +1,4 @@
+-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+-import { createRef } from 'react';
++import { fireEvent, render, screen, waitFor, within } from '@solidjs/testing-library';
+ import { beforeEach, describe, expect, it, vi } from 'vitest';
+ import { DataGrid, type DataGridProps, type DataGridRef, type GridColumnDef } from '../../src';
+ 
+@@ -22,14 +21,14 @@ const columns: GridColumnDef<Item>[] = [
+ const DATES = ['On', 'Before', 'After', 'Between'];
+ const BLANKS = ['Blank', 'Not blank'];
+ 
+-let ref = createRef<DataGridRef<Item>>();
++let ref: { current: DataGridRef<Item> | null } = { current: null };
+ const onFilterChange = vi.fn();
+ beforeEach(() => {
+-  ref = createRef();
++  ref = { current: null };
+   onFilterChange.mockClear();
+ });
+ const renderGrid = (props: Partial<DataGridProps<Item>> = {}) =>
+-  render(<DataGrid<Item> ref={ref} columns={columns} data={data} getRowId={(r) => r.id} height={300} onFilterChange={onFilterChange} {...props} />);
++  render(() => <DataGrid<Item> ref={(api) => (ref.current = api)} columns={columns} data={data} getRowId={(r) => r.id} height={300} onFilterChange={onFilterChange} {...props} />);
+ 
+ const rows = () => [...document.querySelectorAll('[role="row"][data-row-id]')].map((r) => r.getAttribute('data-row-id'));
+ const openPopup = async () => {

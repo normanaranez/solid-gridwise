@@ -8,6 +8,7 @@ export const allPages: NavPage[] = [
   { slug: 'getting-started', title: 'Getting started' },
   { slug: 'features/grouped-columns', title: 'Grouped Columns' },
   { slug: 'features/infinite-scroll', title: 'Infinite Scroll' },
+  { slug: 'features/filtering', title: 'Filtering' },
   { slug: 'features/drag-and-drop', title: 'Drag & Drop' },
   { slug: 'features/resizing', title: 'Resizing' },
   { slug: 'features/column-colors', title: 'Column Colors' },

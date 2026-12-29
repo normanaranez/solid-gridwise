@@ -29,6 +29,23 @@ describe('server rendering', () => {
     request.mockRestore();
   });
 
+  it('renders the floating filters and the chips', () => {
+    const html = renderToString(() => (
+      <DataGrid
+        aria-label="People"
+        data={data}
+        getRowId={(r) => r.id}
+        columns={[{ accessorKey: 'name', header: 'Name' }]}
+        floatingFilters
+        initialConfig={{ columnFilters: [{ id: 'name', value: { kind: 'text', op: 'contains', value: 'Gra' } }] }}
+      />
+    ));
+    expect(html).toMatch(/<input[^>]* value="Gra"/);
+    expect(html).toContain('Clear all filters');
+    expect(html).not.toContain('role="dialog"');
+    expect(html).not.toContain('Ada');
+  });
+
   it('contains a failing cell on the server too', () => {
     const html = renderToString(() => (
       <DataGrid

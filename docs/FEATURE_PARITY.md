@@ -249,7 +249,7 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `fetchPage?` | `FetchPage<TData>` |  | Server-side infinite loading. | same | 4.14 | ☐ |
 | `dataSource?` | `ExternalDataSource<TData>` |  | Rows loaded by an external loader such as React Query. | same | 4.14 | ☐ |
 | `fetchAllForExport?` | `(params: FetchAllParams) => Promise<TData[]>` |  | Server data: loads every row matching the current sort and filters for an `'all'` export, and for a `'selected'` one after "select all" across pages (not with row grouping or tree data). Without it, those exports include only the loaded rows. | same | 4.6 | ☐ |
-| `getFilterOptions?` | `( columnId: string, context: { signal: AbortSignal; columnFilters: FilterItem[]; globalFilter: string }, ) => Promise<string[]> \| string[]` |  | Server data: the distinct values a set filter offers for a column. Called when the filter opens. `signal` aborts when it closes; `columnFilters` are the *other* columns' filters (so a user can still re-pick values this column's own filter hides) and `globalFilter` is the quick search. One-argument functions still work. | same | 4.3 | ☐ |
+| `getFilterOptions?` | `( columnId: string, context: { signal: AbortSignal; columnFilters: FilterItem[]; globalFilter: string }, ) => Promise<string[]> \| string[]` |  | Server data: the distinct values a set filter offers for a column. Called when the filter opens. `signal` aborts when it closes; `columnFilters` are the *other* columns' filters (so a user can still re-pick values this column's own filter hides) and `globalFilter` is the quick search. One-argument functions still work. | same | 4.3 | ☑ `components/ApiRenames` |
 | `pageSize?` | `number` | `100 (25 with pagination)` | Rows per `fetchPage` request and groups per `fetchGroups` request; with `pagination`, rows per page. | same | 4.14 | ☐ |
 | `pagination?` | `boolean` |  | Shows rows one page at a time, with a pager under the grid, instead of scrolling through them all. Works with `data` and `fetchPage`; ignored (with a development warning) with `fetchGroups` or `dataSource`. | same | 4.14 | ☐ |
 | `pageSizeOptions?` | `number[]` | `[10, 25, 50, 100]` | Page sizes offered in the pager. | same | 4.14 | ☐ |
@@ -264,7 +264,7 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `loadMoreThreshold?` | `number` | `10` | Infinite loading: how many rows before the end the next page is requested. | same | 4.14 | ☑ `components/ApiRenames` |
 | `getRowId` | `(row: TData, index: number) => string` |  | Returns a stable, unique id for a row. Selection, expansion and edits are kept by this id. | same | 4.1 | ☑ `components/DataGrid` |
 | `manualSorting?` | `boolean` |  | Sorting runs on the server. Defaults to `true` when `fetchPage` or `dataSource` is set. | same | 4.2 | ☑ `components/ColumnMoveResize` |
-| `manualFiltering?` | `boolean` |  | Filtering runs on the server. Defaults to `true` when `fetchPage` or `dataSource` is set. | same | 4.3 | ☐ |
+| `manualFiltering?` | `boolean` |  | Filtering runs on the server. Defaults to `true` when `fetchPage` or `dataSource` is set. | same | 4.3 | ☑ `components/Filters` |
 | `rowHeight?` | `number` |  | Row height in pixels. Default: the theme's height for the current density. | same | 4.15 | ☐ |
 | `dynamicRowHeight?` | `boolean` |  | Measure each row's real height (variable row heights). | same | 4.1 | ☐ |
 | `overscan?` | `number` | `8` | Rows rendered above and below the visible area, for smoother scrolling. | same | 4.1 | ☐ |
@@ -279,9 +279,9 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `isRowSelectable?` | `(row: TData) => boolean` |  | Return `false` for rows the user can't select; their checkbox is disabled. Default: every row. | same | 4.4 | ☐ |
 | `cellSelection?` | `boolean` | `true` | Cell range selection (click and drag, Shift+click, Shift+arrows) and copying it. | same | 4.4 | ☐ |
 | `copyHeaders?` | `boolean` | `false` | Copying cells or rows puts the column headers on the first line. | same | 4.4 | ☐ |
-| `floatingFilters?` | `boolean` | `false` | Shows a row of filters under the column headers. | same | 4.3 | ☐ |
-| `filterConditions?` | `1 \| 2` | `1` | How many conditions a column's text, number or date filter can hold, joined by "and" or "or". On a server grid, use `2` only when the server handles `join` and `more`; one that ignores them applies the first condition only. | same | 4.3 | ☐ |
-| `dateFilterPresets?` | `DateFilterPreset[]` | `['today', 'last7Days', 'thisMonth']` | The presets a date filter offers, in this order. On a server grid, offer only the ones the server knows. A filter that already uses another preset still works. | same | 4.3 | ☐ |
+| `floatingFilters?` | `boolean` | `false` | Shows a row of filters under the column headers. | same | 4.3 | ☑ `components/Filters` |
+| `filterConditions?` | `1 \| 2` | `1` | How many conditions a column's text, number or date filter can hold, joined by "and" or "or". On a server grid, use `2` only when the server handles `join` and `more`; one that ignores them applies the first condition only. | same | 4.3 | ☑ `components/FilterConditions` |
+| `dateFilterPresets?` | `DateFilterPreset[]` | `['today', 'last7Days', 'thisMonth']` | The presets a date filter offers, in this order. On a server grid, offer only the ones the server knows. A filter that already uses another preset still works. | same | 4.3 | ☑ `components/DatePresets` |
 | `exportDefaults?` | `Partial<ExportOptions>` |  | Options for every export: from the toolbar, the cell menu and `exportData`, whose own options win. `format` and `scope` only choose what the export menu starts with. | same | 4.6 | ☐ |
 | `showToolbar?` | `boolean` | `true` | Shows the toolbar above the grid. Choose its controls with `toolbarControls`. | same | 4.5 | ☐ |
 | `toolbarControls?` | `ToolbarControls` | `{ search: true }` | Which built-in toolbar controls show. Only search is on by default; the saved-views button follows `views`, `storage` and the sidebar's Views tab. | same | 4.5 | ☐ |
@@ -305,7 +305,7 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `onCellClick?` | `(params: CellEventParams<TData>) => void` |  | Called when a cell is clicked. | same | 4.1 | ☑ `components/GridShell` |
 | `onCellContextMenu?` | `(params: CellEventParams<TData>) => void` |  | Called when a cell is right-clicked. When set, the browser's own context menu is suppressed. | same | 4.5 | ☐ |
 | `onSortChange?` | `(sorting: SortItem[]) => void` |  | Called when the sorting changes, with the sorted columns in priority order. | same | 4.2 | ☑ `components/ColumnMoveResize` |
-| `onFilterChange?` | `(filters: FilterItem[], globalFilter: string) => void` |  | Called when a column filter or the quick search changes, with all column filters and the search text. | same | 4.3 | ☐ |
+| `onFilterChange?` | `(filters: FilterItem[], globalFilter: string) => void` |  | Called when a column filter or the quick search changes, with all column filters and the search text. | same | 4.3 | ☑ `components/FilterDraft` |
 | `onColumnOrderChange?` | `(columnOrder: string[], meta: { columnId: string }) => void` |  | Called after a column is moved, with the new order of every leaf column id. | same | 4.1 | ☑ `components/ApiRenames` |
 | `onColumnSizingChange?` | `(columnSizing: Record<string, number>) => void` |  | Called (debounced) after columns are resized, with every column's width. | same | 4.2 | ☑ `components/ColumnMoveResize` |
 | `onColumnPinningChange?` | `( columnPinning: { left: string[]; right: string[] }, meta: { columnIds: string[]; side: PinSide \| false }, ) => void` |  | Called after a column is pinned or unpinned, with the whole pinning and what changed. | same | 4.2 | ☑ `components/ColumnMoveResize` |
@@ -358,7 +358,7 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `copySelection` | `() => Promise<string>` |  | Copies the selected cell range, or else the selected rows, or else the focused cell, as tab-separated text. Resolves with the copied text (empty when there was nothing to copy). | same | 4.4 | ☐ |
 | `autosizeColumns` | `(columnIds?: string[]) => void` |  | Fits columns to their content. Default: every resizable column. | same | 4.2 | ☑ `components/ColumnMoveResize` |
 | `sizeColumnsToFit` | `() => void` |  | Sizes the visible columns to fill the grid's width, as `fitColumns` does (records an undo step). | same | 4.2 | ☑ `components/FitColumns` |
-| `setSearch` | `(text: string) => void` |  | Searches all columns, like the toolbar's search box (which shows the same text). An empty string clears it. | same | 4.3 | ☐ |
+| `setSearch` | `(text: string) => void` |  | Searches all columns, like the toolbar's search box (which shows the same text). An empty string clears it. | same | 4.3 | ☑ `components/Filters` |
 | `openSidebar` | `(tab?: SidebarTab) => void` |  | Opens the sidebar on a panel. Without `tab`, it opens on the last panel shown; a tab the sidebar doesn't show opens the first one. Does nothing when the sidebar is turned off (`sidebar.enabled`). | same | 4.5 | ☐ |
 | `closeSidebar` | `() => void` |  | Closes the sidebar. | same | 4.5 | ☐ |
 | `openShortcuts` | `() => void` |  | Opens the keyboard shortcuts dialog. | same | 4.5 | ☐ |
@@ -384,9 +384,9 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `movable?` | `boolean` | `true` | Set to `false` to stop users dragging the column to a new position. Others can still be dropped next to it; use `lockPosition` to prevent that too. | same | 4.2 | ☑ `components/ColumnMoveResize` |
 | `resizable?` | `boolean` | `true` | Set to `false` to stop users resizing or autosizing the column. | same | 4.2 | ☑ `components/ColumnMoveResize` |
 | `sortable?` | `boolean` | `true` | Set to `false` to stop users sorting by the column. | same | 4.2 | ☑ `components/ColumnMoveResize` |
-| `filterable?` | `boolean` | `true` | Set to `false` to hide the column's filter. | same | 4.3 | ☐ |
-| `filterType?` | `FilterType` |  | Which filter the column shows. Default: `'number'` or `'date'` from `dataType`, otherwise `'text'`. | same | 4.3 | ☐ |
-| `filterOptions?` | `ReadonlyArray<string>` |  | Static options for the set filter. Client grids derive them from data when omitted. | same | 4.3 | ☐ |
+| `filterable?` | `boolean` | `true` | Set to `false` to hide the column's filter. | same | 4.3 | ☑ `components/Filters` |
+| `filterType?` | `FilterType` |  | Which filter the column shows. Default: `'number'` or `'date'` from `dataType`, otherwise `'text'`. | same | 4.3 | ☑ `components/Filters` |
+| `filterOptions?` | `ReadonlyArray<string>` |  | Static options for the set filter. Client grids derive them from data when omitted. | same | 4.3 | ☑ `components/Filters` |
 | `hideable?` | `boolean` | `true` | Set to `false` to stop users hiding the column. | same | 4.5 | ☐ |
 | `renamable?` | `boolean` |  | With `columnRenaming`, whether users can rename the column. Default: `true` when `header` is a string, `false` when it is your own component, whose content a new name replaces. | same | 4.2 | ☑ `components/ColumnRename` |
 | `lockPosition?` | `boolean` |  | Keeps the column at its position: it cannot be dragged and others cannot be dropped past it. | same | 4.2 | ☑ `e2e/grid`, `components/ColumnMoveResize` |
@@ -998,15 +998,15 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | `loading` | Loading… | 4.1 | ☐ |
 | `loadingMore` | Loading more rows… | 4.1 | ☐ |
 | `noRows` | No rows to show | 4.1 | ☑ `components/KeyboardNavigation` |
-| `noRowsFiltered` | No rows match the current filters | 4.3 | ☐ |
+| `noRowsFiltered` | No rows match the current filters | 4.3 | ☑ `components/GridShell` |
 | `error` | Could not load data | 4.1 | ☐ |
 | `retry` | Retry | 4.1 | ☑ `components/GridShell` |
 | `endOfData` | End of data | 4.1 | ☑ `components/GridShell` |
 | `rowsCount` | *function of 2 arguments* | 4.1 | ☑ `components/GridShell` |
 | `renderError` | Error | 4.1 | ☑ `components/DataGridBehaviour` |
-| `search` | Search | 4.3 | ☐ |
-| `searchPlaceholder` | Search all columns… | 4.3 | ☐ |
-| `clearSearch` | Clear search | 4.3 | ☐ |
+| `search` | Search | 4.3 | ☑ `components/Filters` |
+| `searchPlaceholder` | Search all columns… | 4.5 | ☐ |
+| `clearSearch` | Clear search | 4.3 | ☑ `components/Filters` |
 | `export` | Export | 4.6 | ☐ |
 | `exportCsv` | Export CSV | 4.6 | ☐ |
 | `exportExcel` | Export Excel (.xlsx) | 4.6 | ☐ |
@@ -1027,10 +1027,10 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | `sortAscending` | Sort ascending | 4.5 | ☐ |
 | `sortDescending` | Sort descending | 4.5 | ☐ |
 | `clearSort` | Clear sort | 4.5 | ☐ |
-| `filter` | Filter | 4.3 | ☐ |
-| `clearFilter` | Clear filter | 4.3 | ☐ |
-| `clearAllFilters` | Clear all filters | 4.3 | ☐ |
-| `activeFilters` | Active filters | 4.3 | ☐ |
+| `filter` | Filter | 4.3 | ☑ `components/Filters` |
+| `clearFilter` | Clear filter | 4.3 | ☑ `components/Filters` |
+| `clearAllFilters` | Clear all filters | 4.3 | ☑ `components/Filters` |
+| `activeFilters` | Active filters | 4.3 | ☑ `components/Filters` |
 | `pinLeft` | Pin left | 4.5 | ☐ |
 | `pinRight` | Pin right | 4.5 | ☐ |
 | `unpin` | Unpin | 4.5 | ☐ |
@@ -1052,42 +1052,42 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | `dragColumn` | *function of 1 argument* | 4.5 | ☐ |
 | `groupBy` | Group by this column | 4.9 | ☐ |
 | `ungroup` | Ungroup | 4.9 | ☐ |
-| `filterContains` | Contains | 4.3 | ☐ |
-| `filterNotContains` | Does not contain | 4.3 | ☐ |
-| `filterEquals` | Equals | 4.3 | ☐ |
-| `filterStartsWith` | Starts with | 4.3 | ☐ |
-| `filterEndsWith` | Ends with | 4.3 | ☐ |
-| `filterBlank` | Blank | 4.3 | ☐ |
-| `filterNotBlank` | Not blank | 4.3 | ☐ |
-| `filterNotEquals` | Not equal | 4.3 | ☐ |
-| `filterLessThan` | Less than | 4.3 | ☐ |
-| `filterLessThanOrEqual` | Less than or equal | 4.3 | ☐ |
-| `filterGreaterThan` | Greater than | 4.3 | ☐ |
-| `filterGreaterThanOrEqual` | Greater than or equal | 4.3 | ☐ |
-| `filterBetween` | Between | 4.3 | ☐ |
-| `filterOn` | On | 4.3 | ☐ |
-| `filterBefore` | Before | 4.3 | ☐ |
-| `filterAfter` | After | 4.3 | ☐ |
-| `filterToday` | Today | 4.3 | ☐ |
-| `filterLast7Days` | Last 7 days | 4.3 | ☐ |
-| `filterThisMonth` | This month | 4.3 | ☐ |
-| `filterYesterday` | Yesterday | 4.3 | ☐ |
-| `filterLast30Days` | Last 30 days | 4.3 | ☐ |
-| `filterLastMonth` | Last month | 4.3 | ☐ |
-| `filterThisQuarter` | This quarter | 4.3 | ☐ |
-| `filterThisYear` | This year | 4.3 | ☐ |
-| `filterLastYear` | Last year | 4.3 | ☐ |
-| `filterValue` | Value | 4.3 | ☐ |
-| `filterValueTo` | To | 4.3 | ☐ |
-| `filterOperator` | Condition | 4.3 | ☐ |
-| `filterSearchValues` | Search values… | 4.3 | ☐ |
-| `filterSelectAll` | (Select all) | 4.3 | ☐ |
-| `filterAnd` | And | 4.3 | ☐ |
-| `filterOr` | Or | 4.3 | ☐ |
-| `filterJoin` | Combine conditions | 4.3 | ☐ |
-| `filterRemoveCondition` | Remove condition | 4.3 | ☐ |
-| `filterConditionNumber` | *function of 1 argument* | 4.3 | ☐ |
-| `filterJoined` | *function of 3 arguments* | 4.3 | ☐ |
+| `filterContains` | Contains | 4.3 | ☑ `components/FilterDraft` |
+| `filterNotContains` | Does not contain | 4.3 | ☑ `components/Filters` |
+| `filterEquals` | Equals | 4.3 | ☑ `components/NumberDateFilters` |
+| `filterStartsWith` | Starts with | 4.3 | ☑ `components/FilterDraft` |
+| `filterEndsWith` | Ends with | 4.3 | ☑ `components/Filters` |
+| `filterBlank` | Blank | 4.3 | ☑ `components/NumberDateFilters` |
+| `filterNotBlank` | Not blank | 4.3 | ☑ `components/DatePresets` |
+| `filterNotEquals` | Not equal | 4.3 | ☑ `components/Filters` |
+| `filterLessThan` | Less than | 4.3 | ☑ `components/Filters` |
+| `filterLessThanOrEqual` | Less than or equal | 4.3 | ☑ `components/Filters` |
+| `filterGreaterThan` | Greater than | 4.3 | ☑ `components/Filters` |
+| `filterGreaterThanOrEqual` | Greater than or equal | 4.3 | ☑ `components/Filters` |
+| `filterBetween` | Between | 4.3 | ☑ `components/DatePresets` |
+| `filterOn` | On | 4.3 | ☑ `components/DatePresets` |
+| `filterBefore` | Before | 4.3 | ☑ `components/DatePresets` |
+| `filterAfter` | After | 4.3 | ☑ `components/DatePresets` |
+| `filterToday` | Today | 4.3 | ☑ `components/DatePresets` |
+| `filterLast7Days` | Last 7 days | 4.3 | ☑ `components/DatePresets` |
+| `filterThisMonth` | This month | 4.3 | ☑ `components/DatePresets` |
+| `filterYesterday` | Yesterday | 4.3 | ☑ `components/Filters` |
+| `filterLast30Days` | Last 30 days | 4.3 | ☑ `components/Filters` |
+| `filterLastMonth` | Last month | 4.3 | ☑ `components/DatePresets` |
+| `filterThisQuarter` | This quarter | 4.3 | ☑ `components/Filters` |
+| `filterThisYear` | This year | 4.3 | ☑ `components/Filters` |
+| `filterLastYear` | Last year | 4.3 | ☑ `components/DatePresets` |
+| `filterValue` | Value | 4.3 | ☑ `components/Filters` |
+| `filterValueTo` | To | 4.3 | ☑ `components/FilterConditions` |
+| `filterOperator` | Condition | 4.3 | ☑ `components/Filters` |
+| `filterSearchValues` | Search values… | 4.3 | ☑ `components/Filters` |
+| `filterSelectAll` | (Select all) | 4.3 | ☑ `components/Filters` |
+| `filterAnd` | And | 4.3 | ☑ `components/FilterConditions` |
+| `filterOr` | Or | 4.3 | ☑ `components/FilterConditions` |
+| `filterJoin` | Combine conditions | 4.3 | ☑ `components/FilterConditions` |
+| `filterRemoveCondition` | Remove condition | 4.3 | ☑ `components/FilterConditions` |
+| `filterConditionNumber` | *function of 1 argument* | 4.3 | ☑ `components/FilterConditions` |
+| `filterJoined` | *function of 3 arguments* | 4.3 | ☑ `unit/describeFilter` |
 | `apply` | Apply | 4.1 | ☐ |
 | `reset` | Reset | 4.1 | ☐ |
 | `selectRow` | Select row | 4.4 | ☐ |
@@ -1097,10 +1097,10 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | `rowsSelected` | *function of 1 argument* | 4.4 | ☐ |
 | `clearSelection` | Clear selection | 4.4 | ☐ |
 | `columns` | Columns | 4.5 | ☐ |
-| `filters` | Filters | 4.3 | ☐ |
+| `filters` | Filters | 4.5 | ☐ |
 | `views` | Views | 4.7 | ☐ |
-| `searchColumns` | Search columns… | 4.3 | ☐ |
-| `noFilterableColumns` | No filterable columns | 4.3 | ☐ |
+| `searchColumns` | Search columns… | 4.5 | ☐ |
+| `noFilterableColumns` | No filterable columns | 4.5 | ☐ |
 | `showColumn` | *function of 1 argument* | 4.5 | ☐ |
 | `pin` | Pin | 4.5 | ☐ |
 | `alignment` | Alignment | 4.5 | ☐ |
@@ -1153,7 +1153,7 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | `groupLoadError` | Couldn't load this group. | 4.9 | ☐ |
 | `copy` | Copy | 4.4 | ☐ |
 | `copyWithHeaders` | Copy with headers | 4.4 | ☐ |
-| `filterByValue` | *function of 1 argument* | 4.3 | ☐ |
+| `filterByValue` | *function of 1 argument* | 4.5 | ☐ |
 | `pagination` | Pagination | 4.14 | ☐ |
 | `rowsPerPage` | Rows per page | 4.14 | ☐ |
 | `firstPage` | First page | 4.14 | ☐ |
@@ -1237,7 +1237,7 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | `toolbar` | 4.5 | ☐ |
 | `header` | 4.1 | ☑ `components/KeyboardNavigation` |
 | `headerCell` | 4.1 | ☑ `components/KeyboardNavigation` |
-| `filterCell` | 4.3 | ☐ |
+| `filterCell` | 4.3 | ☑ `components/ClassNames` |
 | `body` | 4.1 | ☑ `components/KeyboardNavigation` |
 | `row` | 4.1 | ☑ `components/KeyboardNavigation` |
 | `cell` | 4.1 | ☑ `contracts/cells` |
@@ -1275,8 +1275,8 @@ Registered with `@tanstack/solid-hotkeys` 0.25.3, with the grid's own element as
 | `paste` | `Mod+V` | 4.8 | ☐ |
 | `selectAll` | `Mod+A` | 4.4 | ☐ |
 | `toggleRowSelection` | `Space` | 4.4 | ☐ |
-| `focusSearch` | `Mod+F` | 4.3 | ☐ |
-| `openFilter` | `Alt+ArrowDown` | 4.3 | ☐ |
+| `focusSearch` | `Mod+F` | 4.5 | ☐ |
+| `openFilter` | `Alt+ArrowDown` | 4.3 | ☑ `components/Filters` |
 | `alignLeft` | `Mod+Shift+L` | 4.16 | ☑ `components/KeyboardNavigation` |
 | `alignCenter` | `Mod+Shift+C` | 4.16 | ☑ `components/KeyboardNavigation` |
 | `alignRight` | `Mod+Shift+R` | 4.16 | ☑ `components/KeyboardNavigation` |
@@ -1350,10 +1350,10 @@ What the user sees, and the details that are easy to lose in a port. The tests i
 | **Grid size** | `height` 480 and `width` `'100%'`; numbers are pixels; works in a flex row | `DataGrid.tsx` | 4.2 | ☑ `components/ColumnMoveResize`, `e2e/grid-size` |
 | **Column colours** | `headerBgColor`, `cellBgColor` (colour or function); not on group rows or totals; hover, selection and range paint over it | `Body/Cell.tsx`, `Header/HeaderCell.tsx` | 4.2 | ◐ `components/ColumnColors`; group rows and totals in 4.9 |
 | **Column renaming** | `columnRenaming`: from the header menu or `F2`; saved in `config.columnLabels`; used by menus, filters, exports; an empty name restores the original; `meta.renamable` | `Header/RenameInput.tsx`, `HeaderCell.tsx` | 4.2 | ◐ `components/ColumnRename`; the menu in 4.5, export in 4.6 |
-| **Filters** | Text, number, date and set editors; floating row (debounced); chips; quick search (debounced); `getFilterOptions` with abort; set options derived on the client; searches ignore accents, column text filters don't | `features/filter` | 4.3 | ☐ |
-| **Filter drafts** | An operator chosen before its value is kept; sidebar sections stay open when their value is emptied | `features/filter`, `Sidebar/FiltersPanel.tsx` | 4.3 | ☐ |
-| **Two-condition filters** | `filterConditions={2}`: a second condition joined by "and" or "or", stored in `join` and `more`; chips join them the way each language writes it; the popup stays inside the window as it grows | `features/filter/conditions.ts`, `filters/shared.tsx` | 4.3 | ☐ |
-| **Date presets** | `dateFilterPresets` picks and orders them; nine exist, three shown by default; a filter using one that isn't offered still works; a typed date replaces a preset | `filters/DateFilter.tsx` | 4.3 | ☐ |
+| **Filters** | Text, number, date and set editors; floating row (debounced); chips; quick search (debounced); `getFilterOptions` with abort; set options derived on the client; searches ignore accents, column text filters don't | `features/filter` | 4.3 | ◐ `components/Filters`, `components/ApiRenames`; the search box in 4.5 |
+| **Filter drafts** | An operator chosen before its value is kept; sidebar sections stay open when their value is emptied | `features/filter`, `Sidebar/FiltersPanel.tsx` | 4.3 | ◐ `components/FilterDraft`; the sidebar in 4.5 |
+| **Two-condition filters** | `filterConditions={2}`: a second condition joined by "and" or "or", stored in `join` and `more`; chips join them the way each language writes it; the popup stays inside the window as it grows | `features/filter/conditions.ts`, `filters/shared.tsx` | 4.3 | ☑ `components/FilterConditions`, `e2e/filter-conditions` |
+| **Date presets** | `dateFilterPresets` picks and orders them; nine exist, three shown by default; a filter using one that isn't offered still works; a typed date replaces a preset | `filters/DateFilter.tsx` | 4.3 | ☑ `components/DatePresets`, `e2e/date-presets` |
 | **Row selection** | None, single, multiple; checkbox column; `isRowSelectable`; Shift ranges; select all across pages with its banner; three-state for trees and groups; `onSelectionChange(state, rows)`; O(1) per row | `features/selection` | 3, 4.4 | ☐ |
 | **Cell range and clipboard** | Drag, Shift+click, Shift+arrows; copies as TSV: range, else selected rows, else the focused cell; `copyHeaders`; `exportValue` used; dates are local | `DataGrid.tsx` | 4.4 | ☐ |
 | **Selection summary** | `showSelectionSummary`: average, count, minimum, maximum and sum of more than one selected cell; not a live region | `features/selection/SelectionSummary.tsx` | 4.4 | ☐ |
@@ -1383,7 +1383,7 @@ What the user sees, and the details that are easy to lose in a port. The tests i
 | **Shortcuts stay in their grid** | Two grids, or a grid in a detail panel, never answer each other's keys. Keys typed in inputs are left alone. `stopPropagation` is never used | `features/hotkeys/useGridHotkeys.ts` | 4.16 | ☐ |
 | **Overlays and states** | Skeleton of 8 rows and at most 12 columns, `loadingState`, empty and error states, error below loaded rows, footer counts | `components/Overlay`, `DataGrid.tsx` | 4.1 | ☐ |
 | **Render errors** | A cell that throws shows a mark; the rest of the grid keeps working; `onRenderError(error, { rowId, columnId })` | `Body/CellErrorBoundary.tsx` | 4.1 | ☐ |
-| **Portals** | Menus, popovers, the dialog and drag previews render inside the grid root, so theme variables apply | `Menu/Popover.tsx`, `DataGrid.tsx` | 4.3, 4.5 | ☐ |
+| **Portals** | Menus, popovers, the dialog and drag previews render inside the grid root, so theme variables apply | `Menu/Popover.tsx`, `DataGrid.tsx` | 4.3, 4.5 | ◐ `components/Filters`; menus and the dialog in 4.5 |
 | **Server rendering** | No DOM, storage or requests; client, server-data, grouped, RTL and themed grids render; hydrates without a mismatch | `tests/ssr` | 1, 3, 4.1 | ☐ |
 | **Performance** | Throttled scroll and pointer work, debounced saves, O(1) row checks; React's benchmark budgets | `bench/run.ts` | 6 | ☐ |
 | **Development warnings** | Once each, never in production, prefix `[solid-gridwise]` | `core/warnOnce.ts` | 2 | ◐ `unit/useWarnOnce`; each feature adds its messages |
@@ -1404,15 +1404,15 @@ Same path and same name as React's, so a file can be compared with its twin at a
 | `src/components/Body/Row.tsx` | 146 | `src/components/Body/Row.tsx` | rewrite as a Solid component | 4.1 | ◐ `components/GridShell`; detail and drag in 4.11 and 4.12 |
 | `src/components/Body/VirtualBody.tsx` | 98 | `src/components/Body/VirtualBody.tsx` | rewrite as a Solid component | 4.1 | ◐ `components/GridShell`; group and detail rows in 4.9 and 4.11 |
 | `src/components/GridContext.tsx` | 67 | `src/components/GridContext.tsx` | rewrite as a Solid component | 4.1 | ◐ `components/GridShell`; members added by later groups |
-| `src/components/Header/FilterRow.tsx` | 107 | `src/components/Header/FilterRow.tsx` | rewrite as a Solid component | 4.3 | ☐ |
-| `src/components/Header/Header.tsx` | 38 | `src/components/Header/Header.tsx` | rewrite as a Solid component | 4.1 | ◐ `components/DataGrid`; filter row in 4.3 |
-| `src/components/Header/HeaderCell.tsx` | 212 | `src/components/Header/HeaderCell.tsx` | rewrite as a Solid component | 4.1 | ◐ `components/ColumnMoveResize`; filter and menu in 4.3–4.5 |
+| `src/components/Header/FilterRow.tsx` | 107 | `src/components/Header/FilterRow.tsx` | rewrite as a Solid component | 4.3 | ☑ `components/Filters` |
+| `src/components/Header/Header.tsx` | 38 | `src/components/Header/Header.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/DataGrid`, `components/Filters` |
+| `src/components/Header/HeaderCell.tsx` | 212 | `src/components/Header/HeaderCell.tsx` | rewrite as a Solid component | 4.1 | ◐ `components/ColumnMoveResize`; menu in 4.5 |
 | `src/components/Header/HeaderGroupRow.tsx` | 108 | `src/components/Header/HeaderGroupRow.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/DataGrid` |
 | `src/components/Header/HeaderMenu.tsx` | 145 | `src/components/Header/HeaderMenu.tsx` | rewrite as a Solid component | 4.5 | ☐ |
 | `src/components/Header/RenameInput.tsx` | 53 | `src/components/Header/RenameInput.tsx` | rewrite as a Solid component | 4.2 | ☑ `components/ColumnRename` |
 | `src/components/Icons.tsx` | 91 | `src/components/Icons.tsx` | rewrite as a Solid component | 4.1 | ☐ |
 | `src/components/Menu/Menu.tsx` | 82 | `src/components/Menu/Menu.tsx` | rewrite as a Solid component | 4.5 | ☐ |
-| `src/components/Menu/Popover.tsx` | 159 | `src/components/Menu/Popover.tsx` | rewrite as a Solid component | 4.5 | ☐ |
+| `src/components/Menu/Popover.tsx` | 159 | `src/components/Menu/Popover.tsx` | rewrite as a Solid component | 4.3 | ☑ `components/Filters` |
 | `src/components/Overlay/Overlays.tsx` | 66 | `src/components/Overlay/Overlays.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/GridShell` |
 | `src/components/Overlay/ShortcutsDialog.tsx` | 90 | `src/components/Overlay/ShortcutsDialog.tsx` | rewrite as a Solid component | 4.5 | ☐ |
 | `src/components/Sidebar/ColumnsSidebar.tsx` | 175 | `src/components/Sidebar/ColumnsSidebar.tsx` | rewrite as a Solid component | 4.5 | ☐ |
@@ -1435,15 +1435,15 @@ Same path and same name as React's, so a file can be compared with its twin at a
 | `src/features/editing/useCellEditing.ts` | 798 | `src/features/editing/useCellEditing.ts` | rewrite on signals, same exports and names | 3 | ◐ `unit/createDataGrid`; React's tests in 4.8 |
 | `src/features/export/ExportMenu.tsx` | 73 | `src/features/export/ExportMenu.tsx` | rewrite as a Solid component | 4.5 | ☐ |
 | `src/features/fill/useFillHandle.ts` | 116 | `src/features/fill/useFillHandle.ts` | rewrite on signals, same exports and names | 4.8 | ☐ |
-| `src/features/filter/ColumnFilter.tsx` | 172 | `src/features/filter/ColumnFilter.tsx` | rewrite as a Solid component | 4.3 | ☐ |
-| `src/features/filter/FilterChips.tsx` | 72 | `src/features/filter/FilterChips.tsx` | rewrite as a Solid component | 4.3 | ☐ |
-| `src/features/filter/GlobalSearch.tsx` | 66 | `src/features/filter/GlobalSearch.tsx` | rewrite as a Solid component | 4.3 | ☐ |
+| `src/features/filter/ColumnFilter.tsx` | 172 | `src/features/filter/ColumnFilter.tsx` | rewrite as a Solid component | 4.3 | ☑ `components/FilterConditions` |
+| `src/features/filter/FilterChips.tsx` | 72 | `src/features/filter/FilterChips.tsx` | rewrite as a Solid component | 4.3 | ☑ `components/Filters` |
+| `src/features/filter/GlobalSearch.tsx` | 66 | `src/features/filter/GlobalSearch.tsx` | rewrite as a Solid component | 4.5 | ☐ |
 | `src/features/filter/conditions.ts` | 15 | `src/features/filter/conditions.ts` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
-| `src/features/filter/filters/DateFilter.tsx` | 69 | `src/features/filter/filters/DateFilter.tsx` | rewrite as a Solid component | 4.3 | ☐ |
-| `src/features/filter/filters/NumberFilter.tsx` | 66 | `src/features/filter/filters/NumberFilter.tsx` | rewrite as a Solid component | 4.3 | ☐ |
-| `src/features/filter/filters/SetFilter.tsx` | 102 | `src/features/filter/filters/SetFilter.tsx` | rewrite as a Solid component | 4.3 | ☐ |
-| `src/features/filter/filters/TextFilter.tsx` | 47 | `src/features/filter/filters/TextFilter.tsx` | rewrite as a Solid component | 4.3 | ☐ |
-| `src/features/filter/filters/shared.tsx` | 19 | `src/features/filter/filters/shared.tsx` | rewrite as a Solid component | 4.3 | ☐ |
+| `src/features/filter/filters/DateFilter.tsx` | 69 | `src/features/filter/filters/DateFilter.tsx` | rewrite as a Solid component | 4.3 | ☑ `components/DatePresets` |
+| `src/features/filter/filters/NumberFilter.tsx` | 66 | `src/features/filter/filters/NumberFilter.tsx` | rewrite as a Solid component | 4.3 | ☑ `components/NumberDateFilters` |
+| `src/features/filter/filters/SetFilter.tsx` | 102 | `src/features/filter/filters/SetFilter.tsx` | rewrite as a Solid component | 4.3 | ☑ `components/Filters` |
+| `src/features/filter/filters/TextFilter.tsx` | 47 | `src/features/filter/filters/TextFilter.tsx` | rewrite as a Solid component | 4.3 | ☑ `components/FilterDraft` |
+| `src/features/filter/filters/shared.tsx` | 19 | `src/features/filter/filters/shared.tsx` | rewrite as a Solid component | 4.3 | ☑ `components/FilterDraft` |
 | `src/features/grouping/FooterTotals.tsx` | 59 | `src/features/grouping/FooterTotals.tsx` | rewrite as a Solid component | 4.9 | ☐ |
 | `src/features/grouping/GroupPanel.tsx` | 181 | `src/features/grouping/GroupPanel.tsx` | rewrite as a Solid component | 4.9 | ☐ |
 | `src/features/grouping/GroupRow.tsx` | 123 | `src/features/grouping/GroupRow.tsx` | rewrite as a Solid component | 4.9 | ☐ |
@@ -1493,13 +1493,13 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 | `tests/components/ApiRenames.test.tsx` | 11 | 4.1 | ◐ the rest with their groups |
 | `tests/components/CellEditing.test.tsx` | 25 | 4.8 | ☐ |
 | `tests/components/CellMenu.test.tsx` | 11 | 4.5 | ☐ |
-| `tests/components/ClassNames.test.tsx` | 2 | 4.3, 4.5 | ☐ |
+| `tests/components/ClassNames.test.tsx` | 2 | 4.3, 4.5 | ◐ one test waits for 4.5 |
 | `tests/components/ColumnColors.test.tsx` | 5 | 4.2 | ◐ one test waits for 4.9 |
 | `tests/components/ColumnRename.test.tsx` | 16 | 4.2 | ◐ six tests wait for 4.5, 4.6 and 4.8 |
 | `tests/components/DataGrid.test.tsx` | 5 | 4.1 | ☑ |
 | `tests/components/DataGridBehaviour.test.tsx` | 25 | 4.1–4.5 | ◐ the rest with their groups |
-| `tests/components/DatePresets.test.tsx` | 7 | 4.3 | ☐ |
-| `tests/components/DatesAndSearch.test.tsx` | 7 | 4.3 | ☐ |
+| `tests/components/DatePresets.test.tsx` | 7 | 4.3 | ☑ |
+| `tests/components/DatesAndSearch.test.tsx` | 7 | 4.3 | ◐ five tests wait for 4.4, 4.5 and 4.9 |
 | `tests/components/EditUndo.test.tsx` | 11 | 4.8 | ☐ |
 | `tests/components/EditingCore.test.tsx` | 19 | 4.8 | ☐ |
 | `tests/components/EditingDataModes.test.tsx` | 6 | 4.8 | ☐ |
@@ -1507,14 +1507,14 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 | `tests/components/ExportOptions.test.tsx` | 15 | 4.6 | ☐ |
 | `tests/components/ExternalControls.test.tsx` | 8 | 4.5 | ☐ |
 | `tests/components/FillHandle.test.tsx` | 25 | 4.8 | ☐ |
-| `tests/components/FilterConditions.test.tsx` | 22 | 4.3 | ☐ |
-| `tests/components/FilterDraft.test.tsx` | 13 | 4.3 | ☐ |
+| `tests/components/FilterConditions.test.tsx` | 22 | 4.3 | ◐ one test waits for 4.5 |
+| `tests/components/FilterDraft.test.tsx` | 13 | 4.3 | ◐ the sidebar tests wait for 4.5 |
 | `tests/components/FitColumns.test.tsx` | 7 | 4.2 | ◐ two tests wait for 4.4 and 4.5 |
 | `tests/components/HeadlessHistory.test.tsx` | 4 | 3 | ◐ the rest in 4.7 |
 | `tests/components/InfiniteCursor.test.tsx` | 1 | 4.14 | ☐ |
 | `tests/components/Locales.test.tsx` | 6 | 4.15 | ☐ |
 | `tests/components/MasterDetail.test.tsx` | 28 | 4.11 | ☐ |
-| `tests/components/NumberDateFilters.test.tsx` | 3 | 4.3 | ☐ |
+| `tests/components/NumberDateFilters.test.tsx` | 3 | 4.3 | ☑ |
 | `tests/components/Pagination.test.tsx` | 25 | 4.14 | ☐ |
 | `tests/components/PasteClear.test.tsx` | 8 | 4.8 | ☐ |
 | `tests/components/PinnedRows.test.tsx` | 7 | 4.13 | ☐ |
@@ -1531,7 +1531,7 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 | `tests/ssr/ssr.test.tsx` | 5 | 3, 4.1 | ☑ |
 | `tests/unit/columns.test.ts` | 21 | 2 | ☑ `check:twins` |
 | `tests/unit/coreTypes.test.ts` | 1 | 2 | ☑ `check:twins` |
-| `tests/unit/describeFilter.test.ts` | 3 | 4.3 | ☐ |
+| `tests/unit/describeFilter.test.ts` | 3 | 4.3 | ☑ |
 | `tests/unit/publicSurface.test.ts` | 3 | 2, 3 | ◐ the tests that wait are in `scripts/test-twins.json` |
 | `tests/unit/publicTypes.test.ts` | 9 | 2, 3 | ◐ the tests that wait are in `scripts/test-twins.json` |
 | `tests/unit/selection.test.ts` | 5 | 3 | ☑ |
@@ -1551,7 +1551,7 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 - ☑ ref selectAll and expandAll › selectAll takes an options object
 - ☑ ref selectAll and expandAll › expandAll and collapseAll open and close row groups
 - ☑ default hotkeys › a grid shortcut cancels the browser action (Ctrl+Shift+R aligns, it does not reload)
-- ☐ getFilterOptions context › gets an abort signal and the other columns' filters; closing the filter aborts the request
+- ☑ getFilterOptions context › gets an abort signal and the other columns' filters; closing the filter aborts the request
 - ☐ getFilterOptions context stays current › an open set filter asks again when another filter or the search changes
 
 </details>
@@ -1605,7 +1605,7 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 <details><summary><code>tests/components/ClassNames.test.tsx</code> (2)</summary>
 
 - ☐ classNames.menu styles the grid menus
-- ☐ classNames.filterCell styles each floating filter cell (filterRow still works until 1.0)
+- ☑ classNames.filterCell styles each floating filter cell (filterRow still works until 1.0)
 
 </details>
 
@@ -1659,7 +1659,7 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 - ☐ alignment independence › aligning a group header from its menu changes only that group header
 - ☐ alignment independence › undo restores the previous alignment
 - ☐ header popovers › choosing a header menu item does not sort the column
-- ☐ header popovers › clicking inside the column filter popover does not sort the column
+- ☑ header popovers › clicking inside the column filter popover does not sort the column
 - ☐ header popovers › the menu sort items sort as labelled
 - ☑ CellErrorBoundary › renders the fallback for a throwing cell while the rest of the grid renders
 - ☑ CellErrorBoundary › retries rendering when resetKey changes
@@ -1682,13 +1682,13 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 
 <details><summary><code>tests/components/DatePresets.test.tsx</code> (7)</summary>
 
-- ☐ dateFilterPresets › offers the usual three without it
-- ☐ dateFilterPresets › offers the chosen ones, in their order, and they filter
-- ☐ dateFilterPresets › an empty list leaves the presets out
-- ☐ dateFilterPresets › a stored preset that is not offered still filters, shows its name and is in the menu
-- ☐ dateFilterPresets › a preset chosen after a date does not show that date in the chip
-- ☐ dateFilterPresets › the floating row does not show the date of a preset
-- ☐ dateFilterPresets › a date typed in the floating row takes the place of a preset
+- ☑ dateFilterPresets › offers the usual three without it
+- ☑ dateFilterPresets › offers the chosen ones, in their order, and they filter
+- ☑ dateFilterPresets › an empty list leaves the presets out
+- ☑ dateFilterPresets › a stored preset that is not offered still filters, shows its name and is in the menu
+- ☑ dateFilterPresets › a preset chosen after a date does not show that date in the chip
+- ☑ dateFilterPresets › the floating row does not show the date of a preset
+- ☑ dateFilterPresets › a date typed in the floating row takes the place of a preset
 
 </details>
 
@@ -1698,8 +1698,8 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 - ☐ copied values › exportValue wins over valueFormatter, as in exports
 - ☐ copied values › a tree row's name is copied without the indentation of exports
 - ☐ min and max of dates › group rows show the earliest and latest date, from Dates and ISO strings
-- ☐ searches ignore accents › the quick search
-- ☐ searches ignore accents › a set filter's list
+- ☑ searches ignore accents › the quick search
+- ☑ searches ignore accents › a set filter's list
 - ☐ searches ignore accents › the column list in the sidebar
 
 </details>
@@ -1834,42 +1834,42 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 
 <details><summary><code>tests/components/FilterConditions.test.tsx</code> (22)</summary>
 
-- ☐ filterConditions › without it there is one condition and the filter is what it was
-- ☐ filterConditions › the second condition appears once the first is complete, without taking the focus
-- ☐ filterConditions › filters by both conditions: %s *(×n)*
-- ☐ filterConditions › or can be chosen before the second value, and switched back
-- ☐ filterConditions › shows one more field for "between" in the second condition
-- ☐ filterConditions › removing the second condition keeps the first and moves the focus to its menu
-- ☐ filterConditions › emptying the first condition filters by the second and leaves both where they are
-- ☐ filterConditions › a date preset changes the first condition and keeps the second, which has its presets in the menu only
-- ☐ filterConditions › Clear filter removes both conditions
-- ☐ filterConditions › shows the filter set from elsewhere while the popup is open
+- ☑ filterConditions › without it there is one condition and the filter is what it was
+- ☑ filterConditions › the second condition appears once the first is complete, without taking the focus
+- ☑ filterConditions › filters by both conditions: %s *(×n)*
+- ☑ filterConditions › or can be chosen before the second value, and switched back
+- ☑ filterConditions › shows one more field for "between" in the second condition
+- ☑ filterConditions › removing the second condition keeps the first and moves the focus to its menu
+- ☑ filterConditions › emptying the first condition filters by the second and leaves both where they are
+- ☑ filterConditions › a date preset changes the first condition and keeps the second, which has its presets in the menu only
+- ☑ filterConditions › Clear filter removes both conditions
+- ☑ filterConditions › shows the filter set from elsewhere while the popup is open
 - ☐ filterConditions › works in the sidebar, which shares the editor
-- ☐ filterConditions › set filters have no second condition
-- ☐ a filter with several conditions, without filterConditions › is applied, described and editable
-- ☐ a filter with several conditions, without filterConditions › shows a block for each of three conditions
-- ☐ a filter with several conditions, without filterConditions › is cleaned up when code sets it
-- ☐ the floating filter row › shows a filter with several conditions on a button that opens the popup
-- ☐ the floating filter row › drops text still waiting to be applied when a filter with several conditions arrives
-- ☐ the popup › opens where ResizeObserver is missing
-- ☐ the popup › stays on its side of the header while it fits there
-- ☐ a column with its own filterFn › is not offered a second condition when the grid filters
-- ☐ a column with its own filterFn › is offered one when the server filters
-- ☐ server data › fetchPage gets finished conditions only
+- ☑ filterConditions › set filters have no second condition
+- ☑ a filter with several conditions, without filterConditions › is applied, described and editable
+- ☑ a filter with several conditions, without filterConditions › shows a block for each of three conditions
+- ☑ a filter with several conditions, without filterConditions › is cleaned up when code sets it
+- ☑ the floating filter row › shows a filter with several conditions on a button that opens the popup
+- ☑ the floating filter row › drops text still waiting to be applied when a filter with several conditions arrives
+- ☑ the popup › opens where ResizeObserver is missing
+- ☑ the popup › stays on its side of the header while it fits there
+- ☑ a column with its own filterFn › is not offered a second condition when the grid filters
+- ☑ a column with its own filterFn › is offered one when the server filters
+- ☑ server data › fetchPage gets finished conditions only
 
 </details>
 
 <details><summary><code>tests/components/FilterDraft.test.tsx</code> (13)</summary>
 
-- ☐ the filter editor keeps what is not finished › keeps a condition chosen before its value: %s *(×n)*
-- ☐ the filter editor keeps what is not finished › keeps the condition when the value is emptied
-- ☐ the filter editor keeps what is not finished › shows the filter set from elsewhere instead of the draft
-- ☐ the filter editor keeps what is not finished › keeps the draft when another column is filtered
-- ☐ the filter editor keeps what is not finished › undo replaces the draft
-- ☐ the filter editor keeps what is not finished › Clear filter puts the editor back to its start
-- ☐ the filter editor keeps what is not finished › between without an end value filters from its start, and the end value completes it
-- ☐ the filter editor keeps what is not finished › sends a value typed back before the app has applied its config
-- ☐ the filter editor keeps what is not finished › closing the popup drops an unfinished condition
+- ☑ the filter editor keeps what is not finished › keeps a condition chosen before its value: %s *(×n)*
+- ☑ the filter editor keeps what is not finished › keeps the condition when the value is emptied
+- ☑ the filter editor keeps what is not finished › shows the filter set from elsewhere instead of the draft
+- ☑ the filter editor keeps what is not finished › keeps the draft when another column is filtered
+- ☑ the filter editor keeps what is not finished › undo replaces the draft
+- ☑ the filter editor keeps what is not finished › Clear filter puts the editor back to its start
+- ☑ the filter editor keeps what is not finished › between without an end value filters from its start, and the end value completes it
+- ☑ the filter editor keeps what is not finished › sends a value typed back before the app has applied its config
+- ☑ the filter editor keeps what is not finished › closing the popup drops an unfinished condition
 - ☐ sidebar filter sections › a section stays open when its value is emptied
 - ☐ sidebar filter sections › collapsing a section drops its unfinished condition
 - ☐ sidebar filter sections › leaving the Filters tab drops an unfinished condition
@@ -1950,9 +1950,9 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 
 <details><summary><code>tests/components/NumberDateFilters.test.tsx</code> (3)</summary>
 
-- ☐ the number filter offers long operator names and notBlank, and shows an old saved op by its new name
-- ☐ the date filter offers blank and notBlank
-- ☐ a config saved before 0.6 still filters when passed back as initialConfig or through ref.setConfig
+- ☑ the number filter offers long operator names and notBlank, and shows an old saved op by its new name
+- ☑ the date filter offers blank and notBlank
+- ☑ a config saved before 0.6 still filters when passed back as initialConfig or through ref.setConfig
 
 </details>
 
@@ -2221,41 +2221,41 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 
 <details><summary><code>tests/unit/columns.test.ts</code> (21)</summary>
 
-- ☐ resolveColumnId › prefers an explicit id
-- ☐ resolveColumnId › falls back to accessorKey, replacing dots with underscores
-- ☐ resolveColumnId › stringifies non-string accessor keys
-- ☐ resolveColumnId › falls back to a string header
-- ☐ resolveColumnId › throws when there is no id, accessorKey or string header
-- ☐ isSystemColumn › recognises the selection and expand columns only
-- ☐ buildTreeFromDefs / indexColumnDefs › builds the column tree from definitions
-- ☐ buildTreeFromDefs / indexColumnDefs › indexes groups and leaves with labels
-- ☐ buildTreeFromDefs / indexColumnDefs › uses meta.label, then string header, then id for labels
-- ☐ getDefaultAlignment › left-aligns text and right-aligns numbers
-- ☐ getDefaultAlignment › uses meta.align and lets the header follow it by default
-- ☐ getDefaultAlignment › keeps an explicit headerAlign independent from align
-- ☐ getDefaultAlignment › centres group headers unless headerAlign is set
-- ☐ getDefaultAlignment › defaults to left for an unknown column
-- ☐ prepareColumnDefs › enables every feature by default and registers the grid filter on leaves
-- ☐ prepareColumnDefs › derives enable flags from meta
-- ☐ prepareColumnDefs › lets explicit TanStack options win over meta
-- ☐ prepareColumnDefs › keeps a custom filterFn
-- ☐ prepareColumnDefs › uses the datetime sort for date columns unless a sortFn is set
-- ☐ prepareColumnDefs › prepares nested columns recursively and leaves groups without a filterFn
-- ☐ prepareColumnDefs › does not mutate the input definitions
+- ☑ resolveColumnId › prefers an explicit id
+- ☑ resolveColumnId › falls back to accessorKey, replacing dots with underscores
+- ☑ resolveColumnId › stringifies non-string accessor keys
+- ☑ resolveColumnId › falls back to a string header
+- ☑ resolveColumnId › throws when there is no id, accessorKey or string header
+- ☑ isSystemColumn › recognises the selection and expand columns only
+- ☑ buildTreeFromDefs / indexColumnDefs › builds the column tree from definitions
+- ☑ buildTreeFromDefs / indexColumnDefs › indexes groups and leaves with labels
+- ☑ buildTreeFromDefs / indexColumnDefs › uses meta.label, then string header, then id for labels
+- ☑ getDefaultAlignment › left-aligns text and right-aligns numbers
+- ☑ getDefaultAlignment › uses meta.align and lets the header follow it by default
+- ☑ getDefaultAlignment › keeps an explicit headerAlign independent from align
+- ☑ getDefaultAlignment › centres group headers unless headerAlign is set
+- ☑ getDefaultAlignment › defaults to left for an unknown column
+- ☑ prepareColumnDefs › enables every feature by default and registers the grid filter on leaves
+- ☑ prepareColumnDefs › derives enable flags from meta
+- ☑ prepareColumnDefs › lets explicit TanStack options win over meta
+- ☑ prepareColumnDefs › keeps a custom filterFn
+- ☑ prepareColumnDefs › uses the datetime sort for date columns unless a sortFn is set
+- ☑ prepareColumnDefs › prepares nested columns recursively and leaves groups without a filterFn
+- ☑ prepareColumnDefs › does not mutate the input definitions
 
 </details>
 
 <details><summary><code>tests/unit/coreTypes.test.ts</code> (1)</summary>
 
-- ☐ core's framework-free types are the same as this package's
+- ☑ core's framework-free types are the same as this package's
 
 </details>
 
 <details><summary><code>tests/unit/describeFilter.test.ts</code> (3)</summary>
 
-- ☐ filter chips describe number and date operators, blank ones included
-- ☐ filter chips join several conditions with the lower-case join text
-- ☐ filter chips join conditions the way the language writes them
+- ☑ filter chips describe number and date operators, blank ones included
+- ☑ filter chips join several conditions with the lower-case join text
+- ☑ filter chips join conditions the way the language writes them
 
 </details>
 
@@ -2384,12 +2384,12 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 | `e2e/cell-menu.spec.ts` | 2 | 4.5 | ☐ |
 | `e2e/column-colors.spec.ts` | 2 | 4.2 | ◐ one test waits for 4.4 |
 | `e2e/column-renaming.spec.ts` | 3 | 4.2 | ◐ two tests wait for 4.5 |
-| `e2e/date-presets.spec.ts` | 1 | 4.3 | ☐ |
+| `e2e/date-presets.spec.ts` | 1 | 4.3 | ☑ |
 | `e2e/editing.spec.ts` | 5 | 4.8 | ☐ |
 | `e2e/export-options.spec.ts` | 2 | 4.6 | ☐ |
 | `e2e/external-controls.spec.ts` | 3 | 4.5 | ☐ |
 | `e2e/fill-handle.spec.ts` | 3 | 4.8 | ☐ |
-| `e2e/filter-conditions.spec.ts` | 1 | 4.3 | ☐ |
+| `e2e/filter-conditions.spec.ts` | 1 | 4.3 | ☑ |
 | `e2e/fit-columns.spec.ts` | 1 | 4.2 | ☑ |
 | `e2e/fit-scrollbars.spec.ts` | 3 | 4.2 | ◐ two tests wait for 4.5 |
 | `e2e/frameworks.spec.ts` | 4 | 5 | ☐ |
@@ -2455,7 +2455,7 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 
 <details><summary><code>e2e/date-presets.spec.ts</code> (1)</summary>
 
-- ☐ a date filter offers the chosen presets
+- ☑ a date filter offers the chosen presets
 
 </details>
 
@@ -2494,7 +2494,7 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 
 <details><summary><code>e2e/filter-conditions.spec.ts</code> (1)</summary>
 
-- ☐ filters a column by two conditions in ${dir} *(×n)*
+- ☑ filters a column by two conditions in ${dir} *(×n)*
 
 </details>
 

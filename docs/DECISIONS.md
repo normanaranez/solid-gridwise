@@ -24,7 +24,7 @@ React decides **what** the grid does. An entry here says **how** Solid does it, 
 | [S14](#s14) | Pacer flushes the config save on unmount | Proven: `contracts/pacer` |
 | [S15](#s15) | Virtualizer wrapper | Proven: `contracts/virtualizer`, `e2e/spikes/table` |
 | [S16](#s16) | Snapshots where React sees the last render; focus survives a move | Read; focus proven: `e2e/column-drag` |
-| [S17](#s17) | Controlled inputs are written back | Read |
+| [S17](#s17) | Controlled inputs are written back | Proven: `components/Filters`; cell editors in 4.8 |
 | [S18](#s18) | Server rendering and hydration | Proven: `ssr/render`, `e2e/spikes/hydration` |
 | [S19](#s19) | One error boundary per cell | Proven: `contracts/boundary` |
 | [S20](#s20) | Docs: Vite, Solid Router, MDX | Proven: `e2e/docs-shell`; prerender in Phase 5 |
@@ -69,6 +69,8 @@ In Solid a prop such as `emptyState={<Empty />}` is a getter that creates new DO
 ### S24. React's oddities are kept
 
 `./headless` exports `isColumnFilterValue`, `isFilterEmpty`, `toDayKey` and `toText` with `export type`, so they are functions an app can name but not call. It looks like a mistake in React. The port copies it, because the brief says React wins and a fix belongs in React first. Reported to the owner in the Phase 0 PR.
+
+On a server grid, a click in an open set filter asks for new rows. The row count changes on the way, so the filter loads its list again, and the clicked checkbox is replaced and loses focus. React's docs site does the same; compared side by side on 2026-12-29.
 
 ## Dependencies
 
@@ -171,7 +173,9 @@ Moving an element in the page takes its focus away. React puts it back after eve
 <a id="s17"></a>
 ### S17. Controlled inputs
 
-React puts an input's old text or checkbox state back when the app doesn't accept a change. Solid doesn't, because the signal didn't change. The grid writes the value back after its handler runs. A `<select>`'s value is set after its options exist.
+React puts an input's old text or checkbox state back when the app doesn't accept a change. Solid doesn't, because the signal didn't change. The grid writes the value back after its handler runs. A `<select>` marks its chosen option instead of setting a value, so the order of its options doesn't matter.
+
+`ControlledInput` writes to a text, number or date box only when the box says something else. A half-typed number or date reads as empty, and writing to it would erase it.
 
 <a id="s19"></a>
 ### S19. Cell errors

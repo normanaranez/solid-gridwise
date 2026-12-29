@@ -14,26 +14,15 @@
     "tests/components/ReactQueryAdapter.test.tsx": "tests/components/SolidQueryAdapter.test.tsx"
   },
   "waiting": {
-    "4.3": [
-      "tests/components/DatePresets.test.tsx",
-      "tests/components/DatesAndSearch.test.tsx",
-      "tests/components/FilterConditions.test.tsx",
-      "tests/components/FilterDraft.test.tsx",
-      "tests/components/NumberDateFilters.test.tsx",
-      "tests/unit/describeFilter.test.ts",
-      "e2e/date-presets.spec.ts",
-      "e2e/filter-conditions.spec.ts",
-      "e2e/grid.spec.ts > global search filters rows",
-      "tests/components/ApiRenames.test.tsx > getFilterOptions context > gets an abort signal and the other columns' filters; closing the filter aborts the request",
-      "tests/components/ClassNames.test.tsx > classNames.filterCell styles each floating filter cell (filterRow still works until 1.0)",
-      "tests/components/DataGridBehaviour.test.tsx > header popovers > clicking inside the column filter popover does not sort the column"
-    ],
     "4.4": [
       "tests/components/SelectionSummary.test.tsx",
       "e2e/grid.spec.ts > sums up the selected cells",
       "e2e/grid.spec.ts > copies a cell range as TSV",
       "tests/components/FitColumns.test.tsx > size columns to fit > meta.fit false, unresizable and built-in columns keep their widths and leave the rest to the others",
-      "e2e/column-colors.spec.ts > a selected row is highlighted, and the hover colour differs from it"
+      "e2e/column-colors.spec.ts > a selected row is highlighted, and the hover colour differs from it",
+      "tests/components/DatesAndSearch.test.tsx > copied values > a date is the day the grid shows, also east of UTC",
+      "tests/components/DatesAndSearch.test.tsx > copied values > exportValue wins over valueFormatter, as in exports",
+      "tests/components/DatesAndSearch.test.tsx > copied values > a tree row's name is copied without the indentation of exports"
     ],
     "4.5": [
       "tests/components/CellMenu.test.tsx",
@@ -65,7 +54,14 @@
       "e2e/column-renaming.spec.ts > rename from the header menu, then restore the title with F2 and an empty name",
       "e2e/column-renaming.spec.ts > clicking a cell saves the name, and a locked column has no menu item",
       "e2e/fit-scrollbars.spec.ts > fitColumns keeps the vertical scrollbar’s room, so the fit doesn’t change when rows stop overflowing",
-      "e2e/fit-scrollbars.spec.ts > a grid without fitColumns keeps no empty scrollbar room when its rows fit"
+      "e2e/fit-scrollbars.spec.ts > a grid without fitColumns keeps no empty scrollbar room when its rows fit",
+      "e2e/grid.spec.ts > global search filters rows",
+      "tests/components/DatesAndSearch.test.tsx > searches ignore accents > the column list in the sidebar",
+      "tests/components/FilterConditions.test.tsx > filterConditions > works in the sidebar, which shares the editor",
+      "tests/components/FilterDraft.test.tsx > sidebar filter sections > a section stays open when its value is emptied",
+      "tests/components/FilterDraft.test.tsx > sidebar filter sections > collapsing a section drops its unfinished condition",
+      "tests/components/FilterDraft.test.tsx > sidebar filter sections > leaving the Filters tab drops an unfinished condition",
+      "tests/components/FilterDraft.test.tsx > sidebar filter sections > a section opens when a filter arrives, and then only the user closes it"
     ],
     "4.6": [
       "tests/components/ExportOptions.test.tsx",
@@ -96,7 +92,8 @@
       "tests/components/RowGrouping.test.tsx",
       "tests/components/ServerGrouping.test.tsx",
       "e2e/grouping.spec.ts",
-      "tests/components/ColumnColors.test.tsx > column colours > group rows and footer totals are not coloured"
+      "tests/components/ColumnColors.test.tsx > column colours > group rows and footer totals are not coloured",
+      "tests/components/DatesAndSearch.test.tsx > min and max of dates > group rows show the earliest and latest date, from Dates and ISO strings"
     ],
     "4.10": [
       "tests/components/TreeData.test.tsx",

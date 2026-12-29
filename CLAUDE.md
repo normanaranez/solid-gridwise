@@ -6,7 +6,7 @@ How to work in this repo. Read it at the start of every session.
 
 `@gridwise/solid`: the SolidJS port of `@gridwise/react`, an AG Grid-style data grid on TanStack Table v9, TanStack Virtual, dnd-kit and Tailwind v4, with full feature parity. A pnpm monorepo, built and run like its siblings.
 
-**State:** Phase 4 (interface) is under way: groups 4.1 (body, header, columns) and 4.2 (sort, move, size, pin, rename) are done, 4.3 (filters) is next. Until a group is done, its props do nothing and its ref members are missing. What is marked † doesn't exist yet.
+**State:** Phase 4 (interface) is under way: groups 4.1 (body, header, columns), 4.2 (sort, move, size, pin, rename) and 4.3 (filters) are done, 4.4 (selection) is next. Until a group is done, its props do nothing and its ref members are missing. What is marked † doesn't exist yet.
 
 | Path | What |
 | --- | --- |
@@ -111,7 +111,8 @@ Allowed without asking, once Phase 0 is approved: commit, push, open the PR and 
 - **Handlers** the grid hands out go through `core/action.ts`: `untrack` plus `batch` (S28).
 - **A memo that builds a new array or object** from the options reads its option through a memo of its own, or any new options object rebuilds it.
 - **Rows** live in signals, never in a store. Per-row work is O(1).
-- **Key by id.** Render rows and cells from id strings, never `<For>` over row, cell or virtual-item objects.
+- **Key by id.** Render rows and cells from id strings, never `<For>` over row, cell or virtual-item objects. `components/ById.tsx` does it. Lists edited by typing go by place, with `<Index>`.
+- **Text boxes** that show grid state are a `ControlledInput` (S17).
 - **Table options** go through `core/createGridTable.ts`, never `createTable` directly (S5).
 - **Element props** (`emptyState`, `loadingState`) are getters that make new DOM on each read: read them once.
 - **Events:** `on:` where a handler must stop or precede another. `onInput` for typing, `onFocusIn` and `onFocusOut` for bubbling focus. Never `stopPropagation` to keep a shortcut in its grid; check the target.
@@ -135,6 +136,7 @@ Allowed without asking, once Phase 0 is approved: commit, push, open the PR and 
 
 Dated, one or two lines each. Add one when a test failed for a reason you didn't expect, a tool surprised you, CI broke, or the user corrected you. Merge duplicates and delete what no longer applies. Skim before starting work.
 
+- 2026-12-29: A JSX spread (`<input {...rest} value={x} />`) sets every property again when any of them changes, `value` too. It erased a half-typed number.
 - 2026-12-29: Solid runs a parent's `onMount` and effects before its children's; React does the reverse. Anything an app may use in its own `onMount`, such as the ref, must work before the grid has mounted (S8).
 - 2026-12-29: A grid prop written as `columns={[…]}` or `data={load()}` can be a new object on every read. Read each one through a single memo.
 - 2026-12-29: Reordering a `<For>` blurs the focused element, and Chrome fires `blur` on it. The grid restores focus itself (S16); an input that commits on blur must not commit because its row or column moved.
@@ -152,5 +154,6 @@ Dated, one or two lines each. Add one when a test failed for a reason you didn't
 - 2026-12-29: pnpm reinstalled `node_modules` inside the Playwright container because the store path differs. `test:e2e:docker` turns its dependency check off.
 - 2026-12-29: TypeScript 7 has no JavaScript API. Scripts that need the compiler use the `typescript5` alias, as React's docs do.
 - 2026-12-29: Plain Node picks Solid's server build. A script that needs reactivity runs with `node --conditions=browser`.
+- 2026-12-29: dnd-kit announces a drop up to a frame before it calls `onDragEnd`. After a drop, poll for the new order; reading it once failed 1 run in 20.
 - 2026-12-24 (Svelte): dnd-kit starts a keyboard drag asynchronously. Assert a lift with `waitFor`, and wait as long before asserting that nothing lifted.
 - 2026-12-22 (Svelte): zsh doesn't split an unquoted `$VAR` into words. Loop with `while read -r`.

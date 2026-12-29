@@ -12,6 +12,7 @@ import { GridUiContext, type ElementRef, type GridUiContextValue } from './compo
 import type { ColumnLayout } from './components/layout';
 import { px } from './components/px';
 import { Header } from './components/Header/Header';
+import { FilterChips } from './features/filter/FilterChips';
 import { LOADING_MORE_ROWS, VirtualBody } from './components/Body/VirtualBody';
 import { Empty, ErrorState, Loading } from './components/Overlay/Overlays';
 import { useGridVirtualizer } from './features/virtual/useGridVirtualizer';
@@ -109,7 +110,8 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
   const endWidth = createMemo(() => sumSizes(end()));
   const centerSizes = createMemo(() => center().map((c) => c.getSize()));
 
-  const headerRowCount = createMemo(() => table.getHeaderGroups().length);
+  const headerRowCount = createMemo(() => table.getHeaderGroups().length + (props.floatingFilters ? 1 : 0));
+  const [filterOpenFor, setFilterOpenFor] = createSignal<string | null>(null);
   const loadingMore = createMemo(() => data().isServer && data().hasNextPage && rows().length > 0 && data().isFetching);
   const rowCount = createMemo(() => rows().length + (loadingMore() ? LOADING_MORE_ROWS : 0));
   const pinnedTopCount = createMemo(() => props.pinnedTopRows?.length ?? 0);
@@ -405,7 +407,7 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
       grid.actions.setAlign(id, focusedHeader() && isGroup ? 'header' : 'cell', align);
     });
 
-  // Each later group adds its own: copy (4.4), search, filter, sidebar and help (4.3, 4.5), export (4.6), clear and fill
+  // Each later group adds its own: copy (4.4), search, sidebar and help (4.5), export (4.6), clear and fill
   // (4.8).
   useGridHotkeys(rootRef, scrollRef, () => props.hotkeys, {
     navigate,
@@ -418,6 +420,10 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
       alignLeft: alignFocused('left'),
       alignCenter: alignFocused('center'),
       alignRight: alignFocused('right'),
+      openFilter: action(() => {
+        const id = getFocusedColumnId();
+        if (id) setFilterOpenFor(id);
+      }),
       cyclePin: action(() => {
         const id = getFocusedColumnId();
         if (id) grid.actions.cyclePin(id);
@@ -514,6 +520,10 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
     get headerRowCount() {
       return headerRowCount();
     },
+    get filterOpenFor() {
+      return filterOpenFor();
+    },
+    setFilterOpenFor,
     get classNames() {
       return classNames();
     },
@@ -565,6 +575,7 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
           style={{ ...(cssVars() as JSX.CSSProperties), height: px(props.height ?? 480), width: px(props.width ?? '100%'), 'box-sizing': 'border-box' }}
         >
           <ColumnDndContext axis="horizontal" onMove={(activeId, overId) => grid.actions.moveColumn(activeId, overId)} getLabel={grid.getLabel}>
+          <FilterChips />
           <div class="flex min-h-0 flex-1">
             <div
               ref={scrollElement}
