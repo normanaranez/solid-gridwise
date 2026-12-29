@@ -34,7 +34,7 @@ React decides **what** the grid does. An entry here says **how** Solid does it, 
 | [S24](#s24) | React's oddities are kept | Read |
 | [S25](#s25) | File names | Proven: `check:drift` |
 | [S26](#s26) | Size budgets come from measurement | Proven: `pnpm size` |
-| [S27](#s27) | First release version | Open until Phase 6 |
+| [S27](#s27) | First release version | Decided: 0.1.0 |
 | [S28](#s28) | Internal hooks take live option objects; actions batch | Proven: `unit/createDataGrid` |
 | [S29](#s29) | The Solid Query adapter never suspends and never fetches on the server | Proven: `components/SolidQueryAdapter`, `ssr/ssr`; hydration in Phase 5 |
 | [S30](#s30) | Shortcuts with Shift and a symbol are registered twice | Proven: `components/HotkeySymbols` |
@@ -280,7 +280,7 @@ React's rule: measure, round up to a whole kB, add 1 kB. React's own budgets are
 <a id="s27"></a>
 ### S27. First release version
 
-Open. `private: true` stays until the owner approves the first release in Phase 6, and the version is chosen then.
+0.1.0, approved by the owner on 2026-12-30. Svelte and Vue started there too, and it leaves room to change the API before 1.0.0.
 
 <a id="s28"></a>
 ### S28. Live options, actions, and values compared
