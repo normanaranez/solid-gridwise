@@ -5,6 +5,7 @@ import { ControlledInput } from '../ControlledInput';
 import { useGridUi } from '../GridContext';
 import { SidebarTree } from './SidebarTree';
 import { FiltersPanel } from './FiltersPanel';
+import { ViewsPanel } from './ViewsPanel';
 import { inputClass } from '../../features/filter/filters/shared';
 import { IconClose, IconColumns, IconFilter, IconViews } from '../Icons';
 
@@ -123,7 +124,7 @@ export function ColumnsSidebar(props: {
         </button>
       </div>
       <div class="min-h-0 flex-1 overflow-auto">
-        {/* The saved views arrive with their group (4.7), the row groups above the columns with theirs (4.9). */}
+        {/* The row groups above the columns arrive with their group (4.9). */}
         <Switch>
           <Match when={props.tab === 'columns'}>
             <div class="flex flex-col gap-2 p-2">
@@ -148,6 +149,9 @@ export function ColumnsSidebar(props: {
           </Match>
           <Match when={props.tab === 'filters'}>
             <FiltersPanel />
+          </Match>
+          <Match when={props.tab === 'views'}>
+            <ViewsPanel />
           </Match>
         </Switch>
       </div>

@@ -72,6 +72,8 @@ In Solid a prop such as `emptyState={<Empty />}` is a getter that creates new DO
 
 `./headless` exports `isColumnFilterValue`, `isFilterEmpty`, `toDayKey` and `toText` with `export type`, so they are functions an app can name but not call. It looks like a mistake in React. The port copies it, because the brief says React wins and a fix belongs in React first. Reported to the owner in the Phase 0 PR.
 
+In the `default` theme, muted text on a hovered row has a contrast of 4.34:1 (`#64748b` on `#f1f5f9`); WCAG AA asks 4.5:1. The theme comes from `@gridwise/core`, so every grid has it. React's docs don't show it, because their own theme covers it. Reported to the owner.
+
 On a server grid, a click in an open set filter asks for new rows. The row count changes on the way, so the filter loads its list again, and the clicked checkbox is replaced and loses focus. React's docs site does the same; compared side by side on 2026-12-29.
 
 ## Dependencies
@@ -248,7 +250,7 @@ Vite, `@solidjs/router` 1.0.3 and MDX through `@mdx-js/rollup` with JSX kept, co
 <a id="s26"></a>
 ### S26. Size budgets
 
-React's rule: measure, round up to a whole kB, add 1 kB. React's own budgets are 134 kB, 48 kB and 4.5 kB. Set in Phase 6, with a temporary budget by the same rule until then. Each phase raises it with what it adds. After group 4.5: 144 kB, 48 kB and 4.5 kB. The Excel writer is not in them: it loads on the first export, and `test:pack` checks that.
+React's rule: measure, round up to a whole kB, add 1 kB. React's own budgets are 134 kB, 48 kB and 4.5 kB. Set in Phase 6, with a temporary budget by the same rule until then. Each phase raises it with what it adds. After group 4.7: 146 kB (144.48 measured), 48 kB and 4.5 kB. The Excel writer is not in them: it loads on the first export, and `test:pack` checks that.
 
 <a id="s27"></a>
 ### S27. First release version

@@ -21,4 +21,6 @@ export const allPages: NavPage[] = [
   { slug: 'features/sidebar', title: 'Columns Sidebar' },
   { slug: 'features/toolbar', title: 'Toolbar' },
   { slug: 'features/external-controls', title: 'External Controls' },
+  { slug: 'features/persistence', title: 'Config Persistence' },
+  { slug: 'features/saved-views', title: 'Saved Views' },
 ];

@@ -677,6 +677,19 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
     },
   });
 
+  /* ------------------------- apply default view -------------------------- */
+
+  // Once the stored layout has loaded, the default view applies unless one is active already. Only once; until then, a
+  // default picked while no view is active applies at once, as in React.
+  let defaultApplied = false;
+  createEffect(() => {
+    if (defaultApplied || !grid.configApi.hydrated) return;
+    const { defaultViewId, activeViewId } = grid.views.state;
+    if (!defaultViewId || activeViewId) return;
+    defaultApplied = true;
+    grid.views.apply(defaultViewId);
+  });
+
   /* ------------------------------ ref API -------------------------------- */
 
   // Handed over while the grid is created, as Solid does with elements, so it is there in the app's `onMount` and

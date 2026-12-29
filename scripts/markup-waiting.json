@@ -1,8 +1,5 @@
 {
   "waiting": {
-    "4.7": [
-      "components/Sidebar/ViewsPanel.tsx"
-    ],
     "4.8": [
       "features/editing/CellEditor.tsx",
       "components/Body/Cell.tsx"
