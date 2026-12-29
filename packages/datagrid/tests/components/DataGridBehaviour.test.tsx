@@ -1,5 +1,6 @@
 import { createSignal } from 'solid-js';
 import { fireEvent, render, screen, within } from '@solidjs/testing-library';
+import userEvent from '@testing-library/user-event';
 import { DataGrid, type GridColumnDef } from '../../src';
 import { CellErrorBoundary } from '../../src/components/Body/CellErrorBoundary';
 import { flatColumns, groupedColumns, makePeople, type Person } from '../fixtures';
@@ -63,6 +64,17 @@ describe('alignment independence', () => {
     render(() => <DataGrid columns={columns} data={makePeople(3)} getRowId={(r) => r.id} />);
     expect(headerAlign('firstName')).toBe('center');
     expect(cellAligns('firstName')).toEqual(['end']);
+  });
+});
+
+describe('header popovers', () => {
+  it('clicking inside the column filter popover does not sort the column', async () => {
+    const onSortChange = vi.fn();
+    render(() => <DataGrid columns={flatColumns} data={makePeople(5)} getRowId={(r) => r.id} onSortChange={onSortChange} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Filter First name' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Filter First name' });
+    await userEvent.click(dialog);
+    expect(onSortChange).not.toHaveBeenCalled();
   });
 });
 

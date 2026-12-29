@@ -1,10 +1,11 @@
-import { Index } from 'solid-js';
+import { Index, Show } from 'solid-js';
 import type { RowData } from '@tanstack/solid-table';
 import { useGridUi } from '../GridContext';
 import { px } from '../px';
+import { FilterRow } from './FilterRow';
 import { HeaderGroupRow } from './HeaderGroupRow';
 
-/** Sticky header: the grouped header rows. */
+/** Sticky header: grouped header rows and the optional floating filter row. */
 export function Header<TData extends RowData>() {
   const ui = useGridUi<TData>();
   const start = () => ui.grid.table.getStartHeaderGroups();
@@ -22,6 +23,9 @@ export function Header<TData extends RowData>() {
       <Index each={levels()}>
         {(level) => <HeaderGroupRow level={level()} start={start()[level()]} center={center()[level()]} end={end()[level()]} />}
       </Index>
+      <Show when={ui.props.floatingFilters}>
+        <FilterRow />
+      </Show>
     </div>
   );
 }

@@ -1,14 +1,14 @@
-@@ -1,6 +1,6 @@
+@@ -1,6 +1,7 @@
 -import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
--import userEvent from '@testing-library/user-event';
--import { DataGrid, type GridColumnDef, type GridConfig, type ConfigChangeMeta } from '../../src';
 +import { createSignal } from 'solid-js';
 +import { fireEvent, render, screen, within } from '@solidjs/testing-library';
+ import userEvent from '@testing-library/user-event';
+-import { DataGrid, type GridColumnDef, type GridConfig, type ConfigChangeMeta } from '../../src';
 +import { DataGrid, type GridColumnDef } from '../../src';
  import { CellErrorBoundary } from '../../src/components/Body/CellErrorBoundary';
  import { flatColumns, groupedColumns, makePeople, type Person } from '../fixtures';
  
-@@ -30,50 +30,20 @@ const columnText = (id: string) =>
+@@ -30,50 +31,20 @@ const columnText = (id: string) =>
      .sort((a, b) => Number(a.getAttribute('aria-rowindex')) - Number(b.getAttribute('aria-rowindex')))
      .map((row) => row.querySelector(`[role="gridcell"][data-col-id="${id}"]`)?.textContent ?? '');
  
@@ -61,7 +61,7 @@
          columns={flatColumns}
          data={makePeople(5)}
          getRowId={(r) => r.id}
-@@ -90,78 +60,10 @@ describe('alignment independence', () => {
+@@ -90,78 +61,21 @@ describe('alignment independence', () => {
      const columns: GridColumnDef<Person>[] = [
        { accessorKey: 'firstName', header: 'First name', meta: { align: 'right', headerAlign: 'center' } },
      ];
@@ -97,11 +97,11 @@
 -    expect(cellAligns('firstName')).toEqual(['start']);
 -    expect(headerAlign('firstName')).toBe('start');
 -  });
--});
--
+ });
+ 
 -/* ------------------------- header popover click-through ------------------------ */
 -
--describe('header popovers', () => {
+ describe('header popovers', () => {
 -  // Regression (fixed): HeaderMenu and the column filter Popover are rendered with
 -  // createPortal *inside* HeaderCell. React synthetic events bubble through
 -  // portals along the React tree, and Popover only stops keydown propagation,
@@ -120,14 +120,15 @@
 -  });
 -
 -  // Same root cause as above, for the column filter popover.
--  it('clicking inside the column filter popover does not sort the column', async () => {
--    const onSortChange = vi.fn();
+   it('clicking inside the column filter popover does not sort the column', async () => {
+     const onSortChange = vi.fn();
 -    render(<DataGrid columns={flatColumns} data={makePeople(5)} getRowId={(r) => r.id} onSortChange={onSortChange} />);
--    await userEvent.click(screen.getByRole('button', { name: 'Filter First name' }));
--    const dialog = await screen.findByRole('dialog', { name: 'Filter First name' });
--    await userEvent.click(dialog);
--    expect(onSortChange).not.toHaveBeenCalled();
--  });
++    render(() => <DataGrid columns={flatColumns} data={makePeople(5)} getRowId={(r) => r.id} onSortChange={onSortChange} />);
+     await userEvent.click(screen.getByRole('button', { name: 'Filter First name' }));
+     const dialog = await screen.findByRole('dialog', { name: 'Filter First name' });
+     await userEvent.click(dialog);
+     expect(onSortChange).not.toHaveBeenCalled();
+   });
 -
 -  it('the menu sort items sort as labelled', async () => {
 -    const onSortChange = vi.fn();
@@ -141,7 +142,7 @@
  });
  
  /* ---------------------------- cell error boundary -------------------------- */
-@@ -169,7 +71,7 @@ describe('header popovers', () => {
+@@ -169,7 +83,7 @@ describe('header popovers', () => {
  describe('CellErrorBoundary', () => {
    let consoleError: ReturnType<typeof vi.spyOn>;
    beforeEach(() => {
@@ -150,7 +151,7 @@
      consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
    });
    afterEach(() => {
-@@ -189,7 +91,7 @@ describe('CellErrorBoundary', () => {
+@@ -189,7 +103,7 @@ describe('CellErrorBoundary', () => {
          },
        },
      ];
@@ -159,7 +160,7 @@
  
      const grid = screen.getByRole('grid');
      expect(within(grid).getAllByRole('img', { name: 'Error' })).toHaveLength(1);
-@@ -205,27 +107,21 @@ describe('CellErrorBoundary', () => {
+@@ -205,27 +119,21 @@ describe('CellErrorBoundary', () => {
    });
  
    it('retries rendering when resetKey changes', () => {
@@ -198,7 +199,7 @@
      expect(screen.getByText('ok')).toBeInTheDocument();
    });
  
-@@ -234,7 +130,7 @@ describe('CellErrorBoundary', () => {
+@@ -234,7 +142,7 @@ describe('CellErrorBoundary', () => {
        throw null;
      };
      render(
@@ -207,7 +208,7 @@
          <ThrowsNull />
        </CellErrorBoundary>,
      );
-@@ -246,22 +142,22 @@ describe('CellErrorBoundary', () => {
+@@ -246,22 +154,22 @@ describe('CellErrorBoundary', () => {
  
  describe('RTL', () => {
    it('sets dir="rtl" on the grid root', () => {
@@ -234,7 +235,7 @@
      const content = document.querySelector('[role="gridcell"][data-col-id="firstName"] .dg-cell-content');
      expect(content?.className).toContain('text-start');
    });
-@@ -275,7 +171,7 @@ describe('sorting from the header', () => {
+@@ -275,7 +183,7 @@ describe('sorting from the header', () => {
  
    it('click on a text column toggles ascending, then descending, then unsorted', () => {
      const onSortChange = vi.fn();
@@ -243,7 +244,7 @@
      expect(headerOf('lastName')).toHaveAttribute('aria-sort', 'none');
      expect(columnText('lastName')).toEqual(['Last5', 'Last4', 'Last3', 'Last2', 'Last1']);
  
-@@ -294,7 +190,7 @@ describe('sorting from the header', () => {
+@@ -294,7 +202,7 @@ describe('sorting from the header', () => {
    });
  
    it('a numeric column also sorts ascending first (no TanStack auto desc-first)', () => {
@@ -252,7 +253,7 @@
      fireEvent.click(headerOf('age'));
      expect(headerOf('age')).toHaveAttribute('aria-sort', 'ascending');
      expect(columnText('age')).toEqual(['20', '21', '22', '23', '24']);
-@@ -304,7 +200,7 @@ describe('sorting from the header', () => {
+@@ -304,7 +212,7 @@ describe('sorting from the header', () => {
    });
  
    it('Enter on a focused header sorts it', () => {
@@ -261,7 +262,7 @@
      const header = headerOf('firstName');
      header.focus();
      fireEvent.keyDown(header, { key: 'Enter', code: 'Enter' });
-@@ -316,7 +212,7 @@ describe('sorting from the header', () => {
+@@ -316,7 +224,7 @@ describe('sorting from the header', () => {
  
    it('Shift+Enter adds a column to a multi-sort', () => {
      const onSortChange = vi.fn();
@@ -270,7 +271,7 @@
      fireEvent.keyDown(headerOf('city'), { key: 'Enter', code: 'Enter' });
      fireEvent.keyDown(headerOf('lastName'), { key: 'Enter', code: 'Enter', shiftKey: true });
      expect(onSortChange).toHaveBeenLastCalledWith([
-@@ -336,7 +232,7 @@ describe('sorting from the header', () => {
+@@ -336,7 +244,7 @@ describe('sorting from the header', () => {
        ...groupedColumns.slice(0, 1),
      ];
      const onSortChange = vi.fn();
@@ -279,7 +280,7 @@
      fireEvent.click(headerOf('age'));
      fireEvent.keyDown(headerOf('age'), { key: 'Enter', code: 'Enter' });
      fireEvent.click(headerOf('name'));
-@@ -344,65 +240,3 @@ describe('sorting from the header', () => {
+@@ -344,65 +252,3 @@ describe('sorting from the header', () => {
      expect(headerOf('age')).not.toHaveAttribute('aria-sort');
    });
  });

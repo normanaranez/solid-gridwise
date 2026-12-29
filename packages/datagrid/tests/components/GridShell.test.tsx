@@ -60,7 +60,8 @@ describe('states', () => {
 
   it('says when a filter hides every row, and clears it', async () => {
     render(() => <DataGrid columns={flatColumns} data={makePeople(3)} getRowId={id} initialConfig={{ globalFilter: 'zzz' }} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Clear all filters' }));
+    // The chips above the rows have the same button.
+    await userEvent.click(within(screen.getByRole('grid')).getByRole('button', { name: 'Clear all filters' }));
     expect(screen.getByText('First1')).toBeInTheDocument();
   });
 

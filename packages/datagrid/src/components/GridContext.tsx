@@ -24,6 +24,9 @@ export interface GridUiContextValue<TData extends RowData = RowData> {
   columnVirtualizer: Virtualizer<HTMLDivElement, HTMLDivElement>;
   dynamicRowHeight: boolean;
   headerRowCount: number;
+  /** The column whose filter is open in a popover. */
+  filterOpenFor: string | null;
+  setFilterOpenFor: (columnId: string | null) => void;
   classNames: Partial<Record<ClassNameSlot, string>>;
   rowHeight: number;
   headerHeight: number;

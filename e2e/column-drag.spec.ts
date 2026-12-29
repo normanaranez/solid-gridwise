@@ -29,8 +29,9 @@ test('announces a keyboard move, and the dropped column keeps focus', async ({ p
   expect(lifted).toContain('First name');
   expect(over).toContain('Last name');
   expect(dropped).toContain('Last name');
+  // dnd-kit announces the drop a moment before it reports it, and only then does the column move.
+  await expect.poll(async () => (await leafOrder(grid)).slice(0, 2)).toEqual(['lastName', 'firstName']);
   await expect(header(grid, 'firstName')).toBeFocused();
-  expect((await leafOrder(grid)).slice(0, 2)).toEqual(['lastName', 'firstName']);
 });
 
 test('Escape cancels a keyboard move and says so', async ({ page }) => {

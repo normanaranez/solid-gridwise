@@ -1,33 +1,28 @@
-import { createMemo, For, Show } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import type { HeaderGroup, RowData } from '@tanstack/solid-table';
 import type { GridFeatures } from '../../core/features';
 import type { GridHeader } from '../../types';
+import { ById } from '../ById';
 import { useGridUi } from '../GridContext';
 import { px } from '../px';
 import { HeaderCell, PlaceholderHeaderCell } from './HeaderCell';
 
 type Group<TData extends RowData> = HeaderGroup<GridFeatures, TData>;
 
-/** Renders one region's headers, keyed by id (docs/DECISIONS.md S6). */
+/** Renders one region's headers. */
 function RegionHeaders<TData extends RowData>(props: { headers: GridHeader<TData>[]; level: number }) {
-  const byId = createMemo(() => new Map(props.headers.map((h) => [h.id, h])));
-  const ids = createMemo(() => props.headers.map((h) => h.id));
   return (
-    <For each={ids()}>
-      {(id) => {
-        // A header can leave the list just before its element goes: keep the last one until then.
-        const header = createMemo<GridHeader<TData>>((previous) => byId().get(id) ?? previous, byId().get(id)!);
-        return (
-          <Show when={!header().isPlaceholder} fallback={<PlaceholderHeaderCell width={header().getSize()} />}>
-            <HeaderCell
-              header={header()}
-              // A leaf column shallower than this row has empty placeholders above it: span them, so its label is centred.
-              rowSpan={header().subHeaders.length ? 1 : props.level - header().column.depth + 1}
-            />
-          </Show>
-        );
-      }}
-    </For>
+    <ById each={props.headers}>
+      {(header) => (
+        <Show when={!header().isPlaceholder} fallback={<PlaceholderHeaderCell width={header().getSize()} />}>
+          <HeaderCell
+            header={header()}
+            // A leaf column shallower than this row has empty placeholders above it: span them, so its label is centred.
+            rowSpan={header().subHeaders.length ? 1 : props.level - header().column.depth + 1}
+          />
+        </Show>
+      )}
+    </ById>
   );
 }
 
