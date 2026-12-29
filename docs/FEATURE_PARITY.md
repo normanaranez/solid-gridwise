@@ -254,8 +254,8 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `pagination?` | `boolean` |  | Shows rows one page at a time, with a pager under the grid, instead of scrolling through them all. Works with `data` and `fetchPage`; ignored (with a development warning) with `fetchGroups` or `dataSource`. | same | 4.14 | ☐ |
 | `pageSizeOptions?` | `number[]` | `[10, 25, 50, 100]` | Page sizes offered in the pager. | same | 4.14 | ☐ |
 | `onPaginationChange?` | `(state: PaginationState) => void` |  | Called when the page or the page size changes. | same | 4.14 | ☐ |
-| `pinnedTopRows?` | `TData[]` |  | Rows kept above the scrolling rows. Rendered with the columns' renderers; not sorted, filtered, paged, selected, edited or exported. | same | 4.13 | ☐ |
-| `pinnedBottomRows?` | `TData[]` |  | Rows kept below the scrolling rows (above the footer totals). Same rules as `pinnedTopRows`. | same | 4.13 | ☐ |
+| `pinnedTopRows?` | `TData[]` |  | Rows kept above the scrolling rows. Rendered with the columns' renderers; not sorted, filtered, paged, selected, edited or exported. | same | 4.13 | ☑ `components/PinnedRows` |
+| `pinnedBottomRows?` | `TData[]` |  | Rows kept below the scrolling rows (above the footer totals). Same rules as `pinnedTopRows`. | same | 4.13 | ☑ `components/PinnedRows` |
 | `cellContextMenu?` | `boolean` |  | Right-clicking a cell (or the ContextMenu key / Shift+F10 on the focused cell) opens the grid's cell menu. Extend it with `getContextMenuItems` (`kind: 'cell'`). Default false: the browser's menu. | same | 4.5 | ☑ `components/CellMenu` |
 | `rowDrag?` | `boolean` | `false` | Adds a grip to each row for dragging it to a new place (pointer, or Space and the arrow keys on the grip). The grid doesn't move the row: it calls `onRowDrop` and you update `data`. Disabled while sorted or grouped. | same | 4.12 | ☑ `components/RowDrag` |
 | `onRowDrop?` | `(event: RowDropEvent<TData>) => void` |  | Called when a dragged row is dropped. Move the row in your data (with tree data, `'inside'` makes it a child). | same | 4.12 | ☑ `components/RowDrag` |
@@ -1246,7 +1246,7 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | `overlay` | 4.1 | ☑ `components/KeyboardNavigation` |
 | `editor` | 4.8 | ☑ `components/EditingSolid` |
 | `pager` | 4.14 | ☐ |
-| `pinnedRow` | 4.13 | ☐ |
+| `pinnedRow` | 4.13 | ☑ `components/PinnedRows` |
 | `rowDragHandle` | 4.12 | ☑ `components/RowDragSolid` |
 | `fillHandle` | 4.8 | ☑ `components/EditingSolid` |
 
@@ -1376,7 +1376,7 @@ What the user sees, and the details that are easy to lose in a port. The tests i
 | **Tree data** | Three input styles, created parents, `defaultExpanded`, `isOpenByDefault`, `excludeChildrenWhenFiltering`, `selectDescendants`, child count, `renderLabel`, `aria-level` | `features/tree` | 3, 4.10 | ☑ `components/TreeData`, `components/TreeDataSolid`, `e2e/tree` |
 | **Master-detail** | Expand column, `hasDetail`, `detailHeight`, `detailExpandMode`, `setDetailExpanded`; Tab in and Escape out; nested grids keep their own keys; rows that disappear are forgotten | `features/detail` | 4.11 | ☑ `components/MasterDetail`, `components/MasterDetailSolid`, `e2e/master-detail` |
 | **Row drag** | Grip, pointer and keyboard; before, after or inside; `canDropRow`; never into its own children; off while sorted or grouped; preview, auto-scroll, announcements; fast on large grids | `features/rowDrag` | 4.12 | ☑ `components/RowDrag`, `components/RowDragSolid`, `e2e/row-drag` |
-| **Pinned rows** | Sticky top and bottom rows drawn with the columns' renderers; outside sorting, filters, paging, selection, editing and export | `features/pinnedRows` | 4.13 | ☐ |
+| **Pinned rows** | Sticky top and bottom rows drawn with the columns' renderers; outside sorting, filters, paging, selection, editing and export | `features/pinnedRows` | 4.13 | ☑ `components/PinnedRows`, `components/PinnedRowsSolid`, `e2e/pinned-rows` |
 | **Theming** | `theme` by name, object or overrides with `base`; `colorMode`; density; `rowHeight`; variables on the root; provider | `theme`, core's `theme` | 4.15 | ☐ |
 | **Languages and RTL** | `locale` merged over English; `de`, `fr`, `es`, `ja`, `ar` ready-made, drag announcements included; `dir="rtl"` mirrors layout, arrows and resizing | `features/i18n`, `DataGrid.tsx` | 4.15 | ☐ |
 | **Keyboard and accessibility** | `grid` or `treegrid`; row and column indexes and counts, `selected`, `expanded`, `level`, `busy`; one tab stop; shortcuts dialog with the platform's key names; no landmarks or live regions unless needed | `DataGrid.tsx`, `features/hotkeys` | 4.16 | ☐ |
@@ -1459,8 +1459,8 @@ Same path and same name as React's, so a file can be compared with its twin at a
 | `src/features/pagination/Pager.tsx` | 75 | `src/features/pagination/Pager.tsx` | rewrite as a Solid component | 4.14 | ☐ |
 | `src/features/persistence/useGridConfig.ts` | 255 | `src/features/persistence/useGridConfig.ts` | rewrite on signals, same exports and names | 3 | ☑ `unit/useGridConfig` |
 | `src/features/persistence/views.ts` | 111 | `src/features/persistence/views.ts` | rewrite on signals, same exports and names | 3 | ☑ `unit/views` |
-| `src/features/pinnedRows/PinnedRows.tsx` | 82 | `src/features/pinnedRows/PinnedRows.tsx` | rewrite as a Solid component | 4.13 | ☐ |
-| `src/features/pinnedRows/useStickyStacks.ts` | 37 | `src/features/pinnedRows/useStickyStacks.ts` | rewrite on signals, same exports and names | 4.13 | ☐ |
+| `src/features/pinnedRows/PinnedRows.tsx` | 82 | `src/features/pinnedRows/PinnedRows.tsx` | rewrite as a Solid component | 4.13 | ☑ `components/PinnedRows`, `components/PinnedRowsSolid` |
+| `src/features/pinnedRows/useStickyStacks.ts` | 37 | `src/features/pinnedRows/useStickyStacks.ts` | rewrite on signals, same exports and names | 4.13 | ☑ `e2e/pinned-rows` |
 | `src/features/resize/ResizeHandle.tsx` | 42 | `src/features/resize/ResizeHandle.tsx` | rewrite as a Solid component | 4.2 | ☑ `components/ColumnMoveResize` |
 | `src/features/rowDrag/DragColumn.tsx` | 56 | `src/features/rowDrag/DragColumn.tsx` | rewrite as a Solid component | 4.12 | ☑ `components/RowDrag`, `components/RowDragSolid` |
 | `src/features/rowDrag/RowDragPreview.tsx` | 31 | `src/features/rowDrag/RowDragPreview.tsx` | rewrite as a Solid component | 4.12 | ☑ `components/RowDrag`, `components/RowDragSolid` |
@@ -1517,7 +1517,7 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 | `tests/components/NumberDateFilters.test.tsx` | 3 | 4.3 | ☑ |
 | `tests/components/Pagination.test.tsx` | 25 | 4.14 | ☐ |
 | `tests/components/PasteClear.test.tsx` | 8 | 4.8 | ☑ |
-| `tests/components/PinnedRows.test.tsx` | 7 | 4.13 | ☐ |
+| `tests/components/PinnedRows.test.tsx` | 7 | 4.13 | ☑ |
 | `tests/components/ReactQueryAdapter.test.tsx` | 1 | 3 | ☑ (the twin is `SolidQueryAdapter.test.tsx`; the name is the only change) |
 | `tests/components/RowDrag.test.tsx` | 25 | 4.12 | ☑ |
 | `tests/components/RowEditing.test.tsx` | 11 | 4.8 | ☑ |
@@ -2001,13 +2001,13 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 
 <details><summary><code>tests/components/PinnedRows.test.tsx</code> (7)</summary>
 
-- ☐ pinned rows › pinned top and bottom rows render with the column renderers
-- ☐ pinned rows › pinned rows are not sorted or filtered with the data
-- ☐ pinned rows › pinned rows are not selectable and not in export
-- ☐ pinned rows › a pinned row id equal to a data row id renders both
-- ☐ pinned rows › classNames.pinnedRow styles pinned rows
-- ☐ pinned rows › aria-rowcount counts pinned rows
-- ☐ pinned rows › without pinned rows nothing extra renders
+- ☑ pinned rows › pinned top and bottom rows render with the column renderers
+- ☑ pinned rows › pinned rows are not sorted or filtered with the data
+- ☑ pinned rows › pinned rows are not selectable and not in export
+- ☑ pinned rows › a pinned row id equal to a data row id renders both
+- ☑ pinned rows › classNames.pinnedRow styles pinned rows
+- ☑ pinned rows › aria-rowcount counts pinned rows
+- ☑ pinned rows › without pinned rows nothing extra renders
 
 </details>
 
@@ -2403,7 +2403,7 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 | `e2e/master-detail.spec.ts` | 5 | 4.11 | ☑ |
 | `e2e/overview.spec.ts` | 5 | 5 | ☐ |
 | `e2e/pagination.spec.ts` | 3 | 4.14 | ☐ |
-| `e2e/pinned-rows.spec.ts` | 3 | 4.13 | ☐ |
+| `e2e/pinned-rows.spec.ts` | 3 | 4.13 | ☑ |
 | `e2e/row-drag.spec.ts` | 4 | 4.12 | ☑ |
 | `e2e/seo.spec.ts` | 6 | 5 | ☐ |
 | `e2e/sidebar-strip.spec.ts` | 3 | 4.5 | ☑ |
@@ -2629,9 +2629,9 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 
 <details><summary><code>e2e/pinned-rows.spec.ts</code> (3)</summary>
 
-- ☐ pinned rows stay in view while the body scrolls
-- ☐ pinned row cells line up with the header when scrolled sideways
-- ☐ the focused row is never hidden under the pinned rows
+- ☑ pinned rows stay in view while the body scrolls
+- ☑ pinned row cells line up with the header when scrolled sideways
+- ☑ the focused row is never hidden under the pinned rows
 
 </details>
 
