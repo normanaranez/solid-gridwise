@@ -334,7 +334,7 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `showSelectionSummary?` | `boolean` |  | Shows the average, count, minimum, maximum and sum of the selected cells below the grid, once more than one is selected. Blank cells and group rows aren't counted; text only adds to the count. Needs `cellSelection`. | same | 4.4 | ☑ `components/SelectionSummary` |
 | `fetchGroups?` | `FetchGroups` |  | Server grouping: loads groups level by level. With `fetchPage`, opened last-level groups load their rows through `fetchPage` with `groupKeys`. Without it, grouping a server grid groups only the loaded rows. | same | 4.9 | ☑ `components/ServerGrouping` |
 | `groupDefaultExpanded?` | `number` |  | Levels of groups open at first: 0 none (default), n levels, -1 all. On the server, last-level groups never open by themselves. | same | 4.9 | ☑ `components/RowGrouping`, `components/ServerGrouping` |
-| `treeData?` | `TreeDataOptions<TData>` |  | Show rows as a tree (like AG Grid's tree data). Give one of `getDataPath`, `getChildren` or `getParentId`. Not combined with `renderDetail` or row grouping. | same | 4.10 | ☐ |
+| `treeData?` | `TreeDataOptions<TData>` |  | Show rows as a tree (like AG Grid's tree data). Give one of `getDataPath`, `getChildren` or `getParentId`. Not combined with `renderDetail` or row grouping. | same | 4.10 | ☑ `components/TreeData` |
 | `aria-label?` | `string` |  | Accessible name of the grid. Default: the locale's `grid` text. | same | 4.1 | ☑ `components/KeyboardNavigation` |
 
 ### 2.2 Imperative API: `DataGridRef` members (31)
@@ -367,8 +367,8 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `scrollToRow` | `(index: number) => void` |  | Scrolls so the row at this display index is at the top. | same | 4.1 | ☑ `components/GridShell` |
 | `refresh` | `() => void` |  | Server data: reloads the rows from the first page. Does nothing for client data. | same | 4.14 | ☐ |
 | `focus` | `() => void` |  | Moves keyboard focus to the grid. | same | 4.1 | ☐ |
-| `expandAll` | `() => void` |  | Opens every row group, tree parent, or detail panel (`detailExpandMode: 'multiple'` only). | same | 4.10 | ☐ |
-| `collapseAll` | `() => void` |  | Closes every row group, tree parent, or detail panel. | same | 4.10 | ☐ |
+| `expandAll` | `() => void` |  | Opens every row group, tree parent, or detail panel (`detailExpandMode: 'multiple'` only). | same | 4.10 | ◐ `components/TreeData`, `components/EditingDataModes`; detail panels in 4.11 |
+| `collapseAll` | `() => void` |  | Closes every row group, tree parent, or detail panel. | same | 4.10 | ◐ `components/TreeData`, `components/EditingDataModes`; detail panels in 4.11 |
 | `setDetailExpanded` | `(rowId: string, expanded: boolean) => void` |  | Master-detail: opens or closes a row's detail panel. Respects `hasDetail` and `detailExpandMode`. | same | 4.11 | ☐ |
 | `startEditing` | `(rowId: string, columnId: string) => void` |  | Opens the editor on a cell (cell mode) or on the cell's row (row mode). No-op when the cell isn't editable. | same | 4.8 | ☑ `components/CellEditing` |
 | `stopEditing` | `(options?: { cancel?: boolean }) => void` |  | Closes the open editor: commits by default, or discards with `{ cancel: true }`. | same | 4.8 | ☑ `components/CellEditing` |
@@ -399,7 +399,7 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `editorOptions?` | `ReadonlyArray<{ label: string; value: unknown }>` |  | Choices for the 'select' editor (also passed to custom editors as `options`). | same | 4.8 | ☑ `components/CellEditing` |
 | `validate?` | `BivariantFn<[value: unknown, row: unknown], string \| null \| undefined>` |  | Returns an error message to block an edit, or null/undefined to accept it. Runs on commit and for each pasted value. | same | 4.8 | ☑ `components/CellEditing` |
 | `valueParser?` | `BivariantFn<[text: string, row: unknown], unknown>` |  | Turns pasted or typed text into the column's value. Default: by editor type (numbers accept `1234.5` and the locale's format). | same | 4.8 | ☑ `components/EditingSolid` |
-| `aggregation?` | `AggregationKind \| BivariantFn<[values: unknown[]], unknown>` |  | How the column is summarized in group rows, tree parents and footer totals (`showFooterTotals`): a built-in kind, or a function that gets the values and returns the summary. | same | 4.9 | ◐ `components/RowGrouping`, `components/ServerGrouping`, `components/DatesAndSearch`; trees in 4.10 |
+| `aggregation?` | `AggregationKind \| BivariantFn<[values: unknown[]], unknown>` |  | How the column is summarized in group rows, tree parents and footer totals (`showFooterTotals`): a built-in kind, or a function that gets the values and returns the summary. | same | 4.9 | ☑ `components/RowGrouping`, `components/ServerGrouping`, `components/DatesAndSearch`, `components/TreeData` |
 | `headerBgColor?` | `string` |  | Background of the column's header cell: any CSS colour, such as `'#eef2ff'`, `'var(--brand-50)'` or `light-dark(…)`. | same | 4.2 | ☑ `components/ColumnColors` |
 | `cellBgColor?` | `string \| BivariantFn<[value: unknown, row: unknown], string \| null \| undefined>` |  | Background of the column's cells: one CSS colour, or a function that gets the value and the app's source row and returns a colour (null or undefined for none). Applies to data rows, not group rows or footer totals. Row hover, selected rows and selected ranges still show over it. | same | 4.2 | ☑ `components/ColumnColors` |
 | `fit?` | `boolean` | `true` | Set to `false` to keep the column at its own width when columns are sized to fit the grid (`fitColumns`). | same | 4.2 | ☑ `e2e/fit-columns` |
@@ -625,11 +625,11 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `column?` | `{ header?: string; size?: number; minSize?: number; showChildCount?: boolean; renderLabel?: (row: GridRow<TData>, label: string) => ReactNode; }` |  | The automatic tree column (id `dg-tree`). | `{ header?: string; size?: number; minSize?: number; showChildCount?: boolean; renderLabel?: (row: GridRow<TData>, label: string) => JSX.Element; }` | 4.10 | ☐ |
-| `defaultExpanded?` | `number` |  | How many levels start expanded: 0 = none (default), 1 = top level, -1 = all. | same | 4.10 | ☐ |
-| `isOpenByDefault?` | `(row: TData, depth: number) => boolean` |  | Decide per row whether it starts expanded. Overrides `defaultExpanded`. | same | 4.10 | ☐ |
-| `excludeChildrenWhenFiltering?` | `boolean` |  | By default, when a parent matches a filter all of its children are shown. Set this to show only the children that match too (ancestors of matches are always kept). | same | 4.10 | ☐ |
-| `selectDescendants?` | `boolean` |  | Selecting a parent selects all its descendants. Default true. | same | 4.10 | ☐ |
+| `column?` | `{ header?: string; size?: number; minSize?: number; showChildCount?: boolean; renderLabel?: (row: GridRow<TData>, label: string) => ReactNode; }` |  | The automatic tree column (id `dg-tree`). | `{ header?: string; size?: number; minSize?: number; showChildCount?: boolean; renderLabel?: (row: GridRow<TData>, label: string) => JSX.Element; }` | 4.10 | ☑ `components/TreeDataSolid` |
+| `defaultExpanded?` | `number` |  | How many levels start expanded: 0 = none (default), 1 = top level, -1 = all. | same | 4.10 | ☑ `components/TreeData` |
+| `isOpenByDefault?` | `(row: TData, depth: number) => boolean` |  | Decide per row whether it starts expanded. Overrides `defaultExpanded`. | same | 4.10 | ☑ `components/TreeDataSolid` |
+| `excludeChildrenWhenFiltering?` | `boolean` |  | By default, when a parent matches a filter all of its children are shown. Set this to show only the children that match too (ancestors of matches are always kept). | same | 4.10 | ☑ `components/TreeDataSolid` |
+| `selectDescendants?` | `boolean` |  | Selecting a parent selects all its descendants. Default true. | same | 4.10 | ☑ `components/TreeDataSolid` |
 
 **`ExportOptions`** (8, `src/types.ts`)
 
@@ -1138,9 +1138,9 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | `detailColumn` | Details | 4.11 | ☐ |
 | `detailPanel` | *function of 1 argument* | 4.11 | ☐ |
 | `collapseRow` | Collapse row | 4.1 | ☐ |
-| `treeColumn` | Group | 4.10 | ☐ |
-| `expandAll` | Expand all | 4.10 | ☐ |
-| `collapseAll` | Collapse all | 4.10 | ☐ |
+| `treeColumn` | Group | 4.10 | ☑ `components/TreeData` |
+| `expandAll` | Expand all | 4.10 | ☑ `components/TreeDataSolid` |
+| `collapseAll` | Collapse all | 4.10 | ☑ `components/TreeDataSolid` |
 | `groupPanelPlaceholder` | Drag a column header here to group by it | 4.9 | ☑ `components/RowGrouping` |
 | `total` | Total | 4.9 | ☑ `components/GroupingSolid`, `e2e/grouping` |
 | `groupRowCount` | *function of 1 argument* | 4.9 | ☑ `components/ServerGrouping` |
@@ -1326,7 +1326,7 @@ Registered with `@tanstack/solid-hotkeys` 0.25.3, with the grid's own element as
 | `ContextMenu`, `Shift+F10` | open the cell menu | 4.5 | ☑ `components/CellMenu` |
 | Arrows, `Home`, `End`, `Escape` in a menu | move, close | 4.5 | ☑ `components/ToolbarSidebarMenus`, `components/MenuTexts` |
 | `Tab` into a detail panel, `Escape` out of it | moves focus in and back | 4.11 | ☐ |
-| Left and right arrows on group and tree rows | collapse and expand; not swapped in RTL | 4.9, 4.10 | ◐ `components/RowGrouping`; trees in 4.10 |
+| Left and right arrows on group and tree rows | collapse and expand; not swapped in RTL | 4.9, 4.10 | ☑ `components/RowGrouping`, `components/TreeData` |
 
 ---
 
@@ -1354,7 +1354,7 @@ What the user sees, and the details that are easy to lose in a port. The tests i
 | **Filter drafts** | An operator chosen before its value is kept; sidebar sections stay open when their value is emptied | `features/filter`, `Sidebar/FiltersPanel.tsx` | 4.3 | ◐ `components/FilterDraft`; the sidebar in 4.5 |
 | **Two-condition filters** | `filterConditions={2}`: a second condition joined by "and" or "or", stored in `join` and `more`; chips join them the way each language writes it; the popup stays inside the window as it grows | `features/filter/conditions.ts`, `filters/shared.tsx` | 4.3 | ☑ `components/FilterConditions`, `e2e/filter-conditions` |
 | **Date presets** | `dateFilterPresets` picks and orders them; nine exist, three shown by default; a filter using one that isn't offered still works; a typed date replaces a preset | `filters/DateFilter.tsx` | 4.3 | ☑ `components/DatePresets`, `e2e/date-presets` |
-| **Row selection** | None, single, multiple; checkbox column; `isRowSelectable`; Shift ranges; select all across pages with its banner; three-state for trees and groups; `onSelectionChange(state, rows)`; O(1) per row | `features/selection` | 3, 4.4 | ◐ `components/RowSelection`, `components/RowGrouping`; trees in 4.10 |
+| **Row selection** | None, single, multiple; checkbox column; `isRowSelectable`; Shift ranges; select all across pages with its banner; three-state for trees and groups; `onSelectionChange(state, rows)`; O(1) per row | `features/selection` | 3, 4.4 | ☑ `components/RowSelection`, `components/RowGrouping`, `components/TreeData` |
 | **Cell range and clipboard** | Drag, Shift+click, Shift+arrows; copies as TSV: range, else selected rows, else the focused cell; `copyHeaders`; `exportValue` used; dates are local | `DataGrid.tsx` | 4.4 | ☑ `components/RowSelection`, `components/DatesAndSearch`, `e2e/grid` |
 | **Selection summary** | `showSelectionSummary`: average, count, minimum, maximum and sum of more than one selected cell; not a live region | `features/selection/SelectionSummary.tsx` | 4.4 | ☑ `components/SelectionSummary`, `e2e/grid` |
 | **Toolbar** | `showToolbar`, `toolbar` render prop gets the default toolbar, `toolbarControls` (only search by default); a hidden control's shortcut still works; `sidebarToggle` warns once | `components/Toolbar` | 4.5 | ☑ `components/ToolbarControls`, `components/ToolbarSidebarMenus` |
@@ -1373,7 +1373,7 @@ What the user sees, and the details that are easy to lose in a port. The tests i
 | **Series fill** | `fillHandle="series"` continues evenly spaced numbers and dates: `2, 3` gives `4, 5` | `features/fill`, core's `fill` | 4.8 | ☑ `components/FillHandle`, `e2e/fill-handle` |
 | **Row grouping** | Group panel; a header lands where it is dropped among the chips; chips move by pointer or keyboard and leave by dragging out; header menu and sidebar too; "(Blank)" group; `groupDefaultExpanded`; aggregates and footer totals (dates in `min` and `max`); off with tree data or details | `features/grouping` | 3, 4.9 | ☑ `components/RowGrouping`, `e2e/grouping`, `e2e/grouping-solid` |
 | **Server grouping** | `fetchGroups` level by level and page by page, loaded when a status row appears; last level through `fetchPage` with `groupKeys`; aggregates from the server; Retry; stuck cursors detected | `features/grouping/useServerGroups.ts`, `GroupStatusRow.tsx` | 3, 4.9 | ☑ `components/ServerGrouping`, `components/GroupingSolid`, `e2e/grouping` |
-| **Tree data** | Three input styles, created parents, `defaultExpanded`, `isOpenByDefault`, `excludeChildrenWhenFiltering`, `selectDescendants`, child count, `renderLabel`, `aria-level` | `features/tree` | 3, 4.10 | ☐ |
+| **Tree data** | Three input styles, created parents, `defaultExpanded`, `isOpenByDefault`, `excludeChildrenWhenFiltering`, `selectDescendants`, child count, `renderLabel`, `aria-level` | `features/tree` | 3, 4.10 | ☑ `components/TreeData`, `components/TreeDataSolid`, `e2e/tree` |
 | **Master-detail** | Expand column, `hasDetail`, `detailHeight`, `detailExpandMode`, `setDetailExpanded`; Tab in and Escape out; nested grids keep their own keys; rows that disappear are forgotten | `features/detail` | 4.11 | ☐ |
 | **Row drag** | Grip, pointer and keyboard; before, after or inside; `canDropRow`; never into its own children; off while sorted or grouped; preview, auto-scroll, announcements; fast on large grids | `features/rowDrag` | 4.12 | ☐ |
 | **Pinned rows** | Sticky top and bottom rows drawn with the columns' renderers; outside sorting, filters, paging, selection, editing and export | `features/pinnedRows` | 4.13 | ☐ |
@@ -1469,8 +1469,8 @@ Same path and same name as React's, so a file can be compared with its twin at a
 | `src/features/selection/SelectionSummary.tsx` | 30 | `src/features/selection/SelectionSummary.tsx` | rewrite as a Solid component | 4.4 | ☑ `components/SelectionSummary` |
 | `src/features/selection/useRowSelection.ts` | 101 | `src/features/selection/useRowSelection.ts` | rewrite on signals, same exports and names | 3 | ☑ `unit/selection` |
 | `src/features/sort/SortIndicator.tsx` | 15 | `src/features/sort/SortIndicator.tsx` | rewrite as a Solid component | 4.2 | ☑ `components/ColumnMoveResize` |
-| `src/features/tree/treeColumns.tsx` | 132 | `src/features/tree/treeColumns.tsx` | rewrite as a Solid component | 4.10 | ☐ |
-| `src/features/tree/useTreeData.ts` | 185 | `src/features/tree/useTreeData.ts` | rewrite on signals, same exports and names | 3 | ◐ `unit/createDataGrid`; React's tests in 4.10 |
+| `src/features/tree/treeColumns.tsx` | 132 | `src/features/tree/treeColumns.tsx` | rewrite as a Solid component | 4.10 | ☑ `components/TreeData`, `components/TreeDataSolid` |
+| `src/features/tree/useTreeData.ts` | 185 | `src/features/tree/useTreeData.ts` | rewrite on signals, same exports and names | 3 | ☑ `unit/createDataGrid`, `components/TreeData` |
 | `src/features/virtual/useGridVirtualizer.ts` | 85 | `src/features/virtual/useGridVirtualizer.ts` | rewrite on signals, same exports and names | 4.1 | ☑ `contracts/virtualizer` |
 | `src/headless.ts` | 37 | `src/headless.ts` | copy, tracked by the drift check | 3 | ☑ `unit/entryExports` |
 | `src/index.ts` | 31 | `src/index.ts` | rewrite (drift `exempt`) | 2 | ◐ `unit/entryExports`; grows with each phase |
@@ -1526,7 +1526,7 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 | `tests/components/ServerGrouping.test.tsx` | 36 | 4.9 | ☑ |
 | `tests/components/SidebarTabs.test.tsx` | 18 | 4.5 | ☑ |
 | `tests/components/ToolbarControls.test.tsx` | 5 | 4.5 | ☑ |
-| `tests/components/TreeData.test.tsx` | 9 | 4.10 | ☐ |
+| `tests/components/TreeData.test.tsx` | 9 | 4.10 | ☑ |
 | `tests/components/ViewsPanel.test.tsx` | 8 | 4.7 | ☑ |
 | `tests/ssr/ssr.test.tsx` | 5 | 3, 4.1 | ☑ |
 | `tests/unit/columns.test.ts` | 21 | 2 | ☑ `check:twins` |
@@ -2184,15 +2184,15 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 
 <details><summary><code>tests/components/TreeData.test.tsx</code> (9)</summary>
 
-- ☐ tree data › renders a treegrid with collapsed top-level rows and a tree column
-- ☐ tree data › expands and collapses with the chevron
-- ☐ tree data › opens levels with defaultExpanded and expands/collapses all through the ref
-- ☐ tree data › shows aggregated values on parent rows
-- ☐ tree data › quick search keeps the ancestors of matching rows
-- ☐ tree data › selecting a parent checkbox selects its descendants and reports data rows
-- ☐ tree data › ArrowRight expands and ArrowLeft collapses on the tree column
-- ☐ tree data › supports nested children and parent ids
-- ☐ tree data › counts tree rows in the footer, not data rows
+- ☑ tree data › renders a treegrid with collapsed top-level rows and a tree column
+- ☑ tree data › expands and collapses with the chevron
+- ☑ tree data › opens levels with defaultExpanded and expands/collapses all through the ref
+- ☑ tree data › shows aggregated values on parent rows
+- ☑ tree data › quick search keeps the ancestors of matching rows
+- ☑ tree data › selecting a parent checkbox selects its descendants and reports data rows
+- ☑ tree data › ArrowRight expands and ArrowLeft collapses on the tree column
+- ☑ tree data › supports nested children and parent ids
+- ☑ tree data › counts tree rows in the footer, not data rows
 
 </details>
 
@@ -2407,7 +2407,7 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 | `e2e/row-drag.spec.ts` | 4 | 4.12 | ☐ |
 | `e2e/seo.spec.ts` | 6 | 5 | ☐ |
 | `e2e/sidebar-strip.spec.ts` | 3 | 4.5 | ☑ |
-| `e2e/tree.spec.ts` | 3 | 4.10 | ☐ |
+| `e2e/tree.spec.ts` | 3 | 4.10 | ☑ |
 | `e2e/views.spec.ts` | 1 | 4.7 | ☑ |
 | `e2e/visual.spec.ts` | 1 | 6 | ☐ |
 
@@ -2665,9 +2665,9 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 
 <details><summary><code>e2e/tree.spec.ts</code> (3)</summary>
 
-- ☐ path tree: fillers, levels, aggregation and expand/collapse
-- ☐ arrow keys collapse a row and move to its parent
-- ☐ parent-id tree shows the org chart
+- ☑ path tree: fillers, levels, aggregation and expand/collapse
+- ☑ arrow keys collapse a row and move to its parent
+- ☑ parent-id tree shows the org chart
 
 </details>
 

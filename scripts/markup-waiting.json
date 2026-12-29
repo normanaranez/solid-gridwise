@@ -1,8 +1,5 @@
 {
   "waiting": {
-    "4.10": [
-      "features/tree/treeColumns.tsx"
-    ],
     "4.11": [
       "features/detail/DetailRow.tsx",
       "features/detail/useMasterDetail.tsx"

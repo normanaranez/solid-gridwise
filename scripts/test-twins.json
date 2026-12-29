@@ -14,10 +14,6 @@
     "tests/components/ReactQueryAdapter.test.tsx": "tests/components/SolidQueryAdapter.test.tsx"
   },
   "waiting": {
-    "4.10": [
-      "tests/components/TreeData.test.tsx",
-      "e2e/tree.spec.ts"
-    ],
     "4.11": [
       "tests/components/MasterDetail.test.tsx",
       "e2e/master-detail.spec.ts",

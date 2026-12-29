@@ -70,7 +70,8 @@
     "tests/unit/useInfiniteRows.test.ts": "patch",
     "tests/unit/views.test.ts": "patch",
     "tests/components/RowGrouping.test.tsx": "patch",
-    "tests/components/ServerGrouping.test.tsx": "patch"
+    "tests/components/ServerGrouping.test.tsx": "patch",
+    "tests/components/TreeData.test.tsx": "patch"
   },
   "exempt": {
     "src/DataGrid.tsx": "A React component, rewritten with signals; its classes and attributes are compared once every group is in.",

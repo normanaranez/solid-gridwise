@@ -1,8 +1,11 @@
-import { untrack } from 'solid-js';
+import { createMemo, Show, untrack } from 'solid-js';
 import type { RowData } from '@tanstack/solid-table';
-import type { GridColumnDef, TreeDataCommonOptions } from '../../types';
+import type { GridColumnDef, GridRow, TreeDataCommonOptions } from '../../types';
 import { asShape, resolveColumnId, type ColumnDefShape } from '../../core/columns';
 import { aggregate, exportOnly, leafDescendantsOf, SET_LEAF_READER, TREE_COLUMN_ID, type TreeModel } from '@gridwise/core';
+import { useGridUi } from '../../components/GridContext';
+import { IconChevronDown, IconChevronRight } from '../../components/Icons';
+import { px } from '../../components/px';
 
 /** Mutable holder so column accessors always read the latest tree. */
 export interface TreeRef<TData> {
@@ -59,6 +62,45 @@ export function wrapColumnsForTree<TData extends RowData>(
   return defs.map((def) => wrap(asShape(def)) as unknown as GridColumnDef<TData>);
 }
 
+function TreeCell<TData extends RowData>(props: {
+  row: GridRow<TData>;
+  label: string;
+  options: TreeDataCommonOptions<TData>['column'];
+  tree: TreeRef<TData>;
+}) {
+  const { grid } = useGridUi<TData>();
+  const expanded = createMemo(() => props.row.getIsExpanded());
+  const childCount = createMemo(() => props.tree.current?.children.get(props.row.original)?.length ?? 0);
+  // An inline `treeData` is a new object each time: only another function draws the label again.
+  const renderLabel = createMemo(() => props.options?.renderLabel);
+  return (
+    <span class="flex min-w-0 items-center gap-1" style={{ 'padding-inline-start': px(props.row.depth * 18) }}>
+      <Show when={props.row.getCanExpand()} fallback={<span aria-hidden="true" class="inline-block w-5 shrink-0" />}>
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label={expanded() ? grid.locale.collapseRow : grid.locale.expandRow}
+          aria-expanded={expanded()}
+          onMouseDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            props.row.toggleExpanded();
+          }}
+          class="shrink-0 rounded p-0.5 text-dg-muted hover:bg-dg-hover rtl:[&>svg]:-scale-x-100"
+        >
+          <Show when={expanded()} fallback={<IconChevronRight />}>
+            <IconChevronDown />
+          </Show>
+        </button>
+      </Show>
+      <span class="min-w-0 truncate">{renderLabel() ? renderLabel()?.(props.row, props.label) : props.label}</span>
+      <Show when={props.options?.showChildCount && childCount() > 0}>
+        <span class="shrink-0 text-dg-muted">({childCount()})</span>
+      </Show>
+    </span>
+  );
+}
+
 /** The automatic tree column: indentation, expand button and the row's label. */
 export function createTreeColumn<TData extends RowData>(
   getOptions: () => TreeDataCommonOptions<TData>['column'],
@@ -73,7 +115,9 @@ export function createTreeColumn<TData extends RowData>(
     // Untracked: an inline `treeData` is a new object each time, and must not rebuild the column model.
     size: untrack(getOptions)?.size ?? 260,
     minSize: untrack(getOptions)?.minSize ?? 120,
-    // Phase 4.10 adds React's TreeCell here (indentation, expand button, child count); it needs the grid's context.
+    cell: (ctx: { row: GridRow<TData>; getValue: () => unknown }) => (
+      <TreeCell row={ctx.row} label={String(ctx.getValue() ?? '')} options={getOptions()} tree={tree} />
+    ),
     meta: {
       label: header,
       filterType: 'text',

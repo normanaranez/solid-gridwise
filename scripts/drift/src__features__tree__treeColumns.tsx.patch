@@ -1,17 +1,17 @@
-@@ -1,10 +1,8 @@
+@@ -1,10 +1,11 @@
 -'use client';
-+import { untrack } from 'solid-js';
++import { createMemo, Show, untrack } from 'solid-js';
  import type { RowData } from '@tanstack/solid-table';
--import type { GridColumnDef, GridRow, TreeDataCommonOptions } from '../../types';
-+import type { GridColumnDef, TreeDataCommonOptions } from '../../types';
+ import type { GridColumnDef, GridRow, TreeDataCommonOptions } from '../../types';
  import { asShape, resolveColumnId, type ColumnDefShape } from '../../core/columns';
  import { aggregate, exportOnly, leafDescendantsOf, SET_LEAF_READER, TREE_COLUMN_ID, type TreeModel } from '@gridwise/core';
--import { useGridUi } from '../../components/GridContext';
--import { IconChevronDown, IconChevronRight } from '../../components/Icons';
+ import { useGridUi } from '../../components/GridContext';
+ import { IconChevronDown, IconChevronRight } from '../../components/Icons';
++import { px } from '../../components/px';
  
  /** Mutable holder so column accessors always read the latest tree. */
  export interface TreeRef<TData> {
-@@ -61,48 +59,6 @@ export function wrapColumnsForTree<TData extends RowData>(
+@@ -61,44 +62,41 @@ export function wrapColumnsForTree<TData extends RowData>(
    return defs.map((def) => wrap(asShape(def)) as unknown as GridColumnDef<TData>);
  }
  
@@ -21,58 +21,73 @@
 -  getOptions,
 -  tree,
 -}: {
--  row: GridRow<TData>;
--  label: string;
++function TreeCell<TData extends RowData>(props: {
+   row: GridRow<TData>;
+   label: string;
 -  getOptions: () => TreeDataCommonOptions<TData>['column'];
--  tree: TreeRef<TData>;
--}) {
--  const { grid } = useGridUi<TData>();
++  options: TreeDataCommonOptions<TData>['column'];
+   tree: TreeRef<TData>;
+ }) {
+   const { grid } = useGridUi<TData>();
 -  const options = getOptions();
 -  const canExpand = row.getCanExpand();
 -  const expanded = row.getIsExpanded();
 -  const childCount = tree.current?.children.get(row.original)?.length ?? 0;
--  return (
++  const expanded = createMemo(() => props.row.getIsExpanded());
++  const childCount = createMemo(() => props.tree.current?.children.get(props.row.original)?.length ?? 0);
++  // An inline `treeData` is a new object each time: only another function draws the label again.
++  const renderLabel = createMemo(() => props.options?.renderLabel);
+   return (
 -    <span className="flex min-w-0 items-center gap-1" style={{ paddingInlineStart: row.depth * 18 }}>
 -      {canExpand ? (
--        <button
--          type="button"
--          tabIndex={-1}
++    <span class="flex min-w-0 items-center gap-1" style={{ 'padding-inline-start': px(props.row.depth * 18) }}>
++      <Show when={props.row.getCanExpand()} fallback={<span aria-hidden="true" class="inline-block w-5 shrink-0" />}>
+         <button
+           type="button"
+           tabIndex={-1}
 -          aria-label={expanded ? grid.locale.collapseRow : grid.locale.expandRow}
 -          aria-expanded={expanded}
--          onMouseDown={(e) => e.stopPropagation()}
--          onClick={(e) => {
--            e.stopPropagation();
++          aria-label={expanded() ? grid.locale.collapseRow : grid.locale.expandRow}
++          aria-expanded={expanded()}
+           onMouseDown={(e) => e.stopPropagation()}
+           onClick={(e) => {
+             e.stopPropagation();
 -            row.toggleExpanded();
--          }}
++            props.row.toggleExpanded();
+           }}
 -          className="shrink-0 rounded p-0.5 text-dg-muted hover:bg-dg-hover rtl:[&>svg]:-scale-x-100"
--        >
++          class="shrink-0 rounded p-0.5 text-dg-muted hover:bg-dg-hover rtl:[&>svg]:-scale-x-100"
+         >
 -          {expanded ? <IconChevronDown /> : <IconChevronRight />}
--        </button>
++          <Show when={expanded()} fallback={<IconChevronRight />}>
++            <IconChevronDown />
++          </Show>
+         </button>
 -      ) : (
 -        <span aria-hidden className="inline-block w-5 shrink-0" />
 -      )}
 -      <span className="min-w-0 truncate">{options?.renderLabel ? options.renderLabel(row, label) : label}</span>
 -      {options?.showChildCount && childCount > 0 ? <span className="shrink-0 text-dg-muted">({childCount})</span> : null}
--    </span>
--  );
--}
--
- /** The automatic tree column: indentation, expand button and the row's label. */
- export function createTreeColumn<TData extends RowData>(
-   getOptions: () => TreeDataCommonOptions<TData>['column'],
-@@ -114,11 +70,10 @@ export function createTreeColumn<TData extends RowData>(
++      </Show>
++      <span class="min-w-0 truncate">{renderLabel() ? renderLabel()?.(props.row, props.label) : props.label}</span>
++      <Show when={props.options?.showChildCount && childCount() > 0}>
++        <span class="shrink-0 text-dg-muted">({childCount()})</span>
++      </Show>
+     </span>
+   );
+ }
+@@ -114,10 +112,11 @@ export function createTreeColumn<TData extends RowData>(
      id: TREE_COLUMN_ID,
      header,
      accessorFn: (row: TData) => labelOf(row),
 -    size: getOptions()?.size ?? 260,
 -    minSize: getOptions()?.minSize ?? 120,
--    cell: (ctx: { row: GridRow<TData>; getValue: () => unknown }) => (
--      <TreeCell row={ctx.row} label={String(ctx.getValue() ?? '')} getOptions={getOptions} tree={tree} />
--    ),
 +    // Untracked: an inline `treeData` is a new object each time, and must not rebuild the column model.
 +    size: untrack(getOptions)?.size ?? 260,
 +    minSize: untrack(getOptions)?.minSize ?? 120,
-+    // Phase 4.10 adds React's TreeCell here (indentation, expand button, child count); it needs the grid's context.
+     cell: (ctx: { row: GridRow<TData>; getValue: () => unknown }) => (
+-      <TreeCell row={ctx.row} label={String(ctx.getValue() ?? '')} getOptions={getOptions} tree={tree} />
++      <TreeCell row={ctx.row} label={String(ctx.getValue() ?? '')} options={getOptions()} tree={tree} />
+     ),
      meta: {
        label: header,
-       filterType: 'text',
