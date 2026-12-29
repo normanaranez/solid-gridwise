@@ -1,0 +1,15 @@
+@@ -1,4 +1,4 @@
+-import { render, screen, waitFor } from '@testing-library/react';
++import { render, screen, waitFor } from '@solidjs/testing-library';
+ import { describe, expect, it, vi } from 'vitest';
+ import { DataGrid } from '../../src';
+ import type { FetchPageParams, GridColumnDef } from '../../src';
+@@ -20,7 +20,7 @@ describe('infinite scroll: a cursor that never moves', () => {
+         if (fetchPage.mock.calls.length > 20) throw new Error('runaway');
+         return p.pageParam === undefined ? { rows: [{ id: 'a', name: 'Ada' }], nextCursor: cursor() } : { rows: [], nextCursor: cursor() };
+       });
+-      render(<DataGrid<Item> columns={columns} fetchPage={fetchPage} getRowId={(r) => r.id} height={400} />);
++      render(() => <DataGrid<Item> columns={columns} fetchPage={fetchPage} getRowId={(r) => r.id} height={400} />);
+       await waitFor(() => expect(screen.getByText('The server returned the same page again.')).toBeInTheDocument());
+       await new Promise((r) => setTimeout(r, 300));
+       expect(fetchPage).toHaveBeenCalledTimes(2);

@@ -246,14 +246,14 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | --- | --- | --- | --- | --- | --- | --- |
 | `columns` | `ReadonlyArray<GridColumnDef<TData>>` |  | Column definitions. Nest `columns` inside a definition to make a header group. | same | 4.1 | ☑ `components/DataGrid` |
 | `data?` | `ReadonlyArray<TData>` |  | Client-side rows. Mutually exclusive with `fetchPage` and `dataSource`. | same | 4.1 | ☑ `components/DataGrid` |
-| `fetchPage?` | `FetchPage<TData>` |  | Server-side infinite loading. | same | 4.14 | ☐ |
-| `dataSource?` | `ExternalDataSource<TData>` |  | Rows loaded by an external loader such as React Query. | same | 4.14 | ☐ |
+| `fetchPage?` | `FetchPage<TData>` |  | Server-side infinite loading. | same | 4.14 | ☑ `unit/headlessApi`, `components/Pagination` |
+| `dataSource?` | `ExternalDataSource<TData>` |  | Rows loaded by an external loader such as React Query. | same | 4.14 | ☑ `components/SolidQueryAdapter`, `unit/headlessApi` |
 | `fetchAllForExport?` | `(params: FetchAllParams) => Promise<TData[]>` |  | Server data: loads every row matching the current sort and filters for an `'all'` export, and for a `'selected'` one after "select all" across pages (not with row grouping or tree data). Without it, those exports include only the loaded rows. | same | 4.6 | ☑ `components/ExportOptions` |
 | `getFilterOptions?` | `( columnId: string, context: { signal: AbortSignal; columnFilters: FilterItem[]; globalFilter: string }, ) => Promise<string[]> \| string[]` |  | Server data: the distinct values a set filter offers for a column. Called when the filter opens. `signal` aborts when it closes; `columnFilters` are the *other* columns' filters (so a user can still re-pick values this column's own filter hides) and `globalFilter` is the quick search. One-argument functions still work. | same | 4.3 | ☑ `components/ApiRenames` |
-| `pageSize?` | `number` | `100 (25 with pagination)` | Rows per `fetchPage` request and groups per `fetchGroups` request; with `pagination`, rows per page. | same | 4.14 | ☐ |
-| `pagination?` | `boolean` |  | Shows rows one page at a time, with a pager under the grid, instead of scrolling through them all. Works with `data` and `fetchPage`; ignored (with a development warning) with `fetchGroups` or `dataSource`. | same | 4.14 | ☐ |
-| `pageSizeOptions?` | `number[]` | `[10, 25, 50, 100]` | Page sizes offered in the pager. | same | 4.14 | ☐ |
-| `onPaginationChange?` | `(state: PaginationState) => void` |  | Called when the page or the page size changes. | same | 4.14 | ☐ |
+| `pageSize?` | `number` | `100 (25 with pagination)` | Rows per `fetchPage` request and groups per `fetchGroups` request; with `pagination`, rows per page. | same | 4.14 | ☑ `components/Pagination` |
+| `pagination?` | `boolean` |  | Shows rows one page at a time, with a pager under the grid, instead of scrolling through them all. Works with `data` and `fetchPage`; ignored (with a development warning) with `fetchGroups` or `dataSource`. | same | 4.14 | ☑ `components/Pagination` |
+| `pageSizeOptions?` | `number[]` | `[10, 25, 50, 100]` | Page sizes offered in the pager. | same | 4.14 | ☑ `components/Pagination`, `components/PaginationSolid` |
+| `onPaginationChange?` | `(state: PaginationState) => void` |  | Called when the page or the page size changes. | same | 4.14 | ☑ `components/Pagination` |
 | `pinnedTopRows?` | `TData[]` |  | Rows kept above the scrolling rows. Rendered with the columns' renderers; not sorted, filtered, paged, selected, edited or exported. | same | 4.13 | ☑ `components/PinnedRows` |
 | `pinnedBottomRows?` | `TData[]` |  | Rows kept below the scrolling rows (above the footer totals). Same rules as `pinnedTopRows`. | same | 4.13 | ☑ `components/PinnedRows` |
 | `cellContextMenu?` | `boolean` |  | Right-clicking a cell (or the ContextMenu key / Shift+F10 on the focused cell) opens the grid's cell menu. Extend it with `getContextMenuItems` (`kind: 'cell'`). Default false: the browser's menu. | same | 4.5 | ☑ `components/CellMenu` |
@@ -363,9 +363,9 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `closeSidebar` | `() => void` |  | Closes the sidebar. | same | 4.5 | ☑ `components/ExternalControls` |
 | `openShortcuts` | `() => void` |  | Opens the keyboard shortcuts dialog. | same | 4.5 | ☑ `components/ExternalControls` |
 | `views` | `ViewsApi` |  | Saved views: the list and the current view (`state`, `activeView`, `modified`) and actions (`apply`, `saveAsNew`, `saveActive`, `rename`, `duplicate`, `remove`, `setDefault`, `clearActive`). Read it again after a change; it reflects the latest render. | same | 4.7 | ☑ `components/ExternalControls` |
-| `setPagination` | `(next: Partial<PaginationState>) => void` |  | Pagination: goes to a page and/or changes the page size. | same | 4.14 | ☐ |
+| `setPagination` | `(next: Partial<PaginationState>) => void` |  | Pagination: goes to a page and/or changes the page size. | same | 4.14 | ☑ `components/Pagination` |
 | `scrollToRow` | `(index: number) => void` |  | Scrolls so the row at this display index is at the top. | same | 4.1 | ☑ `components/GridShell` |
-| `refresh` | `() => void` |  | Server data: reloads the rows from the first page. Does nothing for client data. | same | 4.14 | ☐ |
+| `refresh` | `() => void` |  | Server data: reloads the rows from the first page. Does nothing for client data. | same | 4.14 | ☑ `components/EditingDataModes`, `components/MasterDetail` |
 | `focus` | `() => void` |  | Moves keyboard focus to the grid. | same | 4.1 | ☐ |
 | `expandAll` | `() => void` |  | Opens every row group, tree parent, or detail panel (`detailExpandMode: 'multiple'` only). | same | 4.10 | ☑ `components/TreeData`, `components/EditingDataModes`, `components/MasterDetail` |
 | `collapseAll` | `() => void` |  | Closes every row group, tree parent, or detail panel. | same | 4.10 | ☑ `components/TreeData`, `components/EditingDataModes`, `components/MasterDetail` |
@@ -1092,7 +1092,7 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | `reset` | Reset | 4.1 | ☐ |
 | `selectRow` | Select row | 4.4 | ☑ `components/RowSelection` |
 | `selectAllRows` | Select all rows | 4.4 | ☑ `components/RowSelection` |
-| `selectAllAcrossPages` | *function of 1 argument* | 4.14 | ☐ |
+| `selectAllAcrossPages` | *function of 1 argument* | 4.14 | ☑ `components/RowSelection` |
 | `allRowsSelected` | *function of 1 argument* | 4.4 | ☑ `components/RowSelection` |
 | `rowsSelected` | *function of 1 argument* | 4.4 | ☑ `components/RowSelection` |
 | `clearSelection` | Clear selection | 4.4 | ☑ `components/RowSelection` |
@@ -1154,14 +1154,14 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | `copy` | Copy | 4.5 | ☑ `components/MenuTexts` |
 | `copyWithHeaders` | Copy with headers | 4.5 | ☑ `components/MenuTexts` |
 | `filterByValue` | *function of 1 argument* | 4.5 | ☑ `components/MenuTexts` |
-| `pagination` | Pagination | 4.14 | ☐ |
-| `rowsPerPage` | Rows per page | 4.14 | ☐ |
-| `firstPage` | First page | 4.14 | ☐ |
-| `previousPage` | Previous page | 4.14 | ☐ |
-| `nextPage` | Next page | 4.14 | ☐ |
-| `lastPage` | Last page | 4.14 | ☐ |
-| `pageStatus` | *function of 2 arguments* | 4.14 | ☐ |
-| `pageRange` | *function of 3 arguments* | 4.14 | ☐ |
+| `pagination` | Pagination | 4.14 | ☑ `components/Pagination` |
+| `rowsPerPage` | Rows per page | 4.14 | ☑ `components/Pagination` |
+| `firstPage` | First page | 4.14 | ☑ `components/Pagination` |
+| `previousPage` | Previous page | 4.14 | ☑ `components/Pagination` |
+| `nextPage` | Next page | 4.14 | ☑ `components/Pagination` |
+| `lastPage` | Last page | 4.14 | ☑ `components/Pagination` |
+| `pageStatus` | *function of 2 arguments* | 4.14 | ☑ `components/Pagination` |
+| `pageRange` | *function of 3 arguments* | 4.14 | ☑ `components/Pagination` |
 | `serverCursorStuck` | The server returned the same page again. | 4.1 | ☐ |
 | `rowGroups` | Row groups | 4.9 | ☑ `components/RowGrouping` |
 | `rowGroupsEmpty` | Use a column's menu to group by it | 4.9 | ☑ `components/RowGrouping` |
@@ -1245,7 +1245,7 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | `menu` | 4.5 | ☑ `components/ClassNames` |
 | `overlay` | 4.1 | ☑ `components/KeyboardNavigation` |
 | `editor` | 4.8 | ☑ `components/EditingSolid` |
-| `pager` | 4.14 | ☐ |
+| `pager` | 4.14 | ☑ `components/Pagination` |
 | `pinnedRow` | 4.13 | ☑ `components/PinnedRows` |
 | `rowDragHandle` | 4.12 | ☑ `components/RowDragSolid` |
 | `fillHandle` | 4.8 | ☑ `components/EditingSolid` |
@@ -1338,7 +1338,7 @@ What the user sees, and the details that are easy to lose in a port. The tests i
 | --- | --- | --- | --- | --- |
 | **Data modes** | Client `data`; server `fetchPage` (infinite); `dataSource`; tree data; server grouping. Sorting and filtering are manual by default for server data. `loadMoreThreshold` 10. `onScrollEnd` fires once at the end. The app's rows are never wrapped or copied | `core/useDataGrid.ts`, `features/infinite` | 3 | ☐ |
 | **Request handling** | A new query aborts the old request; late answers are dropped; a repeated cursor stops loading and shows a message; an error keeps the loaded rows and offers Retry | `features/infinite/useInfiniteRows.ts` | 3 | ☐ |
-| **Pagination** | Pager, `pageSizeOptions`, page size 25 by default; page index sent to `fetchPage`; back to page 1 on a query change; clamps past the end; focus kept on page change; ignored with a warning with `fetchGroups` or `dataSource` | `features/pagination`, `core/useDataGrid.ts` | 3, 4.14 | ☐ |
+| **Pagination** | Pager, `pageSizeOptions`, page size 25 by default; page index sent to `fetchPage`; back to page 1 on a query change; clamps past the end; focus kept on page change; ignored with a warning with `fetchGroups` or `dataSource` | `features/pagination`, `core/useDataGrid.ts` | 3, 4.14 | ☑ `components/Pagination`, `components/PaginationSolid`, `e2e/pagination` |
 | **Virtualization** | Rows and columns, `overscan` 8, `columnOverscan` 2, `dynamicRowHeight` (forced on with `renderDetail`), `scrollToRow`, scroll padding from the measured sticky stacks, skeleton rows while loading more | `features/virtual`, `components/Body/VirtualBody.tsx` | 4.1 | ☐ |
 | **Cells keep their DOM** | New row objects with the same id keep the row's and cell's elements, focus, open editor and custom cell state | React's keys in `VirtualBody.tsx`, `Row.tsx` | 4.1 | ☐ |
 | **Header groups** | Nested groups; a column outside any group spans every header row; windowed with the columns | `components/Header` | 4.1 | ☐ |
@@ -1456,7 +1456,7 @@ Same path and same name as React's, so a file can be compared with its twin at a
 | `src/features/i18n/LocaleProvider.tsx` | 14 | `src/features/i18n/LocaleProvider.tsx` | rewrite as a Solid component | 4.15 | ☐ |
 | `src/features/infinite/useInfiniteRows.ts` | 181 | `src/features/infinite/useInfiniteRows.ts` | rewrite on signals, same exports and names | 3 | ☑ `unit/useInfiniteRows` |
 | `src/features/menu/CellMenu.tsx` | 113 | `src/features/menu/CellMenu.tsx` | rewrite as a Solid component | 4.5 | ☑ `components/CellMenu` |
-| `src/features/pagination/Pager.tsx` | 75 | `src/features/pagination/Pager.tsx` | rewrite as a Solid component | 4.14 | ☐ |
+| `src/features/pagination/Pager.tsx` | 75 | `src/features/pagination/Pager.tsx` | rewrite as a Solid component | 4.14 | ☑ `components/Pagination`, `components/PaginationSolid` |
 | `src/features/persistence/useGridConfig.ts` | 255 | `src/features/persistence/useGridConfig.ts` | rewrite on signals, same exports and names | 3 | ☑ `unit/useGridConfig` |
 | `src/features/persistence/views.ts` | 111 | `src/features/persistence/views.ts` | rewrite on signals, same exports and names | 3 | ☑ `unit/views` |
 | `src/features/pinnedRows/PinnedRows.tsx` | 82 | `src/features/pinnedRows/PinnedRows.tsx` | rewrite as a Solid component | 4.13 | ☑ `components/PinnedRows`, `components/PinnedRowsSolid` |
@@ -1506,23 +1506,23 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 | `tests/components/EditingReviewFixes.test.tsx` | 9 | 4.8 | ☑ |
 | `tests/components/ExportOptions.test.tsx` | 15 | 4.6 | ☑ |
 | `tests/components/ExternalControls.test.tsx` | 8 | 4.5 | ☑ |
-| `tests/components/FillHandle.test.tsx` | 25 | 4.8 | ◐ one test waits for 4.14 |
+| `tests/components/FillHandle.test.tsx` | 25 | 4.8 | ☑ |
 | `tests/components/FilterConditions.test.tsx` | 22 | 4.3 | ☑ |
 | `tests/components/FilterDraft.test.tsx` | 13 | 4.3 | ☑ |
 | `tests/components/FitColumns.test.tsx` | 7 | 4.2 | ☑ |
 | `tests/components/HeadlessHistory.test.tsx` | 4 | 3 | ☑ |
-| `tests/components/InfiniteCursor.test.tsx` | 1 | 4.14 | ☐ |
+| `tests/components/InfiniteCursor.test.tsx` | 1 | 4.14 | ☑ |
 | `tests/components/Locales.test.tsx` | 6 | 4.15 | ☐ |
-| `tests/components/MasterDetail.test.tsx` | 28 | 4.11 | ◐ 27 of 28; the row number with pinned rows and pages in 4.14 |
+| `tests/components/MasterDetail.test.tsx` | 28 | 4.11 | ☑ |
 | `tests/components/NumberDateFilters.test.tsx` | 3 | 4.3 | ☑ |
-| `tests/components/Pagination.test.tsx` | 25 | 4.14 | ☐ |
+| `tests/components/Pagination.test.tsx` | 25 | 4.14 | ☑ |
 | `tests/components/PasteClear.test.tsx` | 8 | 4.8 | ☑ |
 | `tests/components/PinnedRows.test.tsx` | 7 | 4.13 | ☑ |
 | `tests/components/ReactQueryAdapter.test.tsx` | 1 | 3 | ☑ (the twin is `SolidQueryAdapter.test.tsx`; the name is the only change) |
 | `tests/components/RowDrag.test.tsx` | 25 | 4.12 | ☑ |
 | `tests/components/RowEditing.test.tsx` | 11 | 4.8 | ☑ |
 | `tests/components/RowGrouping.test.tsx` | 26 | 4.9 | ☑ |
-| `tests/components/SelectionSummary.test.tsx` | 9 | 4.4 | ◐ one test waits for 4.14 |
+| `tests/components/SelectionSummary.test.tsx` | 9 | 4.4 | ☑ |
 | `tests/components/ServerGrouping.test.tsx` | 36 | 4.9 | ☑ |
 | `tests/components/SidebarTabs.test.tsx` | 18 | 4.5 | ☑ |
 | `tests/components/ToolbarControls.test.tsx` | 5 | 4.5 | ☑ |
@@ -1819,7 +1819,7 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 - ☑ fill handle › Mod+D does nothing without fillHandle
 - ☑ fill handle › rows hidden by a filter are not filled
 - ☑ fill handle › group rows are skipped
-- ☐ fill handle › Mod+D on the first row of a page does not copy from the page before
+- ☑ fill handle › Mod+D on the first row of a page does not copy from the page before
 - ☑ fill handle › no handle while a cell is being edited
 - ☑ fill handle with tree data › an auto-created parent or an aggregated parent is not a fill source
 - ☑ fillHandle 'series' › numbers go on with their step
@@ -1900,7 +1900,7 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 
 <details><summary><code>tests/components/InfiniteCursor.test.tsx</code> (1)</summary>
 
-- ☐ infinite scroll: a cursor that never moves › an empty page whose nextCursor is ${kind} equal to the last one stops paging with an error *(×n)*
+- ☑ infinite scroll: a cursor that never moves › an empty page whose nextCursor is ${kind} equal to the last one stops paging with an error *(×n)*
 
 </details>
 
@@ -1944,7 +1944,7 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 - ☑ panels with server data, double-clicks and row editing › moving focus from a row edit into that row's panel saves the row edit
 - ☑ row editing in a grid nested in a panel keeps the row open when moving between its editors
 - ☑ a nested grid with the same row ids › never takes the outer grid's focus
-- ☐ a panel's row number matches its row with pinned rows and pages
+- ☑ a panel's row number matches its row with pinned rows and pages
 
 </details>
 
@@ -1958,31 +1958,31 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 
 <details><summary><code>tests/components/Pagination.test.tsx</code> (25)</summary>
 
-- ☐ pagination: client data › pagination shows the first pageSize rows and pages forward
-- ☐ pagination: client data › pageSize defaults to 25 with pagination
-- ☐ pagination: client data › a sort change goes back to the first page
-- ☐ pagination: client data › a page size change goes back to the first page
-- ☐ pagination: client data › data that shrinks below the current page clamps the page index
-- ☐ pagination: client data › asking for a page past the end shows the last page
-- ☐ pagination: client data › onPaginationChange receives the new state
-- ☐ pagination: client data › without pagination, grid.pagination is null and every row renders
-- ☐ pagination: client data › pagination with fetchGroups is ignored and warns once
-- ☐ pagination: styled grid › ref.setPagination shows that page
-- ☐ pagination: styled grid › keyboard focus moves to the first row of the new page
-- ☐ pagination: server data › server pagination asks fetchPage for the page shown, with its pageIndex
-- ☐ pagination: server data › jumping to the last page passes pageIndex with no known cursor
-- ☐ pagination: server data › without totalCount, Next follows nextCursor
-- ☐ pagination: server data › a page response that arrives after a filter change is dropped
-- ☐ pagination: pager bar › the pager shows the range, the page and the rows-per-page choice
-- ☐ pagination: pager bar › Next, Previous, First and Last move between pages and disable at the ends
-- ☐ pagination: pager bar › Last is hidden when the page count is unknown
-- ☐ pagination: pager bar › changing rows per page shows the new size from the first page
-- ☐ pagination: pager bar › the status footer counts every row, not just the page
-- ☐ pagination: pager bar › classNames.pager styles the pager
-- ☐ pagination: pager bar › without pagination there is no pager
-- ☐ pagination: review fixes › rows on a later page announce their position in the whole list
-- ☐ pagination: review fixes › a new page size forgets the cursors learnt with the old one
-- ☐ pagination: review fixes › while a server page loads, the page count and row count stay
+- ☑ pagination: client data › pagination shows the first pageSize rows and pages forward
+- ☑ pagination: client data › pageSize defaults to 25 with pagination
+- ☑ pagination: client data › a sort change goes back to the first page
+- ☑ pagination: client data › a page size change goes back to the first page
+- ☑ pagination: client data › data that shrinks below the current page clamps the page index
+- ☑ pagination: client data › asking for a page past the end shows the last page
+- ☑ pagination: client data › onPaginationChange receives the new state
+- ☑ pagination: client data › without pagination, grid.pagination is null and every row renders
+- ☑ pagination: client data › pagination with fetchGroups is ignored and warns once
+- ☑ pagination: styled grid › ref.setPagination shows that page
+- ☑ pagination: styled grid › keyboard focus moves to the first row of the new page
+- ☑ pagination: server data › server pagination asks fetchPage for the page shown, with its pageIndex
+- ☑ pagination: server data › jumping to the last page passes pageIndex with no known cursor
+- ☑ pagination: server data › without totalCount, Next follows nextCursor
+- ☑ pagination: server data › a page response that arrives after a filter change is dropped
+- ☑ pagination: pager bar › the pager shows the range, the page and the rows-per-page choice
+- ☑ pagination: pager bar › Next, Previous, First and Last move between pages and disable at the ends
+- ☑ pagination: pager bar › Last is hidden when the page count is unknown
+- ☑ pagination: pager bar › changing rows per page shows the new size from the first page
+- ☑ pagination: pager bar › the status footer counts every row, not just the page
+- ☑ pagination: pager bar › classNames.pager styles the pager
+- ☑ pagination: pager bar › without pagination there is no pager
+- ☑ pagination: review fixes › rows on a later page announce their position in the whole list
+- ☑ pagination: review fixes › a new page size forgets the cursors learnt with the old one
+- ☑ pagination: review fixes › while a server page loads, the page count and row count stay
 
 </details>
 
@@ -2101,7 +2101,7 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 - ☑ selection summary › follows the range; blank cells do not count
 - ☑ selection summary › text alone has only a count
 - ☑ selection summary › counts the right columns beside the checkbox column
-- ☐ selection summary › counts the rows of the current page
+- ☑ selection summary › counts the rows of the current page
 - ☑ selection summary › group rows are not counted on top of their rows
 - ☑ selection summary › new data changes it
 - ☑ selection summary › speaks the grid's language, and is not read out on every change
@@ -2402,7 +2402,7 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 | `e2e/landing.spec.ts` | 10 | 5 | ☐ |
 | `e2e/master-detail.spec.ts` | 5 | 4.11 | ☑ |
 | `e2e/overview.spec.ts` | 5 | 5 | ☐ |
-| `e2e/pagination.spec.ts` | 3 | 4.14 | ☐ |
+| `e2e/pagination.spec.ts` | 3 | 4.14 | ☑ |
 | `e2e/pinned-rows.spec.ts` | 3 | 4.13 | ☑ |
 | `e2e/row-drag.spec.ts` | 4 | 4.12 | ☑ |
 | `e2e/seo.spec.ts` | 6 | 5 | ☐ |
@@ -2621,9 +2621,9 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 
 <details><summary><code>e2e/pagination.spec.ts</code> (3)</summary>
 
-- ☐ Next shows the next page from its top
-- ☐ keyboard focus follows to the new page
-- ☐ server pagination jumps to the last page
+- ☑ Next shows the next page from its top
+- ☑ keyboard focus follows to the new page
+- ☑ server pagination jumps to the last page
 
 </details>
 

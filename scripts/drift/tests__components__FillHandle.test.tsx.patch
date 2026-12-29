@@ -20,24 +20,15 @@
    return { ref, onCellsEdit };
  }
  
-@@ -194,16 +194,6 @@ describe('fill handle', () => {
-     expect(edits.every((e) => /^[a-d]\./.test(e))).toBe(true);
+@@ -203,7 +203,6 @@ describe('fill handle', () => {
+     await flush();
+     expect(onCellsEdit).not.toHaveBeenCalled();
    });
- 
--  test('Mod+D on the first row of a page does not copy from the page before', async () => {
--    const { onCellsEdit } = renderGrid({ pagination: true, pageSize: 2 } as Partial<DataGridProps<Item>>);
--    fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
--    await waitFor(() => expect(cellEl('c', 'price')).toBeTruthy());
--    focusCell(cellEl('c', 'price'));
--    fireEvent.keyDown(gridEl(), { key: 'd', ctrlKey: true });
--    await flush();
--    expect(onCellsEdit).not.toHaveBeenCalled();
--  });
 -
    test('no handle while a cell is being edited', () => {
      renderGrid();
      focusCell(cellEl('a', 'name'));
-@@ -225,7 +215,7 @@ describe('fill handle with tree data', () => {
+@@ -225,7 +224,7 @@ describe('fill handle with tree data', () => {
  
    test('an auto-created parent or an aggregated parent is not a fill source', async () => {
      const onCellsEdit = vi.fn<(edits: CellEditParams<File>[]) => void>();
@@ -46,7 +37,7 @@
        <DataGrid<File>
          columns={fileColumns}
          data={files}
-@@ -234,8 +224,8 @@ describe('fill handle with tree data', () => {
+@@ -234,8 +233,8 @@ describe('fill handle with tree data', () => {
          height={400}
          fillHandle
          onCellsEdit={onCellsEdit}

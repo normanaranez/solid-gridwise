@@ -1,0 +1,124 @@
+@@ -1,7 +1,8 @@
+-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+-import { createRef } from 'react';
++import { createSignal } from 'solid-js';
++import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library';
+ import { afterEach, describe, expect, it, vi } from 'vitest';
+-import { DataGrid, useDataGrid, type DataGridInstance, type DataGridRef, type GridColumnDef, type UseDataGridOptions } from '../../src';
++import { DataGrid, createDataGrid, type DataGridInstance, type DataGridRef, type GridColumnDef, type UseDataGridOptions } from '../../src';
++import { act } from '../helpers/hooks';
+ 
+ interface Item {
+   id: string;
+@@ -17,11 +18,11 @@ const columns: GridColumnDef<Item>[] = [
+ function renderHeadless(extra: Partial<UseDataGridOptions<Item>> = {}, data: Item[] = items) {
+   const current: { grid: DataGridInstance<Item> | null } = { grid: null };
+   function Probe() {
+-    current.grid = useDataGrid<Item>({ columns, data, getRowId: (r) => r.id, ...extra });
++    current.grid = createDataGrid<Item>(() => ({ columns, data, getRowId: (r) => r.id, ...extra }));
+     return null;
+   }
+-  const view = render(<Probe />);
+-  return { grid: () => current.grid!, view };
++  render(() => <Probe />);
++  return { grid: () => current.grid! };
+ }
+ const ids = (g: DataGridInstance<Item>) => g.rows.map((r) => r.id);
+ 
+@@ -63,13 +64,14 @@ describe('pagination: client data', () => {
+ 
+   it('data that shrinks below the current page clamps the page index', () => {
+     const current: { grid: DataGridInstance<Item> | null } = { grid: null };
+-    function Probe({ data }: { data: Item[] }) {
+-      current.grid = useDataGrid<Item>({ columns, data, getRowId: (r) => r.id, pagination: true });
++    const [data, setData] = createSignal(items);
++    function Probe() {
++      current.grid = createDataGrid<Item>(() => ({ columns, data: data(), getRowId: (r) => r.id, pagination: true }));
+       return null;
+     }
+-    const view = render(<Probe data={items} />);
++    render(() => <Probe />);
+     act(() => current.grid!.pagination!.setPagination({ pageIndex: 2 }));
+-    view.rerender(<Probe data={items.slice(0, 30)} />);
++    setData(items.slice(0, 30));
+     expect(current.grid!.pagination!.pageIndex).toBe(1);
+     expect(ids(current.grid!)[0]).toBe('r25');
+   });
+@@ -111,8 +113,8 @@ describe('pagination: styled grid', () => {
+   const cellWith = (text: string) => screen.getAllByRole('gridcell').find((c) => c.textContent === text)!;
+ 
+   it('ref.setPagination shows that page', async () => {
+-    const ref = createRef<DataGridRef<Item>>();
+-    render(<DataGrid<Item> ref={ref} columns={columns} data={items} getRowId={(r) => r.id} height={400} pagination />);
++    const ref: { current: DataGridRef<Item> | null } = { current: null };
++    render(() => <DataGrid<Item> ref={(api) => (ref.current = api)} columns={columns} data={items} getRowId={(r) => r.id} height={400} pagination />);
+     expect(cellWith('0')).toBeDefined();
+     act(() => ref.current!.setPagination({ pageIndex: 1 }));
+     await waitFor(() => expect(cellWith('25')).toBeDefined());
+@@ -120,8 +122,8 @@ describe('pagination: styled grid', () => {
+   });
+ 
+   it('keyboard focus moves to the first row of the new page', async () => {
+-    const ref = createRef<DataGridRef<Item>>();
+-    render(<DataGrid<Item> ref={ref} columns={columns} data={items} getRowId={(r) => r.id} height={400} pagination />);
++    const ref: { current: DataGridRef<Item> | null } = { current: null };
++    render(() => <DataGrid<Item> ref={(api) => (ref.current = api)} columns={columns} data={items} getRowId={(r) => r.id} height={400} pagination />);
+     const cell = cellWith('3');
+     fireEvent.mouseDown(cell);
+     fireEvent.mouseUp(cell);
+@@ -199,7 +201,7 @@ describe('pagination: server data', () => {
+ 
+ describe('pagination: pager bar', () => {
+   const renderGrid = (extra: Partial<import('../../src').DataGridProps<Item>> = {}) =>
+-    render(<DataGrid<Item> columns={columns} data={items} getRowId={(r) => r.id} height={400} pagination {...extra} />);
++    render(() => <DataGrid<Item> columns={columns} data={items} getRowId={(r) => r.id} height={400} pagination {...extra} />);
+   const pager = () => screen.getByRole('navigation', { name: 'Pagination' });
+   const firstN = () => screen.getAllByRole('gridcell').find((c) => c.getAttribute('data-col-id') === 'n')!.textContent;
+ 
+@@ -229,15 +231,15 @@ describe('pagination: pager bar', () => {
+   });
+ 
+   it('Last is hidden when the page count is unknown', async () => {
+-    render(
++    render(() => (
+       <DataGrid<Item>
+         columns={columns}
+         fetchPage={async () => ({ rows: items.slice(0, 25), nextCursor: 'x' })}
+         getRowId={(r) => r.id}
+         height={400}
+         pagination
+-      />,
+-    );
++      />
++    ));
+     await waitFor(() => expect(pager().textContent).toContain('Page 1'));
+     expect(pager().textContent).not.toContain('Page 1 of');
+     expect(screen.queryByRole('button', { name: 'Last page' })).toBeNull();
+@@ -262,15 +264,15 @@ describe('pagination: pager bar', () => {
+   });
+ 
+   it('without pagination there is no pager', () => {
+-    render(<DataGrid<Item> columns={columns} data={items} getRowId={(r) => r.id} height={400} />);
++    render(() => <DataGrid<Item> columns={columns} data={items} getRowId={(r) => r.id} height={400} />);
+     expect(screen.queryByRole('navigation', { name: 'Pagination' })).toBeNull();
+   });
+ });
+ 
+ describe('pagination: review fixes', () => {
+   it('rows on a later page announce their position in the whole list', () => {
+-    const ref = createRef<DataGridRef<Item>>();
+-    render(<DataGrid<Item> ref={ref} columns={columns} data={items} getRowId={(r) => r.id} height={400} pagination />);
++    const ref: { current: DataGridRef<Item> | null } = { current: null };
++    render(() => <DataGrid<Item> ref={(api) => (ref.current = api)} columns={columns} data={items} getRowId={(r) => r.id} height={400} pagination />);
+     act(() => ref.current!.setPagination({ pageIndex: 1 }));
+     const grid = screen.getByRole('grid');
+     expect(grid.getAttribute('aria-rowcount')).toBe('61');
+@@ -303,7 +305,7 @@ describe('pagination: review fixes', () => {
+           else release = () => resolve(result);
+         }),
+     );
+-    render(<DataGrid<Item> columns={columns} fetchPage={fetchPage} getRowId={(r) => r.id} height={400} pagination />);
++    render(() => <DataGrid<Item> columns={columns} fetchPage={fetchPage} getRowId={(r) => r.id} height={400} pagination />);
+     const pager = () => screen.getByRole('navigation', { name: 'Pagination' });
+     await waitFor(() => expect(pager().textContent).toContain('Page 1 of 3'));
+     fireEvent.click(screen.getByRole('button', { name: 'Next page' }));

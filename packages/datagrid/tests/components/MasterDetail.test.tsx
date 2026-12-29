@@ -411,3 +411,12 @@ describe('a nested grid with the same row ids', () => {
     await waitFor(() => expect(outerCell('b')).toHaveFocus());
   });
 });
+
+test("a panel's row number matches its row with pinned rows and pages", async () => {
+  renderGrid({ pinnedTopRows: [{ id: 'p', name: 'Pinned', orders: 0 }], pagination: true, pageSize: 2 });
+  fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+  await waitFor(() => expect(rowEl('c')).not.toBeNull());
+  fireEvent.click(arrow('c')!);
+  const index = rowEl('c').getAttribute('aria-rowindex');
+  expect(screen.getByRole('region', { name: `Details for row ${index}` })).toBeInTheDocument();
+});

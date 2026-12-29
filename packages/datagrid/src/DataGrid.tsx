@@ -65,6 +65,7 @@ import { ColumnDndContext } from './features/dnd/HeaderDndContext';
 import type { DropRect } from './features/dnd/columnDrag';
 import { FooterTotals } from './features/grouping/FooterTotals';
 import { GROUP_PANEL_ID, GroupPanel } from './features/grouping/GroupPanel';
+import { Pager } from './features/pagination/Pager';
 import { PinnedRows } from './features/pinnedRows/PinnedRows';
 import { useStickyStacks } from './features/pinnedRows/useStickyStacks';
 import { LocaleProvider } from './features/i18n/LocaleProvider';
@@ -359,6 +360,26 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
       el?.focus({ preventScroll: true });
     });
   });
+
+  // A new page: start at its top, and keep keyboard focus on a row that is on screen.
+  if (!isServer) {
+    const pageKey = createMemo(() => (grid.pagination ? `${grid.pagination.pageIndex}:${grid.pagination.pageSize}` : ''));
+    // Noted before the rows change: by the time the effect runs, the focused row has left the page and taken focus with it.
+    let gridHadFocus = false;
+    createComputed(on(pageKey, () => (gridHadFocus = !!scrollRef.current?.contains(document.activeElement)), { defer: true }));
+    createEffect(
+      on(
+        pageKey,
+        () => {
+          scrollElement.scrollTop = 0;
+          const cell = table.getFocusedCell();
+          const first = rows()[0];
+          if (cell && first && gridHadFocus) focusCell(first.id, cell.column.id, 0);
+        },
+        { defer: true },
+      ),
+    );
+  }
 
   /* ------------------------------- editing ------------------------------- */
 
@@ -1204,6 +1225,7 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
             </Show>
           </div>
           </ColumnDndContext>
+          <Pager />
           <div class="flex items-center justify-between border-t border-dg-border px-2 py-1 text-xs text-dg-muted" aria-live="polite">
             <span>
               {grid.pagination
