@@ -68,16 +68,27 @@ describe('moving columns', () => {
 
 describe('resizing columns', () => {
   it('follows the mouse and records one change', () => {
-    const { changes } = renderGrid();
+    // Widths are committed once per frame, so on a slow machine the release is a commit of its own. The clock is ours
+    // here, and the drag always takes several frames.
+    vi.useFakeTimers();
+    onTestFinished(() => void vi.useRealTimers());
+    const { ref, changes } = renderGrid();
     fireEvent.mouseDown(handle('First'), { clientX: 100 });
     expect(handle('First')).toHaveAttribute('data-resizing');
+    fireEvent.mouseMove(document, { clientX: 130 });
+    vi.advanceTimersByTime(20);
     fireEvent.mouseMove(document, { clientX: 150 });
     expect(width('first')).toBe(150);
+    vi.advanceTimersByTime(20);
     fireEvent.mouseUp(document, { clientX: 150 });
     expect(handle('First')).not.toHaveAttribute('data-resizing');
     expect(width('first')).toBe(150);
     expect(handle('First')).toHaveAttribute('aria-valuenow', '150');
-    expect(changes.filter((c) => c.type === 'resize')).toHaveLength(1);
+    expect(new Set(changes.map((c) => c.type))).toEqual(new Set(['resize']));
+    // One undo step for the whole drag, however many frames it took.
+    ref.undo();
+    expect(width('first')).toBe(100);
+    expect(ref.canUndo()).toBe(false);
   });
 
   it('spreads a group’s change over its children', () => {

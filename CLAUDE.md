@@ -158,3 +158,4 @@ Dated, one or two lines each. Add one when a test failed for a reason you didn't
 - 2026-12-29: dnd-kit announces a drop up to a frame before it calls `onDragEnd`. After a drop, poll for the new order; reading it once failed 1 run in 20.
 - 2026-12-24 (Svelte): dnd-kit starts a keyboard drag asynchronously. Assert a lift with `waitFor`, and wait as long before asserting that nothing lifted.
 - 2026-12-22 (Svelte): zsh doesn't split an unquoted `$VAR` into words. Loop with `while read -r`.
+- 2026-12-29: Column widths commit at most once per 16 ms, each with an `onConfigChange` call. A test that counts those calls counts frames and fails on a slow runner; use fake timers and check undo steps.
