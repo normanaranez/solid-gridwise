@@ -32,7 +32,7 @@ function setup() {
   ));
   return { onRenderError, setPrice: (id: string, price: number) => setData((d) => d.map((r) => (r.id === id ? { ...r, price } : r))) };
 }
-const marks = () => screen.queryAllByRole('img', { name: 'Render error' });
+const marks = () => screen.queryAllByRole('img', { name: 'Error' });
 
 describe('cell error boundary contract', () => {
   it('marks the failing cell, renders its neighbours and reports the error once', () => {

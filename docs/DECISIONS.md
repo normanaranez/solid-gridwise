@@ -15,9 +15,9 @@ React decides **what** the grid does. An entry here says **how** Solid does it, 
 | [S5](#s5) | The table's state is hidden from the adapter's own watcher | Proven: `contracts/table` |
 | [S6](#s6) | Rows and cells are keyed by id | Proven: `contracts/cells` |
 | [S7](#s7) | Custom cells re-run without being recreated | Proven: `contracts/cells` |
-| [S8](#s8) | The ref is Solid's `ref` prop | Read |
-| [S9](#s9) | Native listeners where order matters | Read |
-| [S10](#s10) | Element props are read once | Read |
+| [S8](#s8) | The ref is Solid's `ref` prop, set while the grid is created | Proven: `components/GridShell`, `e2e/spikes/table` |
+| [S9](#s9) | Native listeners where order matters | Read; header keys to settle with column drag in 4.2 |
+| [S10](#s10) | Element props are read once | Proven: `components/GridShell` |
 | [S11](#s11) | Portals mount inside the grid root | Plan: Phase 4, with the first menu |
 | [S12](#s12) | Drag and drop on `@dnd-kit/solid`; siblings don't slide | Proven: `e2e/spikes/dnd`; announcements in Phase 4 |
 | [S13](#s13) | Hotkeys on 0.25.3 with contract tests | Proven: `contracts/hotkeys` |
@@ -52,7 +52,9 @@ Type names stay React's (`UseDataGridOptions`, `UseGridInfiniteQueryOptions`), a
 <a id="s8"></a>
 ### S8. The ref
 
-`ref?: Ref<DataGridRef<TData>>`, either `let grid!: DataGridRef<Row>` or a callback. It is set on the client only, once, when the grid mounts. Members keep React's names and signatures.
+`ref?: Ref<DataGridRef<TData>>`, either `let grid!: DataGridRef<Row>` or a callback. It is set on the client only, once, while the grid is created, as Solid sets an element's ref. Members keep React's names and signatures.
+
+Setting it when the grid mounts would be too late: Solid runs the app's `onMount` and effects before those of the components inside it, the other way round from React. `scrollToRow` therefore connects the scroll element itself when the grid hasn't mounted yet.
 
 React's ref actions use `flushSync` so their effect is visible at once. Solid applies signal writes immediately outside a batch, so the wrapper only needs `untrack` (an app effect that calls an action must not subscribe to what the action reads).
 
@@ -174,7 +176,7 @@ React puts an input's old text or checkbox state back when the app doesn't accep
 
 One `<ErrorBoundary>` per cell shows the error mark and calls `onRenderError` once per error. It resets when the cell's value changes, not on every update: the key goes through a memo, or each data change would retry every failed cell.
 
-Open for Phase 4: Solid wraps a thrown value that isn't an `Error` in one, with the original as its `cause`. React passes the original to `onRenderError`.
+Open until Phase 6: Solid wraps a thrown value that isn't an `Error` in one, with the original as its `cause`. React passes the original to `onRenderError`.
 
 <a id="s12"></a>
 ### S12. Drag and drop
@@ -193,7 +195,9 @@ The spike runs in a real browser, by mouse and by keyboard. Passing `sensors` to
 
 `createVirtualizer` with `count`, sizes and the scroll element passed as getters, inside `useGridVirtualizer.ts`. Its items come from a store that is updated by index, so rows use the ids from S6. The scroll element is handed over in `onMount`, not from the `ref`. A Solid ref runs before the element is in the page, when it has no window yet; the virtualizer then never listens to scrolling, and nothing reports it.
 
-On the server it renders the first window from `initialRect` (probed).
+On the server it renders the first window from `initialRect` (1024 × 600), as React does. A grid of another height adds or drops rows once it is measured, after hydration.
+
+Rows with a measured height (`dynamicRowHeight`) are handed to the virtualizer in `onMount`: when a `ref` runs, `data-index` isn't on the element yet.
 
 <a id="s18"></a>
 ### S18. Server rendering

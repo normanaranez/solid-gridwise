@@ -48,7 +48,7 @@ describe('server rendering', () => {
         ]}
       />
     ));
-    expect(html).toContain('Render error');
+    expect(html).toContain('aria-label="Error"');
     expect(html).toContain('Grace');
   });
 });

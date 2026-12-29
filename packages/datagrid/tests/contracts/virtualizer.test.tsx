@@ -20,7 +20,7 @@ describe('virtualizer contract', () => {
   it('follows sorting, new data and a shorter list', async () => {
     const [data, setData] = createSignal(make(10_000));
     render(() => <DataGrid aria-label="Rows" data={data()} getRowId={(r) => r.id} columns={[{ accessorKey: 'name', header: 'Name' }]} />);
-    const header = screen.getByRole('button', { name: 'Name' });
+    const header = screen.getByRole('columnheader', { name: 'Name' });
     await userEvent.click(header);
     await userEvent.click(header);
     expect(texts()[0]).toBe('Row 09999');
@@ -31,8 +31,8 @@ describe('virtualizer contract', () => {
 
   it('follows scrolling, so the scroller reached it once it was in the page', async () => {
     render(() => <DataGrid aria-label="Rows" data={make(10_000)} getRowId={(r) => r.id} columns={[{ accessorKey: 'name', header: 'Name' }]} />);
-    const scroller = screen.getByRole('presentation');
-    scroller.scrollTop = 40 * 500;
+    const scroller = screen.getByRole('grid');
+    scroller.scrollTop = parseFloat(document.querySelector<HTMLElement>('[data-row-id]')!.style.height) * 500;
     fireEvent.scroll(scroller);
     expect(await screen.findByText('Row 00505')).toBeInTheDocument();
     expect(screen.queryByText('Row 00000')).not.toBeInTheDocument();

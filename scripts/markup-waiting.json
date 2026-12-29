@@ -1,21 +1,9 @@
 {
   "waiting": {
-    "4.1": [
-      "DataGrid.tsx",
-      "components/Announcer.tsx",
-      "components/Body/Cell.tsx",
-      "components/Body/Row.tsx",
-      "components/Body/VirtualBody.tsx",
-      "components/Header/Header.tsx",
-      "components/Header/HeaderCell.tsx",
-      "components/Header/HeaderGroupRow.tsx",
-      "components/Overlay/Overlays.tsx"
-    ],
     "4.2": [
       "components/Header/RenameInput.tsx",
       "features/dnd/HeaderDndContext.tsx",
-      "features/resize/ResizeHandle.tsx",
-      "features/sort/SortIndicator.tsx"
+      "features/resize/ResizeHandle.tsx"
     ],
     "4.3": [
       "components/Header/FilterRow.tsx",
@@ -42,13 +30,15 @@
       "components/Sidebar/SidebarTree.tsx",
       "components/Toolbar/Toolbar.tsx",
       "features/export/ExportMenu.tsx",
-      "features/menu/CellMenu.tsx"
+      "features/menu/CellMenu.tsx",
+      "components/Header/HeaderCell.tsx"
     ],
     "4.7": [
       "components/Sidebar/ViewsPanel.tsx"
     ],
     "4.8": [
-      "features/editing/CellEditor.tsx"
+      "features/editing/CellEditor.tsx",
+      "components/Body/Cell.tsx"
     ],
     "4.9": [
       "components/Sidebar/RowGroupsSection.tsx",
@@ -67,7 +57,8 @@
     "4.12": [
       "features/rowDrag/DragColumn.tsx",
       "features/rowDrag/RowDragPreview.tsx",
-      "features/rowDrag/useRowDrag.ts"
+      "features/rowDrag/useRowDrag.ts",
+      "components/Body/Row.tsx"
     ],
     "4.13": [
       "features/pinnedRows/PinnedRows.tsx",
@@ -77,7 +68,7 @@
       "features/pagination/Pager.tsx"
     ],
     "4.16": [
-      "features/hotkeys/useGridHotkeys.ts"
+      "DataGrid.tsx"
     ]
   },
   "words": {}

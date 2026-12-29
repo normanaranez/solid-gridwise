@@ -1,8 +1,8 @@
 import { renderToString } from 'solid-js/web';
-import { createDataGrid, DataGrid, localStorageAdapter, type FetchPageResult, type UseDataGridOptions } from '../../src';
+import { createDataGrid, DataGrid, localStorageAdapter, themes, type FetchPageResult, type UseDataGridOptions } from '../../src';
 import { createGridInfiniteQuery } from '../../src/solidQuery';
 import { QueryClient, QueryClientProvider } from '@tanstack/solid-query';
-import { flatColumns, makePeople, type Person } from '../fixtures';
+import { flatColumns, groupedColumns, makePeople, type Person } from '../fixtures';
 
 // Server rendering must not touch window/document/localStorage, and must
 // produce the grid's skeleton so hydration has something to match.
@@ -17,9 +17,41 @@ describe('server rendering', () => {
     expect(html).toContain('role="grid"');
     expect(html).toContain('First name');
   });
+
+  it('renders grouped columns, selection, theme and RTL', () => {
+    const html = renderToString(() => (
+      <DataGrid
+        columns={groupedColumns}
+        data={makePeople(10)}
+        getRowId={(r) => r.id}
+        selectionMode="multiple"
+        checkboxSelection
+        theme={themes.material}
+        colorMode="dark"
+        dir="rtl"
+        floatingFilters
+      />
+    ));
+    expect(html).toContain('dir="rtl"');
+    expect(html).toContain('data-dg-mode="dark"');
+  });
+
+  it('renders a server-data grid without fetching', () => {
+    const fetchPage = vi.fn(async (): Promise<FetchPageResult<Person>> => ({ rows: [], nextCursor: null }));
+    const html = renderToString(() => <DataGrid columns={flatColumns} fetchPage={fetchPage} getRowId={(r) => r.id} />);
+    expect(html).toContain('role="grid"');
+    expect(fetchPage).not.toHaveBeenCalled();
+  });
+
+  it('does not touch storage while rendering on the server', () => {
+    const html = renderToString(() => (
+      <DataGrid columns={flatColumns} data={makePeople(5)} getRowId={(r) => r.id} storage={localStorageAdapter('ssr')} storageKey="ssr" />
+    ));
+    expect(html).toContain('role="grid"');
+  });
 });
 
-// Solid only: the same promises for `createDataGrid`, which React checks through `<DataGrid>` (its tests join in Phase 4).
+// Solid only: the same promises for `createDataGrid`, which React checks through `<DataGrid>` above.
 describe('headless on the server', () => {
   const Probe = (props: UseDataGridOptions<Person>) => {
     const grid = createDataGrid<Person>(() => props);

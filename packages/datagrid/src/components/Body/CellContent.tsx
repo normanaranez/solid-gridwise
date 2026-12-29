@@ -1,24 +1,7 @@
 import { createMemo, type JSX } from 'solid-js';
 import type { Cell, CellContext, RowData } from '@tanstack/solid-table';
 import type { GridFeatures } from '../../core/features';
-
-/**
- * A stand-in for an object that TanStack replaces when the data changes. It is the same object for the cell's whole
- * life and reads the current one, so `({ row }) => …` can destructure it without the cell being rendered again.
- */
-function live<T extends object>(current: () => T, overrides: Partial<Record<PropertyKey, () => unknown>> = {}): T {
-  return new Proxy(current(), {
-    get(_, key) {
-      const override = overrides[key];
-      if (override) return override();
-      const value: unknown = Reflect.get(current(), key);
-      // Methods look the object up again when called, so a destructured one stays current too.
-      if (typeof value !== 'function') return value;
-      return (...args: unknown[]) => (Reflect.get(current(), key) as (...a: unknown[]) => unknown).apply(current(), args);
-    },
-    has: (_, key) => Reflect.has(current(), key),
-  });
-}
+import { live } from '../live';
 
 /**
  * Renders a column's `cell` (docs/DECISIONS.md S7). The function is called once with one context object: reads inside

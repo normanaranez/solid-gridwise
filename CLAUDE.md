@@ -6,7 +6,7 @@ How to work in this repo. Read it at the start of every session.
 
 `@gridwise/solid`: the SolidJS port of `@gridwise/react`, an AG Grid-style data grid on TanStack Table v9, TanStack Virtual, dnd-kit and Tailwind v4, with full feature parity. A pnpm monorepo, built and run like its siblings.
 
-**State:** Phase 3 done (`createDataGrid` with every data mode, and the Solid Query adapter); Phase 4 (interface) is next. `DataGrid.tsx` is the small Phase 1 grid until Phase 4. What is marked † doesn't exist yet.
+**State:** Phase 4 (interface) is under way: group 4.1 (body, header, columns) is done, 4.2 (sort, move, size, pin, rename) is next. Until a group is done, its props do nothing and its ref members are missing. What is marked † doesn't exist yet.
 
 | Path | What |
 | --- | --- |
@@ -135,6 +135,10 @@ Allowed without asking, once Phase 0 is approved: commit, push, open the PR and 
 
 Dated, one or two lines each. Add one when a test failed for a reason you didn't expect, a tool surprised you, CI broke, or the user corrected you. Merge duplicates and delete what no longer applies. Skim before starting work.
 
+- 2026-12-29: Solid runs a parent's `onMount` and effects before its children's; React does the reverse. Anything an app may use in its own `onMount`, such as the ref, must work before the grid has mounted (S8).
+- 2026-12-29: A grid prop written as `columns={[…]}` or `data={load()}` can be a new object on every read. Read each one through a single memo.
+- 2026-12-29: The server renders rows for a 600 px scroll area. A page that compares server and client HTML needs a grid of that height.
+- 2026-12-29: jsdom's `scrollHeight` is 0, so the virtualizer clamps every scroll target to 0. Mock it to test a scroll target.
 - 2026-12-29: `@tanstack/solid-table` 9.3.8 sets its options again on every state change. That wakes every reader of the table, and reading an `undefined` option doubles in cost each time (622 ms after 24 changes). Always use the wrapper (S5).
 - 2026-12-29: On the server `createMemo` runs once, where it is written. A memo can't read a `const` declared below it, and a signal set later doesn't reach it.
 - 2026-12-29: Solid Query suspends when `data` is read too early, wraps results in a store and fetches on the server (S29).
