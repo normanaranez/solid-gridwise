@@ -6,7 +6,7 @@ How to work in this repo. Read it at the start of every session.
 
 `@gridwise/solid`: the SolidJS port of `@gridwise/react`, an AG Grid-style data grid on TanStack Table v9, TanStack Virtual, dnd-kit and Tailwind v4, with full feature parity. A pnpm monorepo, built and run like its siblings.
 
-**State:** Phase 4 (interface) is under way: groups 4.1 (body, header, columns), 4.2 (sort, move, size, pin, rename), 4.3 (filters), 4.4 (selection, copying), 4.5 (toolbar, sidebar, menus), 4.6 (export), 4.7 (persistence, views), 4.8 (editing, paste, fill), 4.9 (row grouping), 4.10 (tree data), 4.11 (master-detail), 4.12 (row drag), 4.13 (pinned rows), 4.14 (pages, infinite loading) and 4.15 (themes, languages) are done, 4.16 (keyboard, accessibility) is next. Until a group is done, its props do nothing and its ref members are missing. What is marked † doesn't exist yet.
+**State:** the grid is complete (Phases 1–4): every prop, ref member and shortcut works as in React 4.15. Phase 5 (docs site, README) is next; until then a docs page holds only its title and examples. What is marked † doesn't exist yet.
 
 | Path | What |
 | --- | --- |

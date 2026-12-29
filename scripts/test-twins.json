@@ -14,11 +14,7 @@
     "tests/components/ReactQueryAdapter.test.tsx": "tests/components/SolidQueryAdapter.test.tsx"
   },
   "waiting": {
-    "4.16": [
-      "e2e/grid.spec.ts > undo restores the previous layout"
-    ],
     "5": [
-      "e2e/a11y.spec.ts",
       "e2e/brand.spec.ts",
       "e2e/frameworks.spec.ts",
       "e2e/getting-started.spec.ts",
