@@ -175,7 +175,7 @@ Solid's `onClick`, `onKeyDown` and `onPointerDown` are handled at the document, 
 
 React's handlers see the values of the last render. Solid reads are live, so a handler that writes and then reads gets the new value. One place is certain: where focus moves after an edit commits. Vue read the rows live there, and focus jumped to the first row because the edited row had already been filtered out. That handler finds its target before the edit is applied and moves focus after it. A fill selects its block from the rows as they were, too. Each port of a React handler that writes and then reads is checked for the same problem. Actions run in `untrack`.
 
-An editor that is removed from the page, or moved with its row or column, fires `focusout` too. That isn't the user leaving it, so it doesn't commit.
+An editor or rename box that is removed from the page, or moved with its row or column, loses focus too. That isn't the user leaving it, so it doesn't commit.
 
 Moving an element in the page takes its focus away. React puts it back after every render; Solid doesn't. The grid notes the focused element before rows or columns are reordered and focuses it again after.
 
@@ -195,7 +195,7 @@ A checkbox gets its mixed mark back after a click too. The browser clears it, an
 
 One `<ErrorBoundary>` per cell shows the error mark and calls `onRenderError` once per error. It resets when the cell's value changes, not on every update: the key goes through a memo, or each data change would retry every failed cell.
 
-Open until Phase 6: Solid wraps a thrown value that isn't an `Error` in one, with the original as its `cause`. React passes the original to `onRenderError`.
+Solid wraps a thrown value that isn't an `Error` in one, with the original as its `cause`. The boundary takes it out again, so `onRenderError` gets what was thrown, as in React.
 
 <a id="s12"></a>
 ### S12. Drag and drop

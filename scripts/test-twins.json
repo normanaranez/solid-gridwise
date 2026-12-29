@@ -17,10 +17,6 @@
   "renamedFiles": {
     "tests/components/ReactQueryAdapter.test.tsx": "tests/components/SolidQueryAdapter.test.tsx"
   },
-  "waiting": {
-    "6": [
-      "e2e/visual.spec.ts"
-    ]
-  },
+  "waiting": {},
   "notPorted": {}
 }

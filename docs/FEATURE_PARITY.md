@@ -1345,7 +1345,7 @@ What the user sees, and the details that are easy to lose in a port. The tests i
 | **Sorting** | Click and Enter sort; Shift adds a column in priority order; `sortable: false`; `sortDescFirst: false`; `onSortChange`; indicator with priority | `features/sort`, `core/useDataGrid.ts` | 4.2 | ☑ `components/ColumnMoveResize` |
 | **Column reorder** | Pointer (6 px before it starts) and keyboard; `movable`, `lockPosition`, same-parent rule; top-level columns cross pin zones and take the target's pin state; announcements | `core/columnTree` (core), `features/dnd` | 4.2 | ☑ `e2e/grid`, `e2e/column-drag` |
 | **Resizing** | Drag throttled at 16 ms, `onColumnSizingChange` debounced at 200 ms; double-click autosizes; the handle is a `separator` with its width in `aria-valuenow`; direction flips in RTL | `features/resize` | 4.2 | ☑ `components/ColumnMoveResize` |
-| **Pinning** | Pin, unpin and cycle; a group pins whole; `pinnable: false`; shadows at the edges | `core/useDataGrid.ts`, `components/layout.ts` | 4.2 | ◐ `components/ColumnMoveResize`; edge shadows with the visual suite (6) |
+| **Pinning** | Pin, unpin and cycle; a group pins whole; `pinnable: false`; shadows at the edges | `core/useDataGrid.ts`, `components/layout.ts` | 4.2 | ☑ `components/ColumnMoveResize`; edge shadows `e2e/visual` |
 | **Fit columns** | `fitColumns` on first render and when the width or the visible columns change, within min and max; `meta.fit: false`; no undo steps; `sizeColumnsToFit` records one; stable scrollbar gutter; correct on high-DPI screens | `DataGrid.tsx` | 4.2 | ☑ `components/FitColumns`, `e2e/fit-scrollbars` |
 | **Grid size** | `height` 480 and `width` `'100%'`; numbers are pixels; works in a flex row | `DataGrid.tsx` | 4.2 | ☑ `components/ColumnMoveResize`, `e2e/grid-size` |
 | **Column colours** | `headerBgColor`, `cellBgColor` (colour or function); not on group rows or totals; hover, selection and range paint over it | `Body/Cell.tsx`, `Header/HeaderCell.tsx` | 4.2 | ☑ `components/ColumnColors` |
@@ -1385,7 +1385,7 @@ What the user sees, and the details that are easy to lose in a port. The tests i
 | **Render errors** | A cell that throws shows a mark; the rest of the grid keeps working; `onRenderError(error, { rowId, columnId })` | `Body/CellErrorBoundary.tsx` | 4.1 | ☑ `components/DataGridBehaviour`, `contracts/boundary` |
 | **Portals** | Menus, popovers, the dialog and drag previews render inside the grid root, so theme variables apply | `Menu/Popover.tsx`, `DataGrid.tsx` | 4.3, 4.5 | ☑ `components/Filters`, `components/MenuTexts` |
 | **Server rendering** | No DOM, storage or requests; client, server-data, grouped, RTL and themed grids render; hydrates without a mismatch | `tests/ssr` | 1, 3, 4.1 | ☑ `ssr/render`, `ssr/ssr`, `e2e/spikes/hydration` |
-| **Performance** | Throttled scroll and pointer work, debounced saves, O(1) row checks; React's benchmark budgets | `bench/run.ts` | 6 | ☐ |
+| **Performance** | Throttled scroll and pointer work, debounced saves, O(1) row checks; React's benchmark budgets | `bench/run.ts` | 6 | ☑ `pnpm bench`; scroll test on the landing page |
 | **Development warnings** | Once each, never in production, prefix `[solid-gridwise]` | `core/warnOnce.ts` | 2 | ☑ `unit/useWarnOnce`, `unit/createDataGrid` |
 
 ---
@@ -1396,7 +1396,7 @@ Same path and same name as React's, so a file can be compared with its twin at a
 
 | React file | Lines | Solid file | How | Phase | Status |
 | --- | --- | --- | --- | --- | --- |
-| `bench/run.ts` | 84 | `bench/run.ts` | copy, tracked by the drift check | 6 | ☐ |
+| `bench/run.ts` | 84 | `bench/run.ts` | copy, tracked by the drift check | 6 | ☑ `pnpm bench` |
 | `src/DataGrid.tsx` | 1209 | `src/DataGrid.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/GridShell`, `components/GridStatesSolid`, `unit/markupParity` |
 | `src/components/Announcer.tsx` | 27 | `src/components/Announcer.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/RowDrag`, `components/CellEditing` |
 | `src/components/Body/Cell.tsx` | 173 | `src/components/Body/Cell.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/GridShell`, `components/CellEditing` |
@@ -1473,7 +1473,7 @@ Same path and same name as React's, so a file can be compared with its twin at a
 | `src/features/tree/useTreeData.ts` | 185 | `src/features/tree/useTreeData.ts` | rewrite on signals, same exports and names | 3 | ☑ `unit/createDataGrid`, `components/TreeData` |
 | `src/features/virtual/useGridVirtualizer.ts` | 85 | `src/features/virtual/useGridVirtualizer.ts` | rewrite on signals, same exports and names | 4.1 | ☑ `contracts/virtualizer` |
 | `src/headless.ts` | 37 | `src/headless.ts` | copy, tracked by the drift check | 3 | ☑ `unit/entryExports` |
-| `src/index.ts` | 31 | `src/index.ts` | rewrite (drift `exempt`) | 2 | ◐ `unit/entryExports`; grows with each phase |
+| `src/index.ts` | 31 | `src/index.ts` | rewrite (drift `exempt`) | 2 | ☑ `unit/entryExports` |
 | `src/publicTypes.ts` | 15 | `src/publicTypes.ts` | copy, tracked by the drift check | 3 | ☑ `types/exports` |
 | `src/reactQuery.ts` | 97 | `src/solidQuery.ts` | rewrite on signals, same exports and names | 3 | ☑ `components/SolidQueryAdapter` |
 | `src/styles.css` | 170 | `src/styles.css` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
@@ -2409,7 +2409,7 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 | `e2e/sidebar-strip.spec.ts` | 3 | 4.5 | ☑ |
 | `e2e/tree.spec.ts` | 3 | 4.10 | ☑ |
 | `e2e/views.spec.ts` | 1 | 4.7 | ☑ |
-| `e2e/visual.spec.ts` | 1 | 6 | ☐ |
+| `e2e/visual.spec.ts` | 1 | 6 | ☑ against React's own pictures |
 
 <details><summary><code>e2e/a11y.spec.ts</code> (2)</summary>
 
@@ -2679,7 +2679,7 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 
 <details><summary><code>e2e/visual.spec.ts</code> (1)</summary>
 
-- ☐ theme ${theme} ${mode} *(×n)*
+- ☑ theme ${theme} ${mode} *(×n)*
 
 </details>
 
@@ -2926,7 +2926,7 @@ Shared: `columns.ts`, `mockApi.ts`, `toolbar.ts` (drift-tracked copies).
 | `examples/repro-template/src/main.tsx` | Solid version, same path | 1 | ☑ type-checked in CI |
 | `examples/repro-template/tsconfig.json` | Solid version, same path | 1 | ☑ type-checked in CI |
 | `examples/repro-template/vite.config.ts` | Solid version, same path | 1 | ☑ type-checked in CI |
-| `packages/datagrid/.size-limit.json` | Solid version, same path | 1, 6 | ☐ |
+| `packages/datagrid/.size-limit.json` | Solid version, same path | 1, 6 | ☑ `pnpm size` |
 
 | Site item | Phase | Status |
 | --- | --- | --- |
@@ -2935,6 +2935,6 @@ Shared: `columns.ts`, `mockApi.ts`, `toolbar.ts` (drift-tracked copies).
 | Prerendered HTML, sitemap, 404 page, canonical links | 5 | ☑ `e2e/seo` |
 | Search, table of contents, copy buttons, light and dark | 5 | ☑ `e2e/docs-shell`, `e2e/brand`, `e2e/install` |
 | Playground with a generator that writes Solid code | 5 | ☑ `e2e/docs-examples` |
-| Benchmark page and `bench/run.ts` budgets | 6 | ☐ |
+| Benchmark page and `bench/run.ts` budgets | 6 | ☑ `pnpm bench` |
 | Repro template (StackBlitz) | 1, 6 | ☐ |
 | `docs.yml` deploy (needs the owner's yes) | 5 | ☐ |
