@@ -155,3 +155,18 @@ it('closing works for all panels at once, and reports each one that was open', (
     [items[2], false],
   ]);
 });
+
+describe('a grid inside a panel', () => {
+  it.each([
+    ['floating filter box', () => within(panel('a')!).getByRole('textbox', { name: 'Filter Name' })],
+    ['column menu button', () => within(panel('a')!).getByRole('button', { name: 'Name column menu' })],
+  ])('Escape in its %s stays there', async (_, find) => {
+    renderGrid({ renderDetail: () => <DataGrid<Item> columns={columns} data={items} getRowId={(r) => r.id} height={200} floatingFilters /> });
+    toggle('a');
+    const control = find();
+    control.focus();
+    fireEvent.keyDown(control, { key: 'Escape' });
+    await new Promise((r) => setTimeout(r, 40));
+    expect(control).toHaveFocus();
+  });
+});

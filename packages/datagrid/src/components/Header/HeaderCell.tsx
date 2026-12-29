@@ -189,6 +189,7 @@ export function HeaderCell<TData extends RowData>(props: HeaderCellProps<TData>)
               aria-label={filterLabel()}
               aria-haspopup="dialog"
               aria-expanded={filterOpen()}
+              onKeyDown={(e) => e.stopPropagation()}
               onClick={(e) => {
                 e.stopPropagation();
                 ui.setFilterOpenFor(filterOpen() ? null : id);
@@ -204,6 +205,7 @@ export function HeaderCell<TData extends RowData>(props: HeaderCellProps<TData>)
             aria-label={ui.grid.locale.columnMenu(label())}
             aria-haspopup="menu"
             aria-expanded={menuOpen()}
+            onKeyDown={(e) => e.stopPropagation()}
             onClick={(e) => {
               e.stopPropagation();
               setMenuOpen((o) => !o);

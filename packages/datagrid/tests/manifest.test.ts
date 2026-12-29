@@ -2,8 +2,8 @@
 import pkg from '../package.json';
 
 describe('package manifest', () => {
-  it('stays private until the first release is approved', () => {
-    expect(pkg.private).toBe(true);
+  it('can be published: the owner approved the first release on 2026-12-30', () => {
+    expect(pkg).not.toHaveProperty('private');
   });
 
   it('pins the hotkeys release for Solid 1 and every dnd-kit package to one exact version', () => {

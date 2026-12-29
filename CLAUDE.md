@@ -6,7 +6,7 @@ How to work in this repo. Read it at the start of every session.
 
 `@gridwise/solid`: the SolidJS port of `@gridwise/react`, an AG Grid-style data grid on TanStack Table v9, TanStack Virtual, dnd-kit and Tailwind v4, with full feature parity. A pnpm monorepo, built and run like its siblings.
 
-**State:** the grid is complete (Phases 1–4): every prop, ref member and shortcut works as in React 4.15. Phase 5 is under way: the docs site and the README are done; `docs.yml` waits for the owner's yes. What is marked † doesn't exist yet.
+**State:** the grid is complete (Phases 1–4): every prop, ref member and shortcut works as in React 4.15. The docs site and the README are done (Phase 5). Phase 6 is done, and 0.1.0 is the first npm release. Phase 7, adding Solid to the sibling repos, comes next. What is marked † doesn't exist yet.
 
 | Path | What |
 | --- | --- |
@@ -54,7 +54,7 @@ The product is **GridWise**, the package `@gridwise/solid`, the component `<Data
 ## What needs the user's yes
 
 - Merging the Phase 0 PR.
-- Any npm publish, which includes merging a Version Packages PR. `"private": true` stays until the first release is approved.
+- Any npm publish, which includes merging a Version Packages PR.
 - Merging the PR that adds `docs.yml`: it makes the docs site public.
 - Merging the Phase 7 PRs in the sibling repos.
 - Any public API that differs from React's beyond the brief.
@@ -116,7 +116,7 @@ Allowed without asking, once Phase 0 is approved: commit, push, open the PR and 
 - **Text boxes** that show grid state are a `ControlledInput` (S17).
 - **Table options** go through `core/createGridTable.ts`, never `createTable` directly (S5).
 - **Element props** (`emptyState`, `loadingState`) are getters that make new DOM on each read: read them once.
-- **Events:** `on:` where a handler must stop or precede another. `onInput` for typing, `onFocusIn` and `onFocusOut` for bubbling focus. Never `stopPropagation` to keep a shortcut in its grid; check the target.
+- **Events:** `on:` where a handler must stop or precede another. `onInput` for typing, `onFocusIn` and `onFocusOut` for bubbling focus. Never `stopPropagation` to keep a shortcut in its grid; check the target. The exception is a control whose React handler stops the key: stop it there too.
 - **Styles:** CSS property names (`background-color`), and units on every length.
 - **Snapshots:** React handlers see the last render. Take the old value first where it matters.
 - **Server:** no DOM, storage or fetch while rendering. Browser-only values wait for `onMount`.
@@ -176,3 +176,5 @@ Dated, one or two lines each. Add one when a test failed for a reason you didn't
 - 2026-12-29: when comparing with React's docs, give both grids the same width and line height first.
 - 2026-12-30: a bare `aria-hidden` in Solid JSX becomes an empty attribute, which hides nothing. Write `aria-hidden="true"`.
 - 2026-12-30: never put a loop over many pages in one browser test. CI has two slow workers and 30 s per test; write one test per page.
+- 2026-12-30: `solid-hotkeys` runs shortcuts after Solid's delegated handlers, so `stopPropagation` in an `onKeyDown` keeps a key from them, as in React. The header's buttons lacked it, and shortcuts ran from them. When porting, list every `stopPropagation` in the React file.
+- 2026-12-30: `table.getFocusedCell()` is null as soon as the row has left the rows. Note the cell before a change that may clear them.

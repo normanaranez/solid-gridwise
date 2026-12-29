@@ -80,6 +80,8 @@ function FloatingFilter<TData extends RowData>(props: { column: GridColumn<TData
                 setText(s);
                 commit.maybeExecute(s);
               }}
+              // Keeps Escape and the arrows from a grid this one is nested in.
+              onKeyDown={(e) => e.stopPropagation()}
               class="h-6 w-full min-w-0 rounded-dg border border-dg-input-border bg-dg-input px-1.5 text-dg-text outline-none focus-visible:border-dg-accent"
             />
           }

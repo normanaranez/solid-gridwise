@@ -22,9 +22,13 @@ function TableSpike() {
       <button type="button" onClick={() => setData(make(50, 'New'))}>
         Shorten
       </button>
+      <button type="button" onClick={() => grid.setConfig({ columnOrder: ['note', 'name'] })}>
+        Swap columns
+      </button>
       <DataGrid
         ref={grid}
         aria-label="Rows"
+        columnRenaming
         data={data()}
         getRowId={(r) => r.id}
         columns={[

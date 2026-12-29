@@ -39,3 +39,24 @@ test('a shorter list after scrolling to the end shows its own rows', async ({ pa
   await page.getByRole('button', { name: 'Shorten' }).click();
   await expect(page.getByText('New 49', { exact: true })).toBeVisible();
 });
+
+for (const [id, title] of [
+  ['name', 'Name'],
+  ['note', 'Note'],
+] as const) {
+  test(`the rename box of ${title} stays open, with its text and focus, when the columns move`, async ({ page }) => {
+    await openSpike(page, 'table');
+    const head = page.locator(`[role="columnheader"][data-col-id="${id}"]`);
+    await head.focus();
+    await page.keyboard.press('F2');
+    const box = page.getByRole('textbox', { name: `New name for ${title}` });
+    await box.fill('Half a na');
+    // By script, so the click doesn't move the focus itself.
+    await page.getByRole('button', { name: 'Swap columns' }).evaluate((el: HTMLElement) => el.click());
+    await expect(page.getByRole('columnheader').first()).toHaveAttribute('data-col-id', 'note');
+    await expect(box).toBeFocused();
+    await expect(box).toHaveValue('Half a na');
+    await box.press('Escape');
+    await expect(head).toContainText(title);
+  });
+}

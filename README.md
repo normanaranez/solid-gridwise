@@ -28,7 +28,7 @@ An AG Grid-style data grid for SolidJS, built on [TanStack Table](https://tansta
 [Theming](https://normanaranez.github.io/solid-gridwise/theming) ·
 [Playground](https://normanaranez.github.io/solid-gridwise/playground)
 
-> **Status:** the first release is being prepared; the package is not on npm yet. The features, props and saved layouts match [`@gridwise/react`](https://github.com/normanaranez/react-gridwise). See [Versioning & Upgrading](https://normanaranez.github.io/solid-gridwise/versioning).
+> **Status:** early release. Until 1.0.0, a minor release may change the API. The features, props and saved layouts match [`@gridwise/react`](https://github.com/normanaranez/react-gridwise). See [Versioning & Upgrading](https://normanaranez.github.io/solid-gridwise/versioning).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/normanaranez/solid-gridwise/master/.github/assets/live-dark.gif">
@@ -219,7 +219,7 @@ With Solid Query, `createGridInfiniteQuery` from `@gridwise/solid/solid-query` w
 import { createGridInfiniteQuery } from '@gridwise/solid/solid-query';
 
 const query = createGridInfiniteQuery(() => ({ queryKey: ['people'], fetchPage, pageSize: 100 }));
-return <DataGrid columns={columns} getRowId={(row) => row.id} dataSource={query.dataSource} />;
+return <DataGrid columns={columns} getRowId={(row) => row.id} dataSource={query.dataSource} {...query.gridProps} />;
 ```
 
 ### Imperative API
@@ -252,7 +252,7 @@ import { DataGrid, DataGridThemeProvider, materialTheme } from '@gridwise/solid'
 />
 
 // Every grid below the provider (a grid's own `theme` prop wins)
-<DataGridThemeProvider theme={materialTheme} colorMode="light" density="compact">
+<DataGridThemeProvider theme={materialTheme} colorMode="light">
   <App />
 </DataGridThemeProvider>
 ```

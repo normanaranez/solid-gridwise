@@ -30,11 +30,11 @@ React decides **what** the grid does. An entry here says **how** Solid does it, 
 | [S20](#s20) | Docs: Vite, Solid Router, MDX | Proven: `e2e/docs-shell`, `e2e/landing`; the prerendered site was started by hand |
 | [S21](#s21) | A script checks the test twins | Proven: `check:twins` |
 | [S22](#s22) | Drift check and markup recording | Proven: `check:drift`, `unit/markupParity` |
-| [S23](#s23) | Each feature group brings its e2e spec | Plan |
+| [S23](#s23) | Each feature group brings its e2e spec | Proven: `check:twins` |
 | [S24](#s24) | React's oddities are kept | Read |
 | [S25](#s25) | File names | Proven: `check:drift` |
-| [S26](#s26) | Size budgets come from measurement | Plan |
-| [S27](#s27) | First release version | Open until Phase 6 |
+| [S26](#s26) | Size budgets come from measurement | Proven: `pnpm size` |
+| [S27](#s27) | First release version | Decided: 0.1.0 |
 | [S28](#s28) | Internal hooks take live option objects; actions batch | Proven: `unit/createDataGrid` |
 | [S29](#s29) | The Solid Query adapter never suspends and never fetches on the server | Proven: `components/SolidQueryAdapter`, `ssr/ssr`; hydration in Phase 5 |
 | [S30](#s30) | Shortcuts with Shift and a symbol are registered twice | Proven: `components/HotkeySymbols` |
@@ -77,7 +77,9 @@ In the `default` theme, muted text on a hovered row has a contrast of 4.34:1 (`#
 
 On a server grid, a click in an open set filter asks for new rows. The row count changes on the way, so the filter loads its list again, and the clicked checkbox is replaced and loses focus. React's docs site does the same; compared side by side on 2026-12-29.
 
-`density` on `DataGridThemeProvider` does nothing. A grid's layout always has a density (`'standard'` unless `initialConfig`, a saved layout or the user says otherwise), and the layout comes first. React's README shows the prop, so it looks like a mistake there. The port behaves the same, and `components/ThemesSolid` pins it.
+`density` on `DataGridThemeProvider` does nothing. A grid's layout always has a density (`'standard'` unless `initialConfig`, a saved layout or the user says otherwise), and the layout comes first. React's README shows the prop, so it looks like a mistake there. The port behaves the same, and `components/ThemesSolid` pins it. Our README leaves `density` out of that example.
+
+React's README passes only `dataSource` from the query adapter. Sorting and filtering then don't ask the server for new rows; `gridProps` is needed too. Our README and docs example pass both.
 
 ## Dependencies
 
@@ -175,11 +177,13 @@ Solid's `onClick`, `onKeyDown` and `onPointerDown` are handled at the document, 
 
 React's handlers see the values of the last render. Solid reads are live, so a handler that writes and then reads gets the new value. One place is certain: where focus moves after an edit commits. Vue read the rows live there, and focus jumped to the first row because the edited row had already been filtered out. That handler finds its target before the edit is applied and moves focus after it. A fill selects its block from the rows as they were, too. Each port of a React handler that writes and then reads is checked for the same problem. Actions run in `untrack`.
 
-An editor that is removed from the page, or moved with its row or column, fires `focusout` too. That isn't the user leaving it, so it doesn't commit.
+An editor or rename box that is removed from the page, or moved with its row or column, loses focus too. That isn't the user leaving it, so it doesn't commit.
 
 Moving an element in the page takes its focus away. React puts it back after every render; Solid doesn't. The grid notes the focused element before rows or columns are reordered and focuses it again after.
 
 **Difference:** in React, clicking a detail arrow loses focus when the app renders again with an inline `renderDetail`, because that makes a new expand column. Here the arrow keeps it.
+
+When the page or its size changes, the focused column and the page's first row are noted before the rows change, because a server grid clears its rows first. **Difference:** when the server answers within a frame or so, focus stays in the grid after a new page, sort or search; React loses it to the page. With a slower server both lose it.
 
 <a id="s17"></a>
 ### S17. Controlled inputs
@@ -195,7 +199,7 @@ A checkbox gets its mixed mark back after a click too. The browser clears it, an
 
 One `<ErrorBoundary>` per cell shows the error mark and calls `onRenderError` once per error. It resets when the cell's value changes, not on every update: the key goes through a memo, or each data change would retry every failed cell.
 
-Open until Phase 6: Solid wraps a thrown value that isn't an `Error` in one, with the original as its `cause`. React passes the original to `onRenderError`.
+Solid wraps a thrown value that isn't an `Error` in one, with the original as its `cause`. The boundary takes it out again, so `onRenderError` gets what was thrown, as in React.
 
 <a id="s12"></a>
 ### S12. Drag and drop
@@ -210,6 +214,8 @@ Open until Phase 6: Solid wraps a thrown value that isn't an `Error` in one, wit
 - The provider gets a manager made once. Left to itself it makes a new one when a prop changes, and the headers would keep the old one.
 
 **Difference:** neighbouring headers don't slide aside during a drag. The drop place is marked instead. Vue and Svelte do the same.
+
+**Difference:** Space on a focused header only lifts the column. In React the same key press also selects or deselects the row that was focused last, which looks like an oversight. Found by the Phase 6 audit; reported to the owner.
 
 **What a dragged column is measured by.** The nearest centre among the siblings, from the centre of the small title under the pointer, as React does. dnd-kit's own `closestCenter` prefers whatever the pointer is over and uses the whole dragged item, so beside a taller or wider sibling a column changed places up to 45 px sooner or later. Compared with React's docs in steps of 15 to 80 px, in the sidebar and the header.
 
@@ -269,12 +275,12 @@ Vite, `@solidjs/router` 1.0.3 and MDX through `@mdx-js/rollup` with JSX kept, co
 <a id="s26"></a>
 ### S26. Size budgets
 
-React's rule: measure, round up to a whole kB, add 1 kB. React's own budgets are 134 kB, 48 kB and 4.5 kB. Set in Phase 6, with a temporary budget by the same rule until then. Each phase raises it with what it adds. After group 4.14: 157 kB (155.92 measured), 48 kB and 4.5 kB. The Excel writer is not in them: it loads on the first export, and `test:pack` checks that.
+React's rule: measure, round up to a whole kB, add 1 kB. React's own budgets are 134 kB, 48 kB and 4.5 kB. Measured again in Phase 6: 157 kB (156.03 measured), 48 kB (47.48) and 4.5 kB (3.98). The Excel writer is not in them: it loads on the first export, and `test:pack` checks that.
 
 <a id="s27"></a>
 ### S27. First release version
 
-Open. `private: true` stays until the owner approves the first release in Phase 6, and the version is chosen then.
+0.1.0, approved by the owner on 2026-12-30. Svelte and Vue started there too, and it leaves room to change the API before 1.0.0.
 
 <a id="s28"></a>
 ### S28. Live options, actions, and values compared
