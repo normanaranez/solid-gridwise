@@ -7,6 +7,7 @@
     "dev": "pnpm api && vite",
     "build": "pnpm api && tsc -b && vite build",
     "build:spikes": "node spikes/build.mjs",
+    "prerender": "node scripts/prerender.ts",
     "typecheck": "pnpm api && tsc -b",
     "preview": "vite preview",
     "api": "node scripts/generate-api.ts"

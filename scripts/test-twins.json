@@ -18,13 +18,6 @@
     "tests/components/ReactQueryAdapter.test.tsx": "tests/components/SolidQueryAdapter.test.tsx"
   },
   "waiting": {
-    "5": [
-      "e2e/brand.spec.ts > visitors can ask for priority support by email",
-      "e2e/frameworks.spec.ts > the overview lists every supported framework with its package and docs",
-      "e2e/install.spec.ts > the chosen package manager is remembered on other pages",
-      "e2e/landing.spec.ts",
-      "e2e/overview.spec.ts"
-    ],
     "6": [
       "e2e/visual.spec.ts"
     ]

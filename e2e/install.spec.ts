@@ -20,3 +20,10 @@ test('install tabs show npm, pnpm, yarn and bun commands and copy the chosen one
   await expect(tabs.getByRole('tab', { name: 'yarn' })).toBeFocused();
   await expect(panel).toContainText(`yarn add ${PKG}`);
 });
+
+test('the chosen package manager is remembered on other pages', async ({ page }) => {
+  await page.goto('/getting-started');
+  await page.getByRole('main').getByRole('tab', { name: 'pnpm' }).first().click();
+  await page.goto('/');
+  await expect(page.getByRole('main').getByRole('tabpanel').first()).toContainText(`pnpm add ${PKG}`);
+});

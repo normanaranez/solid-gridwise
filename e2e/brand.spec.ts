@@ -82,3 +82,16 @@ test.describe('site shell', () => {
     }
   });
 });
+
+test('visitors can ask for priority support by email', async ({ page }) => {
+  const contact = 'mailto:araneznorman12@gmail.com?subject=GridWise%20for%20Solid';
+  await page.goto('./');
+  const community = page.getByRole('region', { name: /Kept alive by you/ });
+  const button = community.getByRole('link', { name: 'Contact me' });
+  await expect(button).toHaveAttribute('href', contact);
+  await expect(community).not.toContainText('@gmail.com');
+  await expect(button).not.toHaveAttribute('target');
+  await page.goto('contributing');
+  await expect(page.getByRole('main').getByRole('link', { name: 'Contact me' })).toHaveAttribute('href', contact);
+  await expect(page.getByRole('main')).not.toContainText('@gmail.com');
+});

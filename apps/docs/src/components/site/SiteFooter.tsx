@@ -44,7 +44,7 @@ const linkClass = 'text-sm text-fg-muted transition-colors hover:text-heading';
 export function SiteFooter() {
   return (
     <footer class="relative mt-24 overflow-hidden border-t border-line">
-      <div aria-hidden class="pointer-events-none absolute inset-x-0 -top-px mx-auto h-px max-w-3xl bg-[image:var(--gw-gradient-primary)] opacity-70" />
+      <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 -top-px mx-auto h-px max-w-3xl bg-[image:var(--gw-gradient-primary)] opacity-70" />
       <div class="mx-auto grid max-w-[90rem] gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_repeat(3,1fr)]">
         <div class="max-w-xs">
           <BrandLogo />

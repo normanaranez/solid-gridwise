@@ -51,6 +51,24 @@ test('the switcher is in the menu on small screens', async ({ page }) => {
   await expect(page.getByRole('dialog', { name: 'Navigation' })).toBeVisible();
 });
 
+test('the overview lists every supported framework with its package and docs', async ({ page }) => {
+  await page.goto('/');
+  const section = page.getByRole('region', { name: 'One grid, five frameworks' });
+  await section.scrollIntoViewIfNeeded();
+  for (const [name, pkg, docs] of [
+    ['React', '@gridwise/react', 'https://normanaranez.github.io/react-gridwise/getting-started'],
+    ['Vue', '@gridwise/vue', 'https://normanaranez.github.io/vue-gridwise/getting-started'],
+    ['Angular', '@gridwise/angular', 'https://normanaranez.github.io/angular-gridwise/getting-started'],
+    ['Svelte', '@gridwise/svelte', 'https://normanaranez.github.io/svelte-gridwise/getting-started'],
+    ['Solid', '@gridwise/solid', '/getting-started'],
+  ]) {
+    const card = section.getByRole('listitem').filter({ hasText: pkg });
+    await expect(card.getByRole('heading', { name })).toBeVisible();
+    await expect(card.getByText(`npm install ${pkg}`)).toBeVisible();
+    await expect(card.getByRole('link', { name: `${name} docs` })).toHaveAttribute('href', new RegExp(`${docs.replace(/[/.]/g, '\\$&')}$`));
+  }
+});
+
 test('getting started points React, Vue, Angular and Svelte users to their docs', async ({ page }) => {
   await page.goto('/getting-started');
   await expect(page.getByRole('link', { name: '@gridwise/react' }).first()).toHaveAttribute('href', 'https://normanaranez.github.io/react-gridwise/getting-started');

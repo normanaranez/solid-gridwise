@@ -27,7 +27,7 @@ React decides **what** the grid does. An entry here says **how** Solid does it, 
 | [S17](#s17) | Controlled inputs are written back | Proven: `components/Filters`, `components/EditingSolid` |
 | [S18](#s18) | Server rendering and hydration | Proven: `ssr/render`, `e2e/spikes/hydration` |
 | [S19](#s19) | One error boundary per cell | Proven: `contracts/boundary` |
-| [S20](#s20) | Docs: Vite, Solid Router, MDX | Proven: `e2e/docs-shell`; prerender in Phase 5 |
+| [S20](#s20) | Docs: Vite, Solid Router, MDX | Proven: `e2e/docs-shell`, `e2e/landing`; the prerendered site was started by hand |
 | [S21](#s21) | A script checks the test twins | Proven: `check:twins` |
 | [S22](#s22) | Drift check and markup recording | Proven: `check:drift`, `unit/markupParity` |
 | [S23](#s23) | Each feature group brings its e2e spec | Plan |
@@ -263,6 +263,8 @@ The stylesheet is one file for all of them. The `solid` files end in `.jsx`, so 
 ### S20. Docs site
 
 Vite, `@solidjs/router` 1.0.3 and MDX through `@mdx-js/rollup` with JSX kept, compiled by `vite-plugin-solid`. MDX writes tags as `<_components.h1>` with strings as defaults, which Solid would call as functions, so `components/mdxComponents.tsx` gives it a component for every tag. Prerendered with Chromium, as React's and Vue's sites are.
+
+**Differences on the landing page:** the comparison table leaves out MUI X, which only works with React, as Svelte's does. The team grid's rating bars have a base width; React's collapse to 0px, so only the number shows. The bundle sizes are this package's own, copied by hand from `pnpm size`: update `Bento.tsx` when they change.
 
 <a id="s26"></a>
 ### S26. Size budgets
