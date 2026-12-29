@@ -6,7 +6,7 @@ How to work in this repo. Read it at the start of every session.
 
 `@gridwise/solid`: the SolidJS port of `@gridwise/react`, an AG Grid-style data grid on TanStack Table v9, TanStack Virtual, dnd-kit and Tailwind v4, with full feature parity. A pnpm monorepo, built and run like its siblings.
 
-**State:** Phase 4 (interface) is under way: groups 4.1 (body, header, columns), 4.2 (sort, move, size, pin, rename), 4.3 (filters), 4.4 (selection, copying), 4.5 (toolbar, sidebar, menus), 4.6 (export) and 4.7 (persistence, views) are done, 4.8 (editing) is next. Until a group is done, its props do nothing and its ref members are missing. What is marked † doesn't exist yet.
+**State:** Phase 4 (interface) is under way: groups 4.1 (body, header, columns), 4.2 (sort, move, size, pin, rename), 4.3 (filters), 4.4 (selection, copying), 4.5 (toolbar, sidebar, menus), 4.6 (export), 4.7 (persistence, views) and 4.8 (editing, paste, fill) are done, 4.9 (row grouping) is next. Until a group is done, its props do nothing and its ref members are missing. What is marked † doesn't exist yet.
 
 | Path | What |
 | --- | --- |
@@ -137,6 +137,11 @@ Allowed without asking, once Phase 0 is approved: commit, push, open the PR and 
 
 Dated, one or two lines each. Add one when a test failed for a reason you didn't expect, a tool surprised you, CI broke, or the user corrected you. Merge duplicates and delete what no longer applies. Skim before starting work.
 
+- 2026-12-29: Two computations on the same sources don't always run in pairs: an update that arrives while effects run reached the `createComputed` and not its `createEffect`. Let the first set a signal the second follows.
+- 2026-12-29: A React handler that changes rows and then looks something up in them sees the old rows. Find the target first, then write (S16).
+- 2026-12-29: `on:keydown` with `stopPropagation` on a wrapper keeps the event from every Solid handler inside it, because those are delegated to the document. Where an app's component sits inside, use `onKeyDown`.
+- 2026-12-29: The hotkeys core for Solid 1 matched `Shift+/` by place, so `?` did nothing on a German keyboard (S30). A twin whose event has no `code` found it: look into such a failure before adding a `code`.
+- 2026-12-29: `fireEvent.blur` in React's tests also sends `focusout`. The twin needs `fireEvent.focusOut`.
 - 2026-12-29: A JSX spread (`<input {...rest} value={x} />`) sets every property again when any of them changes, `value` too. It erased a half-typed number.
 - 2026-12-29: The same spread skips a prop that is `undefined`, where React's sets it. A test helper that passes `undefined` to turn a default off needs `'x' in props ? props.x : default`.
 - 2026-12-29: `<Show>`'s accessor throws "stale value" when a cleanup reads it. Something that reads its target while closing, like the cell menu, goes in a `keyed` `<Show>`.
@@ -162,5 +167,5 @@ Dated, one or two lines each. Add one when a test failed for a reason you didn't
 - 2026-12-29: Plain Node picks Solid's server build. A script that needs reactivity runs with `node --conditions=browser`.
 - 2026-12-29: dnd-kit announces a drop up to a frame before it calls `onDragEnd`. After a drop, poll for the new order; reading it once failed 1 run in 20.
 - 2026-12-24 (Svelte): dnd-kit starts a keyboard drag asynchronously. Assert a lift with `waitFor`, and wait as long before asserting that nothing lifted.
-- 2026-12-22 (Svelte): zsh doesn't split an unquoted `$VAR` into words. Loop with `while read -r`.
+- 2026-12-22 (Svelte): zsh doesn't split an unquoted `$VAR` into words. Loop with `while read -r`, and wrap a repeated command in a function.
 - 2026-12-29: Column widths commit at most once per 16 ms, each with an `onConfigChange` call. A test that counts those calls counts frames and fails on a slow runner; use fake timers and check undo steps.

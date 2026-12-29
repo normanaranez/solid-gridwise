@@ -1,0 +1,133 @@
+@@ -1,7 +1,7 @@
+-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+-import { createRef } from 'react';
++import { fireEvent, render, screen, waitFor, within } from '@solidjs/testing-library';
+ import { describe, expect, test, vi } from 'vitest';
+ import { DataGrid, type CellEditParams, type DataGridProps, type DataGridRef, type GridColumnDef } from '../../src';
++import { act } from '../helpers/hooks';
+ 
+ interface Item {
+   id: string;
+@@ -24,11 +24,11 @@ const columns: GridColumnDef<Item>[] = [
+ ];
+ 
+ function renderGrid(props: Partial<DataGridProps<Item>> = {}) {
+-  const ref = createRef<DataGridRef<Item>>();
++  const ref: { current: DataGridRef<Item> | null } = { current: null };
+   const onCellsEdit = vi.fn<(edits: CellEditParams<Item>[]) => void>();
+-  render(
++  render(() => (
+     <DataGrid<Item>
+-      ref={ref}
++      ref={(api) => (ref.current = api)}
+       columns={columns}
+       data={items}
+       getRowId={(r) => r.id}
+@@ -36,8 +36,8 @@ function renderGrid(props: Partial<DataGridProps<Item>> = {}) {
+       editMode="row"
+       onCellsEdit={onCellsEdit}
+       {...props}
+-    />,
+-  );
++    />
++  ));
+   return { ref, onCellsEdit };
+ }
+ 
+@@ -81,7 +81,7 @@ describe('row editing', () => {
+     const { onCellsEdit } = renderGrid();
+     await startRow('a');
+     const name = within(rowEl('a')).getByRole('textbox', { name: 'Edit Name' });
+-    fireEvent.change(name, { target: { value: 'Ann' } });
++    fireEvent.input(name, { target: { value: 'Ann' } });
+     fireEvent.keyDown(name, { key: 'Tab' });
+     await waitFor(() => expect(within(rowEl('a')).getByRole('textbox', { name: 'Edit Price' })).toHaveFocus());
+     expect(onCellsEdit).not.toHaveBeenCalled();
+@@ -100,8 +100,8 @@ describe('row editing', () => {
+     const { onCellsEdit } = renderGrid();
+     await startRow('a');
+     const name = within(rowEl('a')).getByRole('textbox', { name: 'Edit Name' });
+-    fireEvent.change(name, { target: { value: 'Ann' } });
+-    fireEvent.change(within(rowEl('a')).getByRole('textbox', { name: 'Edit Price' }), { target: { value: '12' } });
++    fireEvent.input(name, { target: { value: 'Ann' } });
++    fireEvent.input(within(rowEl('a')).getByRole('textbox', { name: 'Edit Price' }), { target: { value: '12' } });
+     fireEvent.keyDown(name, { key: 'Enter' });
+     await flush();
+     expect(onCellsEdit).toHaveBeenCalledTimes(1);
+@@ -115,8 +115,8 @@ describe('row editing', () => {
+     const { onCellsEdit } = renderGrid();
+     await startRow('a');
+     const name = within(rowEl('a')).getByRole('textbox', { name: 'Edit Name' });
+-    fireEvent.change(name, { target: { value: 'Ann' } });
+-    fireEvent.change(within(rowEl('a')).getByRole('textbox', { name: 'Edit Price' }), { target: { value: '12' } });
++    fireEvent.input(name, { target: { value: 'Ann' } });
++    fireEvent.input(within(rowEl('a')).getByRole('textbox', { name: 'Edit Price' }), { target: { value: '12' } });
+     fireEvent.keyDown(name, { key: 'Escape' });
+     await flush();
+     expect(editors('a')).toHaveLength(0);
+@@ -128,9 +128,9 @@ describe('row editing', () => {
+   test('an invalid cell keeps the row open and focuses the first invalid editor', async () => {
+     const { onCellsEdit } = renderGrid();
+     await startRow('a', 'price');
+-    fireEvent.change(within(rowEl('a')).getByRole('textbox', { name: 'Edit Name' }), { target: { value: '' } });
++    fireEvent.input(within(rowEl('a')).getByRole('textbox', { name: 'Edit Name' }), { target: { value: '' } });
+     const price = within(rowEl('a')).getByRole('textbox', { name: 'Edit Price' });
+-    fireEvent.change(price, { target: { value: '15' } });
++    fireEvent.input(price, { target: { value: '15' } });
+     fireEvent.keyDown(price, { key: 'Enter' });
+     await flush();
+     expect(onCellsEdit).not.toHaveBeenCalled();
+@@ -143,8 +143,8 @@ describe('row editing', () => {
+     const { onCellsEdit } = renderGrid();
+     await startRow('a');
+     const name = within(rowEl('a')).getByRole('textbox', { name: 'Edit Name' });
+-    fireEvent.change(name, { target: { value: 'Ann' } });
+-    fireEvent.blur(name, { relatedTarget: cellEl('b', 'sku') });
++    fireEvent.input(name, { target: { value: 'Ann' } });
++    fireEvent.focusOut(name, { relatedTarget: cellEl('b', 'sku') });
+     await flush();
+     expect(editsOf(onCellsEdit)).toEqual(['a.name=Ann:row']);
+     expect(editors('a')).toHaveLength(0);
+@@ -164,8 +164,8 @@ describe('row editing', () => {
+   test('a saved row is one undo step', async () => {
+     const { ref } = renderGrid();
+     await startRow('a');
+-    fireEvent.change(within(rowEl('a')).getByRole('textbox', { name: 'Edit Name' }), { target: { value: 'Ann' } });
+-    fireEvent.change(within(rowEl('a')).getByRole('textbox', { name: 'Edit Price' }), { target: { value: '12' } });
++    fireEvent.input(within(rowEl('a')).getByRole('textbox', { name: 'Edit Name' }), { target: { value: 'Ann' } });
++    fireEvent.input(within(rowEl('a')).getByRole('textbox', { name: 'Edit Price' }), { target: { value: '12' } });
+     fireEvent.keyDown(within(rowEl('a')).getByRole('textbox', { name: 'Edit Name' }), { key: 'Enter' });
+     await flush();
+     act(() => ref.current?.undo());
+@@ -185,10 +185,10 @@ describe('row editing: validation (0.6)', () => {
+   test('every invalid cell is marked, and the first one gets focus', async () => {
+     const { onCellsEdit } = renderGrid({ columns: strict });
+     await startRow('a', 'sku');
+-    fireEvent.change(within(rowEl('a')).getByRole('textbox', { name: 'Edit Name' }), { target: { value: '' } });
+-    fireEvent.change(within(rowEl('a')).getByRole('textbox', { name: 'Edit Price' }), { target: { value: '-1' } });
++    fireEvent.input(within(rowEl('a')).getByRole('textbox', { name: 'Edit Name' }), { target: { value: '' } });
++    fireEvent.input(within(rowEl('a')).getByRole('textbox', { name: 'Edit Price' }), { target: { value: '-1' } });
+     const sku = within(rowEl('a')).getByRole('textbox', { name: 'Edit SKU' });
+-    fireEvent.change(sku, { target: { value: 'ABC' } });
++    fireEvent.input(sku, { target: { value: 'ABC' } });
+     fireEvent.keyDown(sku, { key: 'Enter' });
+     await flush();
+     expect(onCellsEdit).not.toHaveBeenCalled();
+@@ -203,7 +203,7 @@ describe('row editing: validation (0.6)', () => {
+     const { onCellsEdit } = renderGrid({ columns: strict });
+     await startRow('a');
+     const name = within(rowEl('a')).getByRole('textbox', { name: 'Edit Name' });
+-    fireEvent.change(name, { target: { value: 'Ada L' } });
++    fireEvent.input(name, { target: { value: 'Ada L' } });
+     fireEvent.keyDown(name, { key: 'Enter' });
+     await flush();
+     expect(editsOf(onCellsEdit)).toEqual(['a.name=Ada L:row']);
+@@ -217,7 +217,7 @@ describe('row editing: saving state (0.6)', () => {
+     renderGrid({ onCellsEdit });
+     await startRow('a');
+     const name = within(rowEl('a')).getByRole('textbox', { name: 'Edit Name' });
+-    fireEvent.change(name, { target: { value: 'Ada L' } });
++    fireEvent.input(name, { target: { value: 'Ada L' } });
+     fireEvent.keyDown(name, { key: 'Enter' });
+     await waitFor(() => expect(rowEl('a')).toHaveAttribute('aria-busy', 'true'));
+     expect(rowEl('b')).not.toHaveAttribute('aria-busy');

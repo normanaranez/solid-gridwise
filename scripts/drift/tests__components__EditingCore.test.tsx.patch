@@ -1,0 +1,21 @@
+@@ -1,9 +1,9 @@
+-import { act, renderHook } from '@testing-library/react';
+ import { describe, expect, test, vi } from 'vitest';
+-import { useDataGrid, type UseDataGridOptions } from '../../src/core/useDataGrid';
++import { createDataGrid, type UseDataGridOptions } from '../../src/core/useDataGrid';
+ import { OVERLAY_ACCESSOR } from '@gridwise/core';
+ import type { EditingInternal } from '../../src/features/editing/useCellEditing';
+ import type { CellEditParams, GridColumnDef } from '../../src/types';
++import { act, renderHook } from '../helpers/hooks';
+ 
+ interface Item {
+   id: string;
+@@ -28,7 +28,7 @@ const items: Item[] = [
+ type Opts = Partial<UseDataGridOptions<Item>>;
+ 
+ function setup(opts: Opts = {}) {
+-  return renderHook((p: Opts) => useDataGrid<Item>({ columns, data: items, getRowId: (r) => r.id, ...opts, ...p }), {
++  return renderHook((p: Opts) => createDataGrid<Item>(() => ({ columns, data: items, getRowId: (r) => r.id, ...opts, ...p })), {
+     initialProps: {} as Opts,
+   });
+ }

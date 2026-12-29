@@ -260,7 +260,7 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `rowDrag?` | `boolean` | `false` | Adds a grip to each row for dragging it to a new place (pointer, or Space and the arrow keys on the grip). The grid doesn't move the row: it calls `onRowDrop` and you update `data`. Disabled while sorted or grouped. | same | 4.12 | ☐ |
 | `onRowDrop?` | `(event: RowDropEvent<TData>) => void` |  | Called when a dragged row is dropped. Move the row in your data (with tree data, `'inside'` makes it a child). | same | 4.12 | ☐ |
 | `canDropRow?` | `BivariantFn<[event: RowDropEvent<TData>], boolean>` |  | Return `false` to refuse a drop position. A tree row can never be dropped on itself or its descendants. Default: every drop allowed. | same | 4.12 | ☐ |
-| `fillHandle?` | `boolean \| 'series'` | `false` | Shows a fill handle at the corner of the selected cells: drag it to copy their values into neighbouring cells, like a spreadsheet. With `'series'`, two or more numbers or dates with an even step go on instead (`2, 3` gives `4, 5`). `Mod+D` fills down. Needs editable columns. One undo step; `onCellsEdit` gets `source: 'fill'`. | same | 4.8 | ☐ |
+| `fillHandle?` | `boolean \| 'series'` | `false` | Shows a fill handle at the corner of the selected cells: drag it to copy their values into neighbouring cells, like a spreadsheet. With `'series'`, two or more numbers or dates with an even step go on instead (`2, 3` gives `4, 5`). `Mod+D` fills down. Needs editable columns. One undo step; `onCellsEdit` gets `source: 'fill'`. | same | 4.8 | ☑ `components/FillHandle`, `e2e/fill-handle` |
 | `loadMoreThreshold?` | `number` | `10` | Infinite loading: how many rows before the end the next page is requested. | same | 4.14 | ☑ `components/ApiRenames` |
 | `getRowId` | `(row: TData, index: number) => string` |  | Returns a stable, unique id for a row. Selection, expansion and edits are kept by this id. | same | 4.1 | ☑ `components/DataGrid` |
 | `manualSorting?` | `boolean` |  | Sorting runs on the server. Defaults to `true` when `fetchPage` or `dataSource` is set. | same | 4.2 | ☑ `components/ColumnMoveResize` |
@@ -319,9 +319,9 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `loadingState?` | `ReactNode` |  | Shown instead of the built-in loading state while the first rows load. | `JSX.Element` | 4.1 | ☑ `components/GridShell` |
 | `errorState?` | `(error: unknown, retry: () => void) => ReactNode` |  | Renders the error state when loading fails. `retry` loads again. | `(error: unknown, retry: () => void) => JSX.Element` | 4.1 | ☑ `components/GridShell` |
 | `toolbar?` | `(defaultToolbar: ReactNode) => ReactNode` |  | Renders the toolbar. Gets the built-in toolbar, so you can wrap it, add to it or replace it. | `(defaultToolbar: JSX.Element) => JSX.Element` | 4.5 | ☑ `components/ToolbarSidebarMenus` |
-| `onCellEdit?` | `(params: CellEditParams<TData>) => Promise<void> \| void` |  | Called once per changed cell. Return a Promise to show a saving state; reject to undo the change in the grid and show an error (the Error's message, or the locale's `editSaveFailed`). | same | 4.8 | ☐ |
-| `onCellsEdit?` | `(edits: CellEditParams<TData>[]) => Promise<void> \| void` |  | Called once for a batch: a paste, a range clear, an undo/redo, or a saved row. When omitted, batches call `onCellEdit` once per cell. Rejecting fails the whole batch. | same | 4.8 | ☐ |
-| `editMode?` | `'cell' \| 'row'` | `'cell'` | 'cell' edits one cell at a time; 'row' edits every editable cell of a row together and saves them as one batch. | same | 4.8 | ☐ |
+| `onCellEdit?` | `(params: CellEditParams<TData>) => Promise<void> \| void` |  | Called once per changed cell. Return a Promise to show a saving state; reject to undo the change in the grid and show an error (the Error's message, or the locale's `editSaveFailed`). | same | 4.8 | ☑ `components/CellEditing` |
+| `onCellsEdit?` | `(edits: CellEditParams<TData>[]) => Promise<void> \| void` |  | Called once for a batch: a paste, a range clear, an undo/redo, or a saved row. When omitted, batches call `onCellEdit` once per cell. Rejecting fails the whole batch. | same | 4.8 | ☑ `components/PasteClear`, `components/RowEditing` |
+| `editMode?` | `'cell' \| 'row'` | `'cell'` | 'cell' edits one cell at a time; 'row' edits every editable cell of a row together and saves them as one batch. | same | 4.8 | ☑ `components/RowEditing` |
 | `renderDetail?` | `(row: GridRow<TData>) => ReactNode` |  | Renders a detail panel under a row when it's expanded (master-detail). Adds an expand column. Ignored with `treeData`, and turns row grouping off. | `(row: GridRow<TData>) => JSX.Element` | 4.11 | ☐ |
 | `hasDetail?` | `BivariantFn<[row: TData], boolean>` |  | Which rows have a detail panel. Other rows get no expand arrow and can't be expanded. Default: every row. | same | 4.11 | ☐ |
 | `detailHeight?` | `'auto' \| number` | `'auto'` | Detail panel height: `'auto'` fits the content; a number fixes the height and the panel scrolls. | same | 4.11 | ☐ |
@@ -370,8 +370,8 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `expandAll` | `() => void` |  | Opens every row group, tree parent, or detail panel (`detailExpandMode: 'multiple'` only). | same | 4.10 | ☐ |
 | `collapseAll` | `() => void` |  | Closes every row group, tree parent, or detail panel. | same | 4.10 | ☐ |
 | `setDetailExpanded` | `(rowId: string, expanded: boolean) => void` |  | Master-detail: opens or closes a row's detail panel. Respects `hasDetail` and `detailExpandMode`. | same | 4.11 | ☐ |
-| `startEditing` | `(rowId: string, columnId: string) => void` |  | Opens the editor on a cell (cell mode) or on the cell's row (row mode). No-op when the cell isn't editable. | same | 4.8 | ☐ |
-| `stopEditing` | `(options?: { cancel?: boolean }) => void` |  | Closes the open editor: commits by default, or discards with `{ cancel: true }`. | same | 4.8 | ☐ |
+| `startEditing` | `(rowId: string, columnId: string) => void` |  | Opens the editor on a cell (cell mode) or on the cell's row (row mode). No-op when the cell isn't editable. | same | 4.8 | ☑ `components/CellEditing` |
+| `stopEditing` | `(options?: { cancel?: boolean }) => void` |  | Closes the open editor: commits by default, or discards with `{ cancel: true }`. | same | 4.8 | ☑ `components/CellEditing` |
 
 ### 2.3 Column meta: `GridColumnMeta` fields (26)
 
@@ -394,11 +394,11 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `valueFormatter?` | `BivariantFn<[value: unknown, row: unknown], string>` |  | Formats the value for display, copy and export. | same | 4.1 | ☑ `components/KeyboardNavigation` |
 | `exportValue?` | `BivariantFn<[value: unknown, row: unknown], ExportCellValue>` |  | Overrides the value written to CSV/Excel and copied. | same | 4.6 | ☑ `components/DatesAndSearch` |
 | `dataType?` | `'text' \| 'number' \| 'date' \| 'boolean'` |  | Marks the value as numeric for default alignment, filters and Excel output. | same | 4.1 | ☑ `components/DataGridBehaviour` |
-| `editable?` | `boolean \| BivariantFn<[row: unknown], boolean>` |  | Lets users edit this column's cells. A function decides per row (it gets the app's source row). Group rows, auto-created tree parents and server group rows are never editable. | same | 4.8 | ☐ |
-| `editor?` | `'text' \| 'number' \| 'select' \| 'date' \| 'checkbox' \| ComponentType<CellEditorProps>` |  | Built-in editor, or your own component. Default: from `dataType` (number → 'number', date → 'date', boolean → 'checkbox', otherwise 'text'). | `'text' \| 'number' \| 'select' \| 'date' \| 'checkbox' \| Component<CellEditorProps>` | 4.8 | ☐ |
-| `editorOptions?` | `ReadonlyArray<{ label: string; value: unknown }>` |  | Choices for the 'select' editor (also passed to custom editors as `options`). | same | 4.8 | ☐ |
-| `validate?` | `BivariantFn<[value: unknown, row: unknown], string \| null \| undefined>` |  | Returns an error message to block an edit, or null/undefined to accept it. Runs on commit and for each pasted value. | same | 4.8 | ☐ |
-| `valueParser?` | `BivariantFn<[text: string, row: unknown], unknown>` |  | Turns pasted or typed text into the column's value. Default: by editor type (numbers accept `1234.5` and the locale's format). | same | 4.8 | ☐ |
+| `editable?` | `boolean \| BivariantFn<[row: unknown], boolean>` |  | Lets users edit this column's cells. A function decides per row (it gets the app's source row). Group rows, auto-created tree parents and server group rows are never editable. | same | 4.8 | ☑ `components/CellEditing` |
+| `editor?` | `'text' \| 'number' \| 'select' \| 'date' \| 'checkbox' \| ComponentType<CellEditorProps>` |  | Built-in editor, or your own component. Default: from `dataType` (number → 'number', date → 'date', boolean → 'checkbox', otherwise 'text'). | `'text' \| 'number' \| 'select' \| 'date' \| 'checkbox' \| Component<CellEditorProps>` | 4.8 | ☑ `components/CellEditing` |
+| `editorOptions?` | `ReadonlyArray<{ label: string; value: unknown }>` |  | Choices for the 'select' editor (also passed to custom editors as `options`). | same | 4.8 | ☑ `components/CellEditing` |
+| `validate?` | `BivariantFn<[value: unknown, row: unknown], string \| null \| undefined>` |  | Returns an error message to block an edit, or null/undefined to accept it. Runs on commit and for each pasted value. | same | 4.8 | ☑ `components/CellEditing` |
+| `valueParser?` | `BivariantFn<[text: string, row: unknown], unknown>` |  | Turns pasted or typed text into the column's value. Default: by editor type (numbers accept `1234.5` and the locale's format). | same | 4.8 | ☑ `components/EditingSolid` |
 | `aggregation?` | `AggregationKind \| BivariantFn<[values: unknown[]], unknown>` |  | How the column is summarized in group rows, tree parents and footer totals (`showFooterTotals`): a built-in kind, or a function that gets the values and returns the summary. | same | 4.9 | ☐ |
 | `headerBgColor?` | `string` |  | Background of the column's header cell: any CSS colour, such as `'#eef2ff'`, `'var(--brand-50)'` or `light-dark(…)`. | same | 4.2 | ☑ `components/ColumnColors` |
 | `cellBgColor?` | `string \| BivariantFn<[value: unknown, row: unknown], string \| null \| undefined>` |  | Background of the column's cells: one CSS colour, or a function that gets the value and the app's source row and returns a colour (null or undefined for none). Applies to data rows, not group rows or footer totals. Row hover, selected rows and selected ranges still show over it. | same | 4.2 | ☑ `components/ColumnColors` |
@@ -410,22 +410,22 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | --- | --- | --- | --- | --- |
 | `cell` | string or function returning `ReactNode`, called as a component | string or function returning `JSX.Element`; re-run through a tracked scope with a stable context (S7) | 4.1 | ☑ `contracts/cells` |
 | `header` | string or function | same rule | 4.1 | ☑ `components/GridShell` |
-| `meta.editor` as a component | `ComponentType<CellEditorProps>` | `Component<CellEditorProps>`; props are getters, never destructure | 4.8 | ☐ |
+| `meta.editor` as a component | `ComponentType<CellEditorProps>` | `Component<CellEditorProps>`; props are getters, never destructure | 4.8 | ☑ `components/EditingSolid`, `e2e/editing-solid` |
 
 ### 2.5 `CellEditorProps` (10)
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `value` | `unknown` |  | The current draft value. | same | 4.8 | ☐ |
-| `row` | `unknown` |  | The app's source row object, without edits applied. | same | 4.8 | ☐ |
-| `columnId` | `string` |  | Id of the column being edited. | same | 4.8 | ☐ |
-| `onChange` | `(value: unknown) => void` |  | Updates the draft value. | same | 4.8 | ☐ |
-| `onCommit` | `(move?: EditMove) => void` |  | Commits the current draft. `move` says where focus goes next, as Enter or Tab would. | same | 4.8 | ☐ |
-| `onCancel` | `() => void` |  | Discards the draft and closes the editor. | same | 4.8 | ☐ |
-| `error?` | `string` |  | Validation or save error to show. | same | 4.8 | ☐ |
-| `options?` | `ReadonlyArray<{ label: string; value: unknown }>` |  | `meta.editorOptions`, for select-like editors. | same | 4.8 | ☐ |
-| `ariaLabel` | `string` |  | Accessible name for the input, e.g. "Edit Price". Put it on the focusable element. | same | 4.8 | ☐ |
-| `initialText?` | `string` |  | Text that started the edit when the user typed a character; the editor should start with it. | same | 4.8 | ☐ |
+| `value` | `unknown` |  | The current draft value. | same | 4.8 | ☑ `components/EditingSolid` |
+| `row` | `unknown` |  | The app's source row object, without edits applied. | same | 4.8 | ☑ `components/EditingSolid` |
+| `columnId` | `string` |  | Id of the column being edited. | same | 4.8 | ☑ `components/EditingSolid` |
+| `onChange` | `(value: unknown) => void` |  | Updates the draft value. | same | 4.8 | ☑ `components/EditingSolid` |
+| `onCommit` | `(move?: EditMove) => void` |  | Commits the current draft. `move` says where focus goes next, as Enter or Tab would. | same | 4.8 | ☑ `components/CellEditing` |
+| `onCancel` | `() => void` |  | Discards the draft and closes the editor. | same | 4.8 | ☑ `components/EditingSolid` |
+| `error?` | `string` |  | Validation or save error to show. | same | 4.8 | ☑ `components/EditingSolid` |
+| `options?` | `ReadonlyArray<{ label: string; value: unknown }>` |  | `meta.editorOptions`, for select-like editors. | same | 4.8 | ☑ `components/EditingSolid` |
+| `ariaLabel` | `string` |  | Accessible name for the input, e.g. "Edit Price". Put it on the focusable element. | same | 4.8 | ☑ `components/EditingSolid` |
+| `initialText?` | `string` |  | Text that started the edit when the user typed a character; the editor should start with it. | same | 4.8 | ☑ `components/EditingSolid` |
 
 ### 2.6 `DataGridThemeProvider` props
 
@@ -732,12 +732,12 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 
 | Member | React type | Default | What it does (React's JSDoc) | Solid type | Phase | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `row` | `TData` |  | The app's source row object, without edits applied. | same | 4.8 | ☐ |
-| `rowId` | `string` |  | The row's id (from `getRowId`). | same | 4.8 | ☐ |
-| `columnId` | `string` |  | The edited column's id. | same | 4.8 | ☐ |
-| `oldValue` | `unknown` |  | The value before the edit. | same | 4.8 | ☐ |
-| `newValue` | `unknown` |  | The value after the edit. | same | 4.8 | ☐ |
-| `source` | `'editor' \| 'paste' \| 'clear' \| 'undo' \| 'redo' \| 'row' \| 'fill'` |  | What caused the edit. | same | 4.8 | ☐ |
+| `row` | `TData` |  | The app's source row object, without edits applied. | same | 4.8 | ☑ `components/EditingCore` |
+| `rowId` | `string` |  | The row's id (from `getRowId`). | same | 4.8 | ☑ `components/EditingCore` |
+| `columnId` | `string` |  | The edited column's id. | same | 4.8 | ☑ `components/EditingCore` |
+| `oldValue` | `unknown` |  | The value before the edit. | same | 4.8 | ☑ `components/EditingCore` |
+| `newValue` | `unknown` |  | The value after the edit. | same | 4.8 | ☑ `components/EditingCore` |
+| `source` | `'editor' \| 'paste' \| 'clear' \| 'undo' \| 'redo' \| 'row' \| 'fill'` |  | What caused the edit. | same | 4.8 | ☑ `components/EditingCore` |
 
 **`RowDropEvent`** (5, `src/types.ts`)
 
@@ -1120,15 +1120,15 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | `shortcutsTitle` | Keyboard shortcuts | 4.5 | ☑ `components/MenuTexts` |
 | `close` | Close | 4.5 | ☑ `components/MenuTexts` |
 | `shortcutLabels` | *object, 25 entries* | 4.5 | ☑ `components/MenuTexts` |
-| `edit` | Edit | 4.8 | ☐ |
-| `invalidValue` | Invalid value | 4.8 | ☐ |
-| `editCell` | *function of 1 argument* | 4.8 | ☐ |
-| `editSaving` | Saving… | 4.8 | ☐ |
-| `editSaveFailed` | Couldn't save this change | 4.8 | ☐ |
-| `editInvalid` | *function of 1 argument* | 4.8 | ☐ |
-| `pasteSkipped` | *function of 1 argument* | 4.8 | ☐ |
-| `cellsCleared` | *function of 1 argument* | 4.8 | ☐ |
-| `cellsFilled` | *function of 1 argument* | 4.8 | ☐ |
+| `edit` | Edit | 4.8 | ☑ — React doesn't show it either; type only |
+| `invalidValue` | Invalid value | 4.8 | ☑ `components/EditingSolid` |
+| `editCell` | *function of 1 argument* | 4.8 | ☑ `components/EditingSolid` |
+| `editSaving` | Saving… | 4.8 | ☑ `components/EditingSolid` |
+| `editSaveFailed` | Couldn't save this change | 4.8 | ☑ `components/EditingSolid` |
+| `editInvalid` | *function of 1 argument* | 4.8 | ☑ `components/EditingSolid` |
+| `pasteSkipped` | *function of 1 argument* | 4.8 | ☑ `components/EditingSolid` |
+| `cellsCleared` | *function of 1 argument* | 4.8 | ☑ `components/EditingSolid` |
+| `cellsFilled` | *function of 1 argument* | 4.8 | ☑ `components/EditingSolid` |
 | `rowDragHandle` | Drag to move row | 4.12 | ☐ |
 | `rowDragStart` | *function of 1 argument* | 4.12 | ☐ |
 | `rowDragOver` | *function of 3 arguments* | 4.12 | ☐ |
@@ -1244,11 +1244,11 @@ The strings live in `@gridwise/core` with the six ready-made languages (`en`, `d
 | `sidebar` | 4.5 | ☑ `components/ClassNames` |
 | `menu` | 4.5 | ☑ `components/ClassNames` |
 | `overlay` | 4.1 | ☑ `components/KeyboardNavigation` |
-| `editor` | 4.8 | ☐ |
+| `editor` | 4.8 | ☑ `components/EditingSolid` |
 | `pager` | 4.14 | ☐ |
 | `pinnedRow` | 4.13 | ☐ |
 | `rowDragHandle` | 4.12 | ☐ |
-| `fillHandle` | 4.8 | ☐ |
+| `fillHandle` | 4.8 | ☑ `components/EditingSolid` |
 
 ### 5.3 Stylesheet, classes and data attributes
 
@@ -1272,7 +1272,7 @@ Registered with `@tanstack/solid-hotkeys` 0.25.3, with the grid's own element as
 | Action | Default | Phase | Status |
 | --- | --- | --- | --- |
 | `copy` | `Mod+C` | 4.4 | ☑ `components/RowSelection` |
-| `paste` | `Mod+V` | 4.8 | ☐ |
+| `paste` | `Mod+V` | 4.8 | ☑ `components/PasteClear` |
 | `selectAll` | `Mod+A` | 4.4 | ☑ `components/RowSelection` |
 | `toggleRowSelection` | `Space` | 4.4 | ☑ `components/KeyboardNavigation` |
 | `focusSearch` | `Mod+F` | 4.5 | ☑ `components/MenuTexts` |
@@ -1287,8 +1287,8 @@ Registered with `@tanstack/solid-hotkeys` 0.25.3, with the grid's own element as
 | `export` | `Mod+E` | 4.6 | ☑ `components/ToolbarControls` |
 | `help` | `Shift+/` | 4.16 | ☐ |
 | `toggleExpand` | `Alt+Enter` | 4.9 | ☐ |
-| `clearCells` | `Delete` | 4.8 | ☐ |
-| `fillDown` | `Mod+D` | 4.8 | ☐ |
+| `clearCells` | `Delete` | 4.8 | ☑ `components/PasteClear` |
+| `fillDown` | `Mod+D` | 4.8 | ☑ `components/FillHandle` |
 
 ### 6.2 Navigation keys (18, fixed; from core's `NAVIGATION`)
 
@@ -1309,17 +1309,17 @@ Registered with `@tanstack/solid-hotkeys` 0.25.3, with the grid's own element as
 | `Mod+Home` | gridStart |  | 4.1 | ☑ `components/KeyboardNavigation` |
 | `Mod+End` | gridEnd |  | 4.1 | ☑ `components/KeyboardNavigation` |
 | `Enter` | activate |  | 4.1 | ☐ |
-| `F2` | edit |  | 4.8 | ☐ |
-| `Backspace` | editEmpty |  | 4.8 | ☐ |
-| `Escape` | escape |  | 4.8 | ☐ |
+| `F2` | edit |  | 4.8 | ☑ `components/CellEditing` |
+| `Backspace` | editEmpty |  | 4.8 | ☑ `components/CellEditing` |
+| `Escape` | escape |  | 4.8 | ☑ `components/EditingSolid` |
 
 ### 6.3 Other keys
 
 | Key | Behaviour | Phase | Status |
 | --- | --- | --- | --- |
-| Any printable character | starts an edit with that text (`initialText`) | 4.8 | ☐ |
-| `Enter`, `Shift+Enter`, `Tab`, `Shift+Tab` in an editor | commit and move down, up, next, previous | 4.8 | ☐ |
-| `Escape` in an editor | cancels | 4.8 | ☐ |
+| Any printable character | starts an edit with that text (`initialText`) | 4.8 | ☑ `components/CellEditing` |
+| `Enter`, `Shift+Enter`, `Tab`, `Shift+Tab` in an editor | commit and move down, up, next, previous | 4.8 | ☑ `components/CellEditing`, `e2e/editing` |
+| `Escape` in an editor | cancels | 4.8 | ☑ `components/CellEditing` |
 | `Enter` and `Shift+Enter` on a header | sort; add to a multi-sort. Never lifts the header | 4.2 | ☑ `components/ColumnMoveResize`, `e2e/column-drag` |
 | `F2` on a header with `columnRenaming` | starts renaming; `Enter` saves, `Escape` cancels | 4.2 | ☑ `components/ColumnRename` |
 | `Space`, arrows, `Space` or `Escape` on a header, group chip or row grip | lift, move, drop or cancel | 4.2, 4.9, 4.12 | ☐ |
@@ -1366,11 +1366,11 @@ What the user sees, and the details that are easy to lose in a port. The tests i
 | **Export options** | `columns` in your order with hidden ones, `csvDelimiter`, `csvDecimal`, `sheetName`, `exportDefaults`; "selected" after select-all on a server grid fetches every row and skips the ones `isRowSelectable` rejects | `DataGrid.tsx` | 4.6 | ☑ `components/ExportOptions`, `e2e/export-options` |
 | **Persistence** | `storage` sync or async, `storageKey`, `configVersion` with `migrate`, schema upgrades; writes debounced and flushed on unmount; a layout saved by the React grid loads unchanged; no storage on the server | `features/persistence/useGridConfig.ts` | 3 | ☐ |
 | **Views** | Built-in read-only views, save, rename, duplicate, delete in two clicks, default view after loading, "modified" mark | `features/persistence/views.ts`, `Sidebar/ViewsPanel.tsx` | 3, 4.7 | ☑ `components/ViewsPanel`, `components/SavedViews`, `e2e/views` |
-| **Undo and redo** | One timeline for edits and layout; toolbar, shortcuts and ref; search text coalesces; an edit to a row that is gone is skipped | `features/editing`, `features/persistence` | 3, 4.7 | ◐ `components/SavedViews`, `components/HeadlessHistory`; edits in 4.8 |
-| **Editing** | Text, number, select, date, checkbox and custom editors; typing starts an edit; `validate`, `valueParser`; asynchronous save with saving, saved and error states and revert; row mode saves the row at once; an editor removed from the page never commits | `features/editing` | 3, 4.8 | ☐ |
-| **Paste and clear** | Paste TSV at the range or focus, validated value by value; Delete clears; Backspace clears a range; `onCellsEdit` gets one batch | `features/editing/useCellEditing.ts` | 4.8 | ☐ |
-| **Fill handle** | Drag the corner to copy, `Mod+D` fills down, one undo step, `source: 'fill'` | `features/fill` | 4.8 | ☐ |
-| **Series fill** | `fillHandle="series"` continues evenly spaced numbers and dates: `2, 3` gives `4, 5` | `features/fill`, core's `fill` | 4.8 | ☐ |
+| **Undo and redo** | One timeline for edits and layout; toolbar, shortcuts and ref; search text coalesces; an edit to a row that is gone is skipped | `features/editing`, `features/persistence` | 3, 4.7 | ☑ `components/SavedViews`, `components/HeadlessHistory`, `components/EditUndo` |
+| **Editing** | Text, number, select, date, checkbox and custom editors; typing starts an edit; `validate`, `valueParser`; asynchronous save with saving, saved and error states and revert; row mode saves the row at once; an editor removed from the page never commits | `features/editing` | 3, 4.8 | ☑ `components/CellEditing`, `components/RowEditing`, `components/EditingSolid`, `e2e/editing` |
+| **Paste and clear** | Paste TSV at the range or focus, validated value by value; Delete clears; Backspace clears a range; `onCellsEdit` gets one batch | `features/editing/useCellEditing.ts` | 4.8 | ☑ `components/PasteClear`, `e2e/editing` |
+| **Fill handle** | Drag the corner to copy, `Mod+D` fills down, one undo step, `source: 'fill'` | `features/fill` | 4.8 | ☑ `components/FillHandle`, `e2e/fill-handle` |
+| **Series fill** | `fillHandle="series"` continues evenly spaced numbers and dates: `2, 3` gives `4, 5` | `features/fill`, core's `fill` | 4.8 | ☑ `components/FillHandle`, `e2e/fill-handle` |
 | **Row grouping** | Group panel; a header lands where it is dropped among the chips; chips move by pointer or keyboard and leave by dragging out; header menu and sidebar too; "(Blank)" group; `groupDefaultExpanded`; aggregates and footer totals (dates in `min` and `max`); off with tree data or details | `features/grouping` | 3, 4.9 | ☐ |
 | **Server grouping** | `fetchGroups` level by level and page by page, loaded when a status row appears; last level through `fetchPage` with `groupKeys`; aggregates from the server; Retry; stuck cursors detected | `features/grouping/useServerGroups.ts`, `GroupStatusRow.tsx` | 3, 4.9 | ☐ |
 | **Tree data** | Three input styles, created parents, `defaultExpanded`, `isOpenByDefault`, `excludeChildrenWhenFiltering`, `selectDescendants`, child count, `renderLabel`, `aria-level` | `features/tree` | 3, 4.10 | ☐ |
@@ -1399,7 +1399,7 @@ Same path and same name as React's, so a file can be compared with its twin at a
 | `bench/run.ts` | 84 | `bench/run.ts` | copy, tracked by the drift check | 6 | ☐ |
 | `src/DataGrid.tsx` | 1209 | `src/DataGrid.tsx` | rewrite as a Solid component | 4.1 | ◐ `components/GridShell`; the rest in 4.2–4.16 |
 | `src/components/Announcer.tsx` | 27 | `src/components/Announcer.tsx` | rewrite as a Solid component | 4.1 | ☐ |
-| `src/components/Body/Cell.tsx` | 173 | `src/components/Body/Cell.tsx` | rewrite as a Solid component | 4.1 | ◐ `components/GridShell`; editing in 4.8 |
+| `src/components/Body/Cell.tsx` | 173 | `src/components/Body/Cell.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/GridShell`, `components/CellEditing` |
 | `src/components/Body/CellErrorBoundary.tsx` | 37 | `src/components/Body/CellErrorBoundary.tsx` | rewrite as a Solid component | 4.1 | ☑ `components/DataGridBehaviour` |
 | `src/components/Body/Row.tsx` | 146 | `src/components/Body/Row.tsx` | rewrite as a Solid component | 4.1 | ◐ `components/GridShell`; detail and drag in 4.11 and 4.12 |
 | `src/components/Body/VirtualBody.tsx` | 98 | `src/components/Body/VirtualBody.tsx` | rewrite as a Solid component | 4.1 | ◐ `components/GridShell`; group and detail rows in 4.9 and 4.11 |
@@ -1430,11 +1430,11 @@ Same path and same name as React's, so a file can be compared with its twin at a
 | `src/features/detail/DetailRow.tsx` | 58 | `src/features/detail/DetailRow.tsx` | rewrite as a Solid component | 4.11 | ☐ |
 | `src/features/detail/useMasterDetail.tsx` | 116 | `src/features/detail/useMasterDetail.tsx` | rewrite as a Solid component | 4.11 | ☐ |
 | `src/features/dnd/HeaderDndContext.tsx` | 146 | `src/features/dnd/HeaderDndContext.tsx` | rewrite as a Solid component | 4.2 | ☑ `e2e/column-drag` |
-| `src/features/editing/CellEditor.tsx` | 167 | `src/features/editing/CellEditor.tsx` | rewrite as a Solid component | 4.8 | ☐ |
+| `src/features/editing/CellEditor.tsx` | 167 | `src/features/editing/CellEditor.tsx` | rewrite as a Solid component | 4.8 | ☑ `components/CellEditing`, `components/EditingSolid` |
 | `src/features/editing/editorKind.ts` | 6 | `src/features/editing/editorKind.ts` | copy, tracked by the drift check | 2 | ☑ `check:drift` |
-| `src/features/editing/useCellEditing.ts` | 798 | `src/features/editing/useCellEditing.ts` | rewrite on signals, same exports and names | 3 | ◐ `unit/createDataGrid`; React's tests in 4.8 |
+| `src/features/editing/useCellEditing.ts` | 798 | `src/features/editing/useCellEditing.ts` | rewrite on signals, same exports and names | 3 | ☑ `unit/createDataGrid`, `components/EditingCore` |
 | `src/features/export/ExportMenu.tsx` | 73 | `src/features/export/ExportMenu.tsx` | rewrite as a Solid component | 4.5 | ☑ `components/ExportOptions` |
-| `src/features/fill/useFillHandle.ts` | 116 | `src/features/fill/useFillHandle.ts` | rewrite on signals, same exports and names | 4.8 | ☐ |
+| `src/features/fill/useFillHandle.ts` | 116 | `src/features/fill/useFillHandle.ts` | rewrite on signals, same exports and names | 4.8 | ☑ `components/FillHandle` |
 | `src/features/filter/ColumnFilter.tsx` | 172 | `src/features/filter/ColumnFilter.tsx` | rewrite as a Solid component | 4.3 | ☑ `components/FilterConditions` |
 | `src/features/filter/FilterChips.tsx` | 72 | `src/features/filter/FilterChips.tsx` | rewrite as a Solid component | 4.3 | ☑ `components/Filters` |
 | `src/features/filter/GlobalSearch.tsx` | 66 | `src/features/filter/GlobalSearch.tsx` | rewrite as a Solid component | 4.5 | ☑ `components/ToolbarSidebarMenus` |
@@ -1491,22 +1491,22 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 | File | Tests | Phase | Status |
 | --- | --- | --- | --- |
 | `tests/components/ApiRenames.test.tsx` | 11 | 4.1 | ◐ the rest with their groups |
-| `tests/components/CellEditing.test.tsx` | 25 | 4.8 | ☐ |
+| `tests/components/CellEditing.test.tsx` | 25 | 4.8 | ◐ one test waits for 4.9 |
 | `tests/components/CellMenu.test.tsx` | 11 | 4.5 | ◐ one test waits for 4.9 |
 | `tests/components/ClassNames.test.tsx` | 2 | 4.3, 4.5 | ☑ |
 | `tests/components/ColumnColors.test.tsx` | 5 | 4.2 | ◐ one test waits for 4.9 |
-| `tests/components/ColumnRename.test.tsx` | 16 | 4.2 | ◐ six tests wait for 4.5, 4.6 and 4.8 |
+| `tests/components/ColumnRename.test.tsx` | 16 | 4.2 | ☑ |
 | `tests/components/DataGrid.test.tsx` | 5 | 4.1 | ☑ |
 | `tests/components/DataGridBehaviour.test.tsx` | 25 | 4.1–4.5 | ☑ |
 | `tests/components/DatePresets.test.tsx` | 7 | 4.3 | ☑ |
 | `tests/components/DatesAndSearch.test.tsx` | 7 | 4.3 | ◐ two tests wait for 4.5 and 4.9 |
-| `tests/components/EditUndo.test.tsx` | 11 | 4.8 | ☐ |
-| `tests/components/EditingCore.test.tsx` | 19 | 4.8 | ☐ |
-| `tests/components/EditingDataModes.test.tsx` | 6 | 4.8 | ☐ |
-| `tests/components/EditingReviewFixes.test.tsx` | 9 | 4.8 | ☐ |
+| `tests/components/EditUndo.test.tsx` | 11 | 4.8 | ☑ |
+| `tests/components/EditingCore.test.tsx` | 19 | 4.8 | ☑ |
+| `tests/components/EditingDataModes.test.tsx` | 6 | 4.8 | ◐ one test waits for 4.9 |
+| `tests/components/EditingReviewFixes.test.tsx` | 9 | 4.8 | ☑ |
 | `tests/components/ExportOptions.test.tsx` | 15 | 4.6 | ◐ one test waits for 4.9 |
 | `tests/components/ExternalControls.test.tsx` | 8 | 4.5 | ☑ |
-| `tests/components/FillHandle.test.tsx` | 25 | 4.8 | ☐ |
+| `tests/components/FillHandle.test.tsx` | 25 | 4.8 | ◐ one test waits for 4.14 |
 | `tests/components/FilterConditions.test.tsx` | 22 | 4.3 | ☑ |
 | `tests/components/FilterDraft.test.tsx` | 13 | 4.3 | ☑ |
 | `tests/components/FitColumns.test.tsx` | 7 | 4.2 | ☑ |
@@ -1516,11 +1516,11 @@ Counts are titles in the source. A title marked *(×n)* sits in a loop or `.each
 | `tests/components/MasterDetail.test.tsx` | 28 | 4.11 | ☐ |
 | `tests/components/NumberDateFilters.test.tsx` | 3 | 4.3 | ☑ |
 | `tests/components/Pagination.test.tsx` | 25 | 4.14 | ☐ |
-| `tests/components/PasteClear.test.tsx` | 8 | 4.8 | ☐ |
+| `tests/components/PasteClear.test.tsx` | 8 | 4.8 | ◐ one test waits for 4.9 |
 | `tests/components/PinnedRows.test.tsx` | 7 | 4.13 | ☐ |
 | `tests/components/ReactQueryAdapter.test.tsx` | 1 | 3 | ☑ (the twin is `SolidQueryAdapter.test.tsx`; the name is the only change) |
 | `tests/components/RowDrag.test.tsx` | 25 | 4.12 | ☐ |
-| `tests/components/RowEditing.test.tsx` | 11 | 4.8 | ☐ |
+| `tests/components/RowEditing.test.tsx` | 11 | 4.8 | ☑ |
 | `tests/components/RowGrouping.test.tsx` | 26 | 4.9 | ☐ |
 | `tests/components/SelectionSummary.test.tsx` | 9 | 4.4 | ◐ one test waits for 4.14 |
 | `tests/components/ServerGrouping.test.tsx` | 36 | 4.9 | ☐ |
@@ -2385,10 +2385,10 @@ Run in `mcr.microsoft.com/playwright:v1.65.2-noble` against the built docs site.
 | `e2e/column-colors.spec.ts` | 2 | 4.2 | ☑ |
 | `e2e/column-renaming.spec.ts` | 3 | 4.2 | ☑ |
 | `e2e/date-presets.spec.ts` | 1 | 4.3 | ☑ |
-| `e2e/editing.spec.ts` | 5 | 4.8 | ☐ |
+| `e2e/editing.spec.ts` | 5 | 4.8 | ☑ |
 | `e2e/export-options.spec.ts` | 2 | 4.6 | ☑ |
 | `e2e/external-controls.spec.ts` | 3 | 4.5 | ☑ |
-| `e2e/fill-handle.spec.ts` | 3 | 4.8 | ☐ |
+| `e2e/fill-handle.spec.ts` | 3 | 4.8 | ☑ |
 | `e2e/filter-conditions.spec.ts` | 1 | 4.3 | ☑ |
 | `e2e/fit-columns.spec.ts` | 1 | 4.2 | ☑ |
 | `e2e/fit-scrollbars.spec.ts` | 3 | 4.2 | ☑ |

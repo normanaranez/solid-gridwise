@@ -14,19 +14,6 @@
     "tests/components/ReactQueryAdapter.test.tsx": "tests/components/SolidQueryAdapter.test.tsx"
   },
   "waiting": {
-    "4.8": [
-      "tests/components/CellEditing.test.tsx",
-      "tests/components/EditUndo.test.tsx",
-      "tests/components/EditingCore.test.tsx",
-      "tests/components/EditingDataModes.test.tsx",
-      "tests/components/EditingReviewFixes.test.tsx",
-      "tests/components/FillHandle.test.tsx",
-      "tests/components/PasteClear.test.tsx",
-      "tests/components/RowEditing.test.tsx",
-      "e2e/editing.spec.ts",
-      "e2e/fill-handle.spec.ts",
-      "tests/components/ColumnRename.test.tsx > renaming a column > F2 on a header does not open the editor of the cell focused before"
-    ],
     "4.9": [
       "tests/components/RowGrouping.test.tsx",
       "tests/components/ServerGrouping.test.tsx",
@@ -34,7 +21,10 @@
       "tests/components/ColumnColors.test.tsx > column colours > group rows and footer totals are not coloured",
       "tests/components/DatesAndSearch.test.tsx > min and max of dates > group rows show the earliest and latest date, from Dates and ISO strings",
       "tests/components/CellMenu.test.tsx > cell context menu > a group row menu has no Filter by value",
-      "tests/components/ExportOptions.test.tsx > exporting the selected rows after selecting all across pages > writes the loaded rows of a grouped server grid"
+      "tests/components/ExportOptions.test.tsx > exporting the selected rows after selecting all across pages > writes the loaded rows of a grouped server grid",
+      "tests/components/CellEditing.test.tsx > cell editing > Enter on a group row still toggles the group",
+      "tests/components/EditingDataModes.test.tsx > editing across data modes > editing the grouped-by column moves the row to its new group and focus follows it",
+      "tests/components/PasteClear.test.tsx > paste > paste skips group rows and never writes into collapsed groups"
     ],
     "4.10": [
       "tests/components/TreeData.test.tsx",
@@ -57,7 +47,8 @@
       "tests/components/InfiniteCursor.test.tsx",
       "tests/components/Pagination.test.tsx",
       "e2e/pagination.spec.ts",
-      "tests/components/SelectionSummary.test.tsx > selection summary > counts the rows of the current page"
+      "tests/components/SelectionSummary.test.tsx > selection summary > counts the rows of the current page",
+      "tests/components/FillHandle.test.tsx > fill handle > Mod+D on the first row of a page does not copy from the page before"
     ],
     "4.15": [
       "tests/components/Locales.test.tsx",

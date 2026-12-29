@@ -23,8 +23,8 @@ React decides **what** the grid does. An entry here says **how** Solid does it, 
 | [S13](#s13) | Hotkeys on 0.25.3 with contract tests | Proven: `contracts/hotkeys` |
 | [S14](#s14) | Pacer flushes the config save on unmount | Proven: `contracts/pacer` |
 | [S15](#s15) | Virtualizer wrapper | Proven: `contracts/virtualizer`, `e2e/spikes/table` |
-| [S16](#s16) | Snapshots where React sees the last render; focus survives a move | Read; focus proven: `e2e/column-drag` |
-| [S17](#s17) | Controlled inputs are written back | Proven: `components/Filters`; cell editors in 4.8 |
+| [S16](#s16) | Snapshots where React sees the last render; focus survives a move | Proven: `e2e/column-drag`, `e2e/editing-solid`, `components/EditingSolid` |
+| [S17](#s17) | Controlled inputs are written back | Proven: `components/Filters`, `components/EditingSolid` |
 | [S18](#s18) | Server rendering and hydration | Proven: `ssr/render`, `e2e/spikes/hydration` |
 | [S19](#s19) | One error boundary per cell | Proven: `contracts/boundary` |
 | [S20](#s20) | Docs: Vite, Solid Router, MDX | Proven: `e2e/docs-shell`; prerender in Phase 5 |
@@ -37,6 +37,7 @@ React decides **what** the grid does. An entry here says **how** Solid does it, 
 | [S27](#s27) | First release version | Open until Phase 6 |
 | [S28](#s28) | Internal hooks take live option objects; actions batch | Proven: `unit/createDataGrid` |
 | [S29](#s29) | The Solid Query adapter never suspends and never fetches on the server | Proven: `components/SolidQueryAdapter`, `ssr/ssr`; hydration in Phase 5 |
+| [S30](#s30) | Shortcuts with Shift and a symbol are registered twice | Proven: `components/HotkeySymbols` |
 
 ## Public API
 
@@ -168,9 +169,9 @@ Solid's `onClick`, `onKeyDown` and `onPointerDown` are handled at the document, 
 <a id="s16"></a>
 ### S16. "Last render" values
 
-React's handlers see the values of the last render. Solid reads are live, so a handler that writes and then reads gets the new value. One place is certain: where focus moves after an edit commits. Vue read the rows live there, and focus jumped to the first row because the edited row had already been filtered out. That handler takes a snapshot first. Each port of a React handler that writes and then reads is checked for the same problem. Actions run in `untrack`.
+React's handlers see the values of the last render. Solid reads are live, so a handler that writes and then reads gets the new value. One place is certain: where focus moves after an edit commits. Vue read the rows live there, and focus jumped to the first row because the edited row had already been filtered out. That handler finds its target before the edit is applied and moves focus after it. A fill selects its block from the rows as they were, too. Each port of a React handler that writes and then reads is checked for the same problem. Actions run in `untrack`.
 
-An editor removed from the page fires `focusout`. It must not commit.
+An editor that is removed from the page, or moved with its row or column, fires `focusout` too. That isn't the user leaving it, so it doesn't commit.
 
 Moving an element in the page takes its focus away. React puts it back after every render; Solid doesn't. The grid notes the focused element before rows or columns are reordered and focuses it again after.
 
@@ -250,7 +251,7 @@ Vite, `@solidjs/router` 1.0.3 and MDX through `@mdx-js/rollup` with JSX kept, co
 <a id="s26"></a>
 ### S26. Size budgets
 
-React's rule: measure, round up to a whole kB, add 1 kB. React's own budgets are 134 kB, 48 kB and 4.5 kB. Set in Phase 6, with a temporary budget by the same rule until then. Each phase raises it with what it adds. After group 4.7: 146 kB (144.48 measured), 48 kB and 4.5 kB. The Excel writer is not in them: it loads on the first export, and `test:pack` checks that.
+React's rule: measure, round up to a whole kB, add 1 kB. React's own budgets are 134 kB, 48 kB and 4.5 kB. Set in Phase 6, with a temporary budget by the same rule until then. Each phase raises it with what it adds. After group 4.8: 149 kB (147.47 measured), 48 kB and 4.5 kB. The Excel writer is not in them: it loads on the first export, and `test:pack` checks that.
 
 <a id="s27"></a>
 ### S27. First release version
@@ -278,6 +279,13 @@ A controlled grid (`config` prop) keeps a change that the app hasn't passed back
 - Solid Query fetches while rendering on the server, React Query doesn't. The query is off there and reports loading, like the grid's own `fetchPage`.
 
 **Difference:** Solid Query turns structural sharing off, so a refetch always gives new row objects, also for rows that didn't change. Keyed rows (S6) keep their DOM.
+
+<a id="s30"></a>
+### S30. Shortcuts with Shift and a symbol
+
+The hotkeys core for Solid 1 (0.33.1) finds `Shift+/` by the key's place on a US keyboard. React's (0.47.0) goes by the symbol typed. On a German or Spanish keyboard `?` did nothing, and `_` opened the shortcuts. `features/hotkeys/shiftedSymbol.ts` registers such a shortcut under both spellings, each for its own keys.
+
+Compared with React's core over US, German, French, Spanish and Russian layouts, on Linux and macOS: every default shortcut now matches the same keys. **Differences left:** an app's own shortcut with Alt, Shift and a symbol, and `Shift+=` on a German dead key. Remove the file when a hotkeys release with the newer core supports Solid 1.
 
 ## Keeping parity
 

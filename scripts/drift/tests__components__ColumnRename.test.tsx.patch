@@ -26,19 +26,3 @@
    return { ref, onConfigChange, ...utils };
  }
  const header = (id: string) => document.querySelector<HTMLElement>(`[role="columnheader"][data-col-id="${id}"]`)!;
-@@ -84,15 +85,6 @@ describe('renaming a column', () => {
-     expect(onConfigChange).not.toHaveBeenCalled();
-   });
- 
--  test('F2 on a header does not open the editor of the cell focused before', () => {
--    renderGrid();
--    const cell = document.querySelector<HTMLElement>('[data-row-id="a"] [role="gridcell"][data-col-id="name"]')!;
--    fireEvent.mouseDown(cell);
--    fireEvent.mouseUp(cell);
--    expect(startRename('email')).toHaveAccessibleName('New name for Email');
--    expect(screen.queryByRole('textbox', { name: 'Edit Name' })).toBeNull();
--  });
--
-   test('leaving the text box saves', () => {
-     renderGrid();
-     const box = startRename('email');

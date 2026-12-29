@@ -2,6 +2,7 @@ import { createContext, useContext } from 'solid-js';
 import type { RowData } from '@tanstack/solid-table';
 import type { Virtualizer } from '@tanstack/solid-virtual';
 import type { DataGridInstance } from '../core/useDataGrid';
+import type { FillUi } from '../features/fill/useFillHandle';
 import type { CellMenuTarget } from '../features/menu/CellMenu';
 import type { ClassNameSlot, DataGridProps, ExportOptions } from '../types';
 import type { ColumnLayout } from './layout';
@@ -36,6 +37,12 @@ export interface GridUiContextValue<TData extends RowData = RowData> {
   isRtl: boolean;
   /** Focuses a grid cell (e.g. after an editor closes). */
   focusCell: (rowId: string, columnId: string) => void;
+  /** Row mode: moves to the next or previous editor of the row. */
+  moveRowEditor: (rowId: string, columnId: string, move: 'next' | 'previous') => void;
+  /** The fill handle. */
+  fill: FillUi;
+  /** Whether rows or columns are being moved in the page right now: a blur then isn't the user leaving (S16). */
+  isMoving: () => boolean;
   /** Sizes columns to their content; every column without ids. */
   autosize: (columnIds?: string[]) => void;
   sizeColumnsToFit: () => void;
