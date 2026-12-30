@@ -6,7 +6,7 @@ How to work in this repo. Read it at the start of every session.
 
 `@gridwise/solid`: the SolidJS port of `@gridwise/react`, an AG Grid-style data grid on TanStack Table v9, TanStack Virtual, dnd-kit and Tailwind v4, with full feature parity. A pnpm monorepo, built and run like its siblings.
 
-**State:** the grid is complete (Phases 1–4): every prop, ref member and shortcut works as in React 4.15. The docs site and the README are done (Phase 5). Phase 6 is done, and 0.1.0 is the first npm release. Phase 7, adding Solid to the sibling repos, comes next. What is marked † doesn't exist yet.
+**State:** complete and public. Every prop, ref member and shortcut works as in React 4.15. 0.1.0 is on npm since 2026-12-30, the docs site is live, and the sibling repos list Solid. Every push to `master` that touches the docs or the package deploys the docs site.
 
 | Path | What |
 | --- | --- |
@@ -45,7 +45,7 @@ The product is **GridWise**, the package `@gridwise/solid`, the component `<Data
 6. **Tick a parity row only when a test covers it,** and name the test. Every deliberate difference gets an entry in `DECISIONS.md`.
 7. **Official Solid libraries only:** `@tanstack/solid-*` and `@dnd-kit/solid`, at the versions in `DECISIONS.md`. Read the installed `.d.ts` before use, not memory. Close a gap with a thin wrapper. If that can't match React, stop and tell the user. Never swap the library.
 8. **Framework-free logic belongs in `@gridwise/core`.** Never copy its source or write a second version of something it exports. If shared logic has to change, change core first, following its `CLAUDE.md`; all grids must pass against the change before core is released. Never commit a `file:` or `link:` dependency.
-9. **Sibling repos are read-only** until Phase 7, except core under rule 8.
+9. **Sibling repos are read-only** unless the user asks for a change there, except core under rule 8.
 10. **No Claude attribution** in commits or PRs: no `Co-Authored-By: Claude`, no "Generated with Claude Code".
 11. **Secrets:** never ask for, read or store an npm token or any other. The user adds `NPM_TOKEN`. If a push fails on authentication, say so.
 12. **Never force-push.** Never push to `master`; everything goes through a PR.
@@ -53,13 +53,11 @@ The product is **GridWise**, the package `@gridwise/solid`, the component `<Data
 
 ## What needs the user's yes
 
-- Merging the Phase 0 PR.
 - Any npm publish, which includes merging a Version Packages PR.
-- Merging the PR that adds `docs.yml`: it makes the docs site public.
-- Merging the Phase 7 PRs in the sibling repos.
+- Merging a PR in a sibling repo.
 - Any public API that differs from React's beyond the brief.
 
-Allowed without asking, once Phase 0 is approved: commit, push, open the PR and squash-merge each finished phase or feature group, then start the next. Solid-side design questions are yours to decide; record them in `DECISIONS.md` and tell the user.
+Allowed without asking: commit, push, open the PR and squash-merge each finished phase or feature group, then start the next. Solid-side design questions are yours to decide; record them in `DECISIONS.md` and tell the user.
 
 ## Branches and releases
 
