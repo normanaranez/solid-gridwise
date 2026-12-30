@@ -83,15 +83,14 @@ describe('the theme provider', () => {
     expectTheme(themes.chakra, 'light', 'standard');
   });
 
-  // As in React 4.15: a layout always has a density, so the provider's is never used (DECISIONS S24).
-  it('the density comes from the layout, not from the provider', () => {
+  it('the provider\'s density sets the sizes a grid starts with, until the layout says otherwise', () => {
     const ref: { current: DataGridRef<Person> | null } = { current: null };
     render(() => (
       <DataGridThemeProvider theme={themes.material} density="compact">
         <DataGrid<Person> ref={(api) => (ref.current = api)} columns={flatColumns} data={data} getRowId={(r) => r.id} />
       </DataGridThemeProvider>
     ));
-    expectTheme(themes.material, 'light', 'standard');
+    expectTheme(themes.material, 'light', 'compact');
     ref.current!.setConfig({ density: 'comfortable' });
     expectTheme(themes.material, 'light', 'comfortable');
   });

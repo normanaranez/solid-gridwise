@@ -7,7 +7,7 @@ it('the headless entry exports these names', () => {
     [
       'CONFIG_VERSION', 'TREE_COLUMN_ID', 'ar', 'configsEqual', 'countSelected', 'createDataGrid', 'de', 'en', 'es', 'fr', 'isRowSelected', 'ja', 'localStorageAdapter',
       'matchDate', 'matchFilter', 'matchGlobal', 'matchNumber', 'matchSet', 'matchText', 'memoryStorageAdapter', 'noopStorageAdapter',
-      'normalizeFilter', 'parseTsv', 'selectAllAcrossPages', 'sessionStorageAdapter', 'setRowsSelected', 'toCsv', 'toTsv', 'toggleRow',
+      'isColumnFilterValue', 'isFilterEmpty', 'toDayKey', 'toText', 'normalizeFilter', 'parseTsv', 'selectAllAcrossPages', 'sessionStorageAdapter', 'setRowsSelected', 'toCsv', 'toTsv', 'toggleRow',
     ].sort(),
   );
 });

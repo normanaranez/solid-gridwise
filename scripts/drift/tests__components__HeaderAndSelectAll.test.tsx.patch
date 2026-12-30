@@ -1,0 +1,42 @@
+@@ -1,4 +1,5 @@
+-import { fireEvent, render, screen } from '@testing-library/react';
++import { fireEvent, render, screen } from '@solidjs/testing-library';
++import { beforeAll, expect, test } from 'vitest';
+ import { DataGrid, type DataGridProps, type GridColumnDef } from '../../src';
+ 
+ interface Item {
+@@ -12,9 +13,24 @@ const items: Item[] = [
+ ];
+ const columns: GridColumnDef<Item>[] = [{ accessorKey: 'name', header: 'Name' }];
+ const renderGrid = (props: Partial<DataGridProps<Item>> = {}) =>
+-  render(<DataGrid<Item> columns={columns} data={items} getRowId={(r) => r.id} height={400} selectionMode="multiple" {...props} />);
++  render(() => <DataGrid<Item> columns={columns} data={items} getRowId={(r) => r.id} height={400} selectionMode="multiple" {...props} />);
+ const row = (id: string) => document.querySelector(`[data-row-id="${id}"]`)!;
+ 
++// jsdom lacks what dnd-kit reads when Space lifts the column.
++beforeAll(() => {
++  document.getAnimations ??= () => [];
++  Element.prototype.getAnimations ??= () => [];
++  globalThis.IntersectionObserver ??= class {
++    observe() {}
++    unobserve() {}
++    disconnect() {}
++    takeRecords() {
++      return [];
++    }
++  } as unknown as typeof IntersectionObserver;
++  document.elementFromPoint ??= () => null;
++});
++
+ test('Space on a focused header leaves the selection alone; on a cell it still toggles the row', () => {
+   renderGrid();
+   const cell = row('b').querySelector('[data-col-id="name"]')!;
+@@ -38,7 +54,7 @@ test('the select-all box stays mixed when some rows can’t be selected', () =>
+   fireEvent.click(all);
+   expect(row('a')).toHaveAttribute('aria-selected', 'true');
+   expect(all.indeterminate).toBe(true);
+-  // Nothing changes, so nothing renders again: the browser alone would clear the mark.
++  // Nothing changes, so nothing is updated: the browser alone would clear the mark.
+   fireEvent.click(all);
+   expect(all.indeterminate).toBe(true);
+   expect(all.checked).toBe(false);

@@ -1,6 +1,6 @@
 # solid-gridwise: decisions
 
-Every dependency choice, every design decision, and every deliberate difference from `@gridwise/react` 4.15.0 (commit `460aa07`).
+Every dependency choice, every design decision, and every deliberate difference from `@gridwise/react` 4.15.0 with its fixes of 2026-12-30 (commit `cb26130`).
 
 React decides **what** the grid does. An entry here says **how** Solid does it, or why something differs. "Difference" lines say what an app can notice.
 
@@ -71,15 +71,9 @@ In Solid a prop such as `emptyState={<Empty />}` is a getter that creates new DO
 <a id="s24"></a>
 ### S24. React's oddities are kept
 
-`./headless` exports `isColumnFilterValue`, `isFilterEmpty`, `toDayKey` and `toText` with `export type`, so they are functions an app can name but not call. It looks like a mistake in React. The port copies it, because the brief says React wins and a fix belongs in React first. Reported to the owner in the Phase 0 PR.
-
-In the `default` theme, muted text on a hovered row has a contrast of 4.34:1 (`#64748b` on `#f1f5f9`); WCAG AA asks 4.5:1. The theme comes from `@gridwise/core`, so every grid has it. React's docs don't show it, because their own theme covers it. Reported to the owner.
+Five oddities found during the port were fixed in React and core on 2026-12-30 (React #99, core 0.10.1), and the port follows: the headless filter helpers, the provider's `density`, Space on a focused header, the "select all" box's mixed mark, and the contrast of muted text. React's README now passes `gridProps` too.
 
 On a server grid, a click in an open set filter asks for new rows. The row count changes on the way, so the filter loads its list again, and the clicked checkbox is replaced and loses focus. React's docs site does the same; compared side by side on 2026-12-29.
-
-`density` on `DataGridThemeProvider` does nothing. A grid's layout always has a density (`'standard'` unless `initialConfig`, a saved layout or the user says otherwise), and the layout comes first. React's README shows the prop, so it looks like a mistake there. The port behaves the same, and `components/ThemesSolid` pins it. Our README leaves `density` out of that example.
-
-React's README passes only `dataSource` from the query adapter. Sorting and filtering then don't ask the server for new rows; `gridProps` is needed too. Our README and docs example pass both.
 
 ## Dependencies
 
@@ -192,7 +186,7 @@ React puts an input's old text or checkbox state back when the app doesn't accep
 
 `ControlledInput` writes to a text, number or date box only when the box says something else. A half-typed number or date reads as empty, and writing to it would erase it.
 
-A checkbox gets its mixed mark back after a click too. The browser clears it, and React leaves it cleared: with rows that can't be selected, React's "select all" box looks empty while hundreds of rows are selected. Here it stays mixed, as in Svelte.
+A checkbox gets its mixed mark back after a click too. The browser clears it, and a click that changes nothing (rows that can't be selected) updates nothing either. React does the same since its #99.
 
 <a id="s19"></a>
 ### S19. Cell errors
@@ -214,8 +208,6 @@ Solid wraps a thrown value that isn't an `Error` in one, with the original as it
 - The provider gets a manager made once. Left to itself it makes a new one when a prop changes, and the headers would keep the old one.
 
 **Difference:** neighbouring headers don't slide aside during a drag. The drop place is marked instead. Vue and Svelte do the same.
-
-**Difference:** Space on a focused header only lifts the column. In React the same key press also selects or deselects the row that was focused last, which looks like an oversight. Found by the Phase 6 audit; reported to the owner.
 
 **What a dragged column is measured by.** The nearest centre among the siblings, from the centre of the small title under the pointer, as React does. dnd-kit's own `closestCenter` prefers whatever the pointer is over and uses the whole dragged item, so beside a taller or wider sibling a column changed places up to 45 px sooner or later. Compared with React's docs in steps of 15 to 80 px, in the sidebar and the header.
 

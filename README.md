@@ -252,7 +252,7 @@ import { DataGrid, DataGridThemeProvider, materialTheme } from '@gridwise/solid'
 />
 
 // Every grid below the provider (a grid's own `theme` prop wins)
-<DataGridThemeProvider theme={materialTheme} colorMode="light">
+<DataGridThemeProvider theme={materialTheme} colorMode="light" density="compact">
   <App />
 </DataGridThemeProvider>
 ```

@@ -27,7 +27,7 @@ How to work in this repo. Read it at the start of every session.
 
 | Sibling | Use |
 | --- | --- |
-| `../react-gridwise` | **What** the grid does, at commit `460aa07` (4.15.0). Read it with `git show 460aa07:<path>`; its working tree may be newer |
+| `../react-gridwise` | **What** the grid does, at commit `cb26130` (4.15.0 plus its fixes of 2026-12-30). Read it with `git show cb26130:<path>`; its working tree may be newer |
 | `../core-gridwise` | `@gridwise/core`: the framework-free logic all grids share |
 | `../svelte-gridwise` | **How** to port to fine-grained reactivity |
 | `../vue-gridwise` | Repo tooling, workflows, docs site, the newer dnd-kit API |
@@ -176,3 +176,4 @@ Dated, one or two lines each. Add one when a test failed for a reason you didn't
 - 2026-12-30: never put a loop over many pages in one browser test. CI has two slow workers and 30 s per test; write one test per page.
 - 2026-12-30: `solid-hotkeys` runs shortcuts after Solid's delegated handlers, so `stopPropagation` in an `onKeyDown` keeps a key from them, as in React. The header's buttons lacked it, and shortcuts ran from them. When porting, list every `stopPropagation` in the React file.
 - 2026-12-30: `table.getFocusedCell()` is null as soon as the row has left the rows. Note the cell before a change that may clear them.
+- 2026-12-30: After a dependency upgrade, Vitest can keep using the old version: its transform cache (`node_modules/.vitest-cache`) stores resolved paths, so `@gridwise/core` was loaded twice and tests on symbols, `SCHEMA` and warnings failed. Run `pnpm exec vitest --clearCache` in `packages/datagrid` after changing a version.

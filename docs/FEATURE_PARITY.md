@@ -1,6 +1,6 @@
 # solid-gridwise: feature parity inventory
 
-Everything `@gridwise/react` **4.15.0** has at commit **`460aa07`**, and where it goes in `@gridwise/solid`. React's source at that commit decides every row.
+Everything `@gridwise/react` **4.15.0** has, with its fixes of 2026-12-30, at commit **`cb26130`**, and where it goes in `@gridwise/solid`. React's source at that commit decides every row.
 
 The tables were generated from the pinned source on 2026-12-29: exports, members, types, defaults and descriptions with the TypeScript compiler, tests from the test files, pages from `nav.ts`. The behaviours in §7 were written by hand from the code.
 
@@ -184,12 +184,12 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | `matchGlobal` | value | `@gridwise/core` | 2 | ☑ `unit/entryExports` |
 | `normalizeFilter` | value | `@gridwise/core` | 2 | ☑ `unit/entryExports` |
 | `DateFilterOp` | type | `@gridwise/core` | 2 | ☑ `types/exports` |
-| `isColumnFilterValue` | type-only export of a function (kept as React has it, S24) | `@gridwise/core` | 2 | ☑ `types/exports` |
-| `isFilterEmpty` | type-only export of a function (kept as React has it, S24) | `@gridwise/core` | 2 | ☑ `types/exports` |
+| `isColumnFilterValue` | function | `@gridwise/core` | 2 | ☑ `types/exports` |
+| `isFilterEmpty` | function | `@gridwise/core` | 2 | ☑ `types/exports` |
 | `NumberFilterOp` | type | `@gridwise/core` | 2 | ☑ `types/exports` |
 | `TextFilterOp` | type | `@gridwise/core` | 2 | ☑ `types/exports` |
-| `toDayKey` | type-only export of a function (kept as React has it, S24) | `@gridwise/core` | 2 | ☑ `types/exports` |
-| `toText` | type-only export of a function (kept as React has it, S24) | `@gridwise/core` | 2 | ☑ `types/exports` |
+| `toDayKey` | function | `@gridwise/core` | 2 | ☑ `types/exports` |
+| `toText` | function | `@gridwise/core` | 2 | ☑ `types/exports` |
 | `isRowSelected` | value | `@gridwise/core` | 2 | ☑ `unit/entryExports` |
 | `toggleRow` | value | `@gridwise/core` | 2 | ☑ `unit/entryExports` |
 | `setRowsSelected` | value | `@gridwise/core` | 2 | ☑ `unit/entryExports` |
@@ -433,7 +433,7 @@ Types (93). Names and shapes stay React's; only `ReactNode` → `JSX.Element`, `
 | --- | --- | --- | --- |
 | `theme` | same | 4.15 | ☑ `components/GridShell` |
 | `colorMode` | same | 4.15 | ☑ `components/GridShell` |
-| `density` | same | 4.15 | ☑ `components/ThemesSolid`: never used, as in React (S24) |
+| `density` | same: the density a grid starts with | 4.15 | ☑ `components/ProviderDensity`, `components/ThemesSolid` |
 | `children` | `JSX.Element` | 4.15 | ☑ `components/ThemesSolid` |
 
 ---

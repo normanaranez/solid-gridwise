@@ -105,7 +105,7 @@
     "@dnd-kit/abstract": "0.5.4",
     "@dnd-kit/dom": "0.5.4",
     "@dnd-kit/solid": "0.5.4",
-    "@gridwise/core": "^0.10.0",
+    "@gridwise/core": "^0.10.1",
     "@tanstack/solid-hotkeys": "0.25.3",
     "@tanstack/solid-pacer": "^0.25.0",
     "@tanstack/solid-table": "^9.3.8",
