@@ -1,5 +1,5 @@
 {
-  "react": "460aa07",
+  "react": "cb26130",
   "substitutions": [
     [
       "useDataGrid",
@@ -10,7 +10,7 @@
       "createGridInfiniteQuery"
     ],
     [
-      "getting started points Vue, Angular and Svelte users to their docs",
+      "getting started points Vue, Angular, Svelte and Solid users to their docs",
       "getting started points React, Vue, Angular and Svelte users to their docs"
     ]
   ],

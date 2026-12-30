@@ -317,8 +317,8 @@ importers:
         specifier: 0.5.4
         version: 0.5.4(solid-js@1.9.21)
       '@gridwise/core':
-        specifier: ^0.10.0
-        version: 0.10.0(bare-buffer@3.7.4)
+        specifier: ^0.10.1
+        version: 0.10.1(bare-buffer@3.7.4)
       '@tanstack/solid-hotkeys':
         specifier: 0.25.3
         version: 0.25.3(solid-js@1.9.21)
@@ -748,8 +748,8 @@ packages:
   '@fontsource-variable/plus-jakarta-sans@5.3.1':
     resolution: {integrity: sha512-gAU0yNCltN+rvUKNdc5KkVfI8fli4yNd9LFvxQd+EQ7qArbV9CmcfrrDQMZvKYQat6XDqpQSOVZr0OKOJopqEg==}
 
-  '@gridwise/core@0.10.0':
-    resolution: {integrity: sha512-C10R/x5hgiKQxgTf+HAEQm8lWPck5hDAFoEqzeGhw8URa3LwlTSMnWadaXOhkwXsvKVkvD/P8w/Qs6wLhOCSqQ==}
+  '@gridwise/core@0.10.1':
+    resolution: {integrity: sha512-oLbweCsxVdz1wEQo/jeWhJUT9+OHd1Db5NoKnuM8zFxtFJTMw7biO0j2DLvkuepZkYfoT7fwBHdoUsvDCK2kSA==}
 
   '@isaacs/nonrecursive-glob-match@1.1.13':
     resolution: {integrity: sha512-ap2HdFYRGVOtvlEWco4U6rroKG8eFIjVCZPggbCBzctGQ/b/U6AFpfYiQazEkpo7aHxf6e7rJjjuRttbcgCylQ==}
@@ -3330,7 +3330,7 @@ snapshots:
 
   '@fontsource-variable/plus-jakarta-sans@5.3.1': {}
 
-  '@gridwise/core@0.10.0(bare-buffer@3.7.4)':
+  '@gridwise/core@0.10.1(bare-buffer@3.7.4)':
     dependencies:
       write-excel-file: 4.1.23(bare-buffer@3.7.4)
     transitivePeerDependencies:

@@ -1,5 +1,5 @@
 {
-  "react": "460aa07",
+  "react": "cb26130",
   "markup": "scripts/react-markup.json",
   "substitutions": [
     [
@@ -78,7 +78,9 @@
     "tests/components/PinnedRows.test.tsx": "patch",
     "tests/components/Pagination.test.tsx": "patch",
     "tests/components/InfiniteCursor.test.tsx": "patch",
-    "tests/components/Locales.test.tsx": "patch"
+    "tests/components/Locales.test.tsx": "patch",
+    "tests/components/HeaderAndSelectAll.test.tsx": "patch",
+    "tests/components/ProviderDensity.test.tsx": "patch"
   },
   "exempt": {
     "src/DataGrid.tsx": "A React component, rewritten with signals; its classes and attributes are compared once every group is in.",

@@ -1,0 +1,38 @@
+@@ -1,5 +1,5 @@
+-import { createRef } from 'react';
+-import { act, render } from '@testing-library/react';
++import { render } from '@solidjs/testing-library';
++import { describe, expect, it } from 'vitest';
+ import { DataGrid, DataGridThemeProvider, type DataGridProps, type DataGridRef, type GridColumnDef } from '../../src';
+ 
+ interface Item {
+@@ -8,12 +8,12 @@ interface Item {
+ }
+ const columns: GridColumnDef<Item>[] = [{ accessorKey: 'name', header: 'Name' }];
+ function renderGrid(props: Partial<DataGridProps<Item>> = {}) {
+-  const ref = createRef<DataGridRef<Item>>();
+-  render(
++  const ref: { current: DataGridRef<Item> | null } = { current: null };
++  render(() => (
+     <DataGridThemeProvider density="compact">
+-      <DataGrid<Item> ref={ref} columns={columns} data={[{ id: 'a', name: 'Ada' }]} getRowId={(r) => r.id} height={300} {...props} />
+-    </DataGridThemeProvider>,
+-  );
++      <DataGrid<Item> ref={(api) => (ref.current = api)} columns={columns} data={[{ id: 'a', name: 'Ada' }]} getRowId={(r) => r.id} height={300} {...props} />
++    </DataGridThemeProvider>
++  ));
+   return ref;
+ }
+ const shown = () => document.querySelector('[data-dg-density]')!.getAttribute('data-dg-density');
+@@ -38,9 +38,9 @@ describe('density on DataGridThemeProvider', () => {
+ 
+   it('gives way to the user’s choice, and is what resetting goes back to', () => {
+     const ref = renderGrid();
+-    act(() => ref.current!.setConfig({ density: 'standard' }));
++    ref.current!.setConfig({ density: 'standard' });
+     expect(shown()).toBe('standard');
+-    act(() => ref.current!.resetConfig());
++    ref.current!.resetConfig();
+     expect(shown()).toBe('compact');
+   });
+ });

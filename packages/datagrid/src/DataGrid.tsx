@@ -134,7 +134,13 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
     ...(hasPanels() ? [createExpandColumn<TData>()] : []),
     ...(checkboxSelection() ? [createSelectionColumn<TData>()] : []),
   ]);
+  const themeCtx = useThemeContext();
+  // The provider's density is what a grid starts with; its own `initialConfig`, a saved layout and the user come first.
+  const initialConfig = createMemo(() => (themeCtx.density ? { density: themeCtx.density, ...props.initialConfig } : props.initialConfig));
   const options = mergeProps(props, {
+    get initialConfig() {
+      return initialConfig();
+    },
     get systemColumns() {
       return systemColumns();
     },
@@ -166,10 +172,9 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
 
   /* -------------------------------- theme -------------------------------- */
 
-  const themeCtx = useThemeContext();
   const theme = createMemo(() => resolveTheme(props.theme ?? themeCtx.theme, defaultTheme));
   const colorMode = () => props.colorMode ?? themeCtx.colorMode ?? 'light';
-  const density = createMemo(() => grid.config.density ?? themeCtx.density ?? 'standard');
+  const density = () => grid.config.density;
   const cssVars = createMemo(() => themeToCssVars(theme(), colorMode(), density()));
   const rowHeight = createMemo(() => props.rowHeight ?? theme().density[density()].rowHeight);
   const headerHeight = createMemo(() => theme().density[density()].headerHeight);
