@@ -92,4 +92,6 @@ All e2e, axe and visual suites; budgets from measurement; benchmark; repro templ
 
 ## Phase 7: join the family
 
+Done on 2026-12-30: react #98, vue #58, svelte #68, angular #51, core #8.
+
 After the first npm release. One PR per repo, following that repo's `CLAUDE.md` and tests: react, vue, svelte and angular get Solid in the framework switcher; core gets Solid in `grids.yml`, its README and its `CLAUDE.md`.
