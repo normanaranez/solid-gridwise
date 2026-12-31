@@ -1101,8 +1101,9 @@ export function DataGrid<TData extends RowData>(props: DataGridProps<TData> & { 
       rows().every((r) => grid.selection.isSelected(r.id)),
   );
   const isInitialLoading = createMemo(() => data().status === 'loading' && rows().length === 0);
+  // Client rows are all here, so count the ones left by search and filters: there `totalCount` is every row.
   const dataRowCount = () =>
-    grid.pagination?.rowCount ?? (grid.tree || grid.serverGroups ? rows().length : (data().totalCount ?? rows().length));
+    grid.pagination?.rowCount ?? (grid.tree || grid.serverGroups || !data().isServer ? rows().length : (data().totalCount ?? rows().length));
 
   // A function, which JSX takes too: the built-in toolbar is made where the app puts it, inside the grid's context, and
   // not at all when the app leaves it out.
