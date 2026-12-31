@@ -1,5 +1,11 @@
 # @gridwise/solid
 
+## 0.2.1
+
+### Patch Changes
+
+- [#29](https://github.com/normanaranez/solid-gridwise/pull/29) [`f7dbefe`](https://github.com/normanaranez/solid-gridwise/commit/f7dbefe4e3bbf83a31dc8dd3acbc3761e0e78f1d) Thanks [@normanaranez](https://github.com/normanaranez)! - `aria-rowcount` now counts the rows left by a search or filter on client data, instead of all rows.
+
 ## 0.2.0
 
 ### Minor Changes
